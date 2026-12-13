@@ -25,7 +25,10 @@ Handle ss_print(const Handle& h)
 ValuePtr ss_printmore(const Handle& h)
 {
 	printf("This is the atom: %s\n", h->to_string().c_str());
-	return h->getValue(truth_key());
+	// Return the value stored under the truth-value key.  The key
+	// is created locally, the same way the unit tests do it.
+	static Handle tk(createNode(PREDICATE_NODE, "*-TruthValueKey-*"));
+	return h->getValue(tk);
 }
 
 // ========================================================
