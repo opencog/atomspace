@@ -24,11 +24,15 @@
 
 ; Call the two wrapped functions, found in `ExampleSCM.cc`
 (hey-print (Concept "a"))
+; The atom has no value attached, so `hey-printmore` returns #f.
 (hey-printmore (Concept "a"))
 
 ; A fancier example, showing that `hey-printmore` really does return
-; the TruthValue.
-(define b (Concept "bbb" (SimpleTruthValue 0.6 0.8)))
-(hey-printmore b)
+; the Value attached to the atom.  Attach a FloatValue to the atom
+; under the truth-value key, and hey-printmore will return it.
+(define b (Concept "bbb"))
+(cog-set-value! b (Predicate "*-TruthValueKey-*") (FloatValue 0.6 0.8))
+(display (hey-printmore b))
+(newline)
 
 ; The End. That's all folks!
