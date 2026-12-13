@@ -261,6 +261,23 @@ cdef extern from "opencog/atoms/value/UnisetValue.h" namespace "opencog":
     cdef shared_ptr[cUnisetValue] c_createUnisetValue_vector "opencog::createUnisetValue" (const vector[cValuePtr]&) nogil
 
 
+# GroupValue
+cdef extern from "opencog/atoms/value/GroupValue.h" namespace "opencog":
+    cdef cppclass cGroupValue "opencog::GroupValue":
+        pass
+
+    cdef shared_ptr[cGroupValue] c_createGroupValue "opencog::createGroupValue" (const cHandle&) nogil
+
+
+# SortedValue
+cdef extern from "opencog/atoms/value/SortedValue.h" namespace "opencog":
+    cdef cppclass cSortedValue "opencog::SortedValue":
+        pass
+
+    cdef shared_ptr[cSortedValue] c_createSortedValue_handle "opencog::createSortedValue" (const cHandle&) nogil
+    cdef shared_ptr[cSortedValue] c_createSortedValue_handleseq "opencog::createSortedValue" (const vector[cHandle]&) nogil
+
+
 # VoidValue
 cdef extern from "opencog/atoms/value/VoidValue.h" namespace "opencog":
     cdef cppclass cVoidValue "opencog::VoidValue":

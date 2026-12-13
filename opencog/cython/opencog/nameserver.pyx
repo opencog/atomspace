@@ -143,6 +143,10 @@ cdef create_python_value_from_c_value(const cValuePtr& value):
         py_class_ctor = AtomSpace
     elif is_a(value_type, types.Atom):
         py_class_ctor = Atom
+    elif is_a(value_type, types.GroupValue):
+        py_class_ctor = GroupValue
+    elif is_a(value_type, types.SortedValue):
+        py_class_ctor = SortedValue
     elif is_a(value_type, types.QueueValue):
         py_class_ctor = QueueValue
     elif is_a(value_type, types.UnisetValue):
