@@ -76,7 +76,10 @@ cdef class Atom(Value):
         if self._name is None:
             atom_ptr = <cAtom*>self.shared_ptr.get()
             if atom_ptr.is_node():
-                self._name = atom_ptr.get_name().decode('UTF-8')
+                # Decode with surrogateescape, the inverse of the
+                # surrogateescape encoding done by add_node(); names that
+                # are not valid UTF-8 read back losslessly.
+                self._name = atom_ptr.get_name().decode('UTF-8', 'surrogateescape')
             else:
                 self._name = ""
         return self._name

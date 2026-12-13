@@ -99,6 +99,19 @@ class AtomTest(TestCase):
         print("expected %s\n", baz)
         self.assertTrue(result == baz)
 
+    def test_name_surrogateescape(self):
+        # Names that are not valid UTF-8 are stored using the
+        # surrogateescape encoding (see add_node in type_ctors.pyx);
+        # the name property must decode them back losslessly.
+        name = 'foo\udce6\udc80'  # surrogate form of the bytes b'foo\xe6\x80'
+        atom = ItemNode(name)
+        self.assertEqual(name, atom.name)
+        # Re-encoding the name recovers the original bytes exactly.
+        self.assertEqual(b'foo\xe6\x80',
+                atom.name.encode('UTF-8', 'surrogateescape'))
+        # Recreating an atom from the read-back name gives the same atom.
+        self.assertEqual(atom, ItemNode(atom.name))
+
 
 def grounded_cond1(*args):
     print(args)
