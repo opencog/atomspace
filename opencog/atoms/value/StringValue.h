@@ -70,6 +70,9 @@ public:
 	/** Returns true if the two atoms are equal.  */
 	virtual bool operator==(const Value&) const;
 
+	/// Returns a hash of the content of this value.
+	virtual ContentHash content_hash() const;
+
 	/** Optimized less-than comparison for StringValue.
 	 * Compares by type first, then vector length, then individual strings.
 	 * Much faster than the base class to_string() comparison. */

@@ -25,6 +25,8 @@
 #include <opencog/atoms/value/LinkValue.h>
 #include <opencog/atoms/value/ValueFactory.h>
 
+#include <functional>
+
 using namespace opencog;
 
 HandleSeq LinkValue::to_handle_seq(void) const
@@ -85,6 +87,18 @@ bool LinkValue::operator==(const Value& other) const
 	for (size_t i=0; i<len; i++)
 		if (*(_value[i]) != *(lov->_value[i])) return false;
 	return true;
+}
+
+/// Hash the count and each child's content hash, recursively; atom
+/// children hit the cached atom hash via Atom::content_hash().
+/// Derived containers and streams inherit this.
+ContentHash LinkValue::content_hash() const
+{
+	const ValueSeq& vs = value();
+	ContentHash h = std::hash<size_t>{}(vs.size());
+	for (const ValuePtr& v : vs)
+		h = h * 31 + (v ? v->content_hash() : 0);
+	return h;
 }
 
 bool LinkValue::operator<(const Value& other) const

@@ -66,12 +66,12 @@ class GroupByValue
 	: public UnisetValue
 {
 public:
-	/// Hash functor for the grouping key. Atoms hash by their cached
-	/// content hash; plain Values (float, string, bool, link) hash by
-	/// content; anything else falls back to hashing the short string.
-	/// The hash is an internal implementation detail: bucket membership
-	/// is determined by ValueEqual (Value::operator==), which restores
-	/// correctness on hash collisions.
+	/// Hash functor for the grouping key: the polymorphic
+	/// Value::content_hash(). Atoms hash by their cached content hash;
+	/// plain Values hash by content. The hash is an internal
+	/// implementation detail: bucket membership is determined by
+	/// ValueEqual (Value::operator==), which restores correctness on
+	/// hash collisions.
 	struct ValueHash
 	{
 		std::size_t operator()(const ValuePtr& vp) const;

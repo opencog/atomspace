@@ -66,6 +66,10 @@ public:
 
 	/** Returns true if two values are equal. */
 	virtual bool operator==(const Value&) const;
+
+	/// Returns a hash of the content of this value. See FloatValue for
+	/// the ULP caveat (same for floats).
+	virtual ContentHash content_hash() const;
 };
 
 VALUE_PTR_DECL(Float32Value);

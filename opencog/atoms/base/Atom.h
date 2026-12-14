@@ -514,6 +514,11 @@ public:
         return _content_hash;
     }
 
+    /// Return a hash of the content of this Atom. Atoms are immutable,
+    /// so the cached hash is always valid; this is the O(1) fast path
+    /// of the polymorphic Value::content_hash() interface.
+    virtual ContentHash content_hash() const override { return get_hash(); }
+
     virtual const std::string& get_name() const {
         throw RuntimeException(TRACE_INFO, "Not a node!");
     }

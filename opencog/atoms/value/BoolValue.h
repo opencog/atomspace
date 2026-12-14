@@ -78,6 +78,9 @@ public:
 	/** Returns true if two values are equal. */
 	virtual bool operator==(const Value&) const;
 
+	/// Returns a hash of the content of this value.
+	virtual ContentHash content_hash() const;
+
 	// Public methods to get packed data (for bool operations)
 	const std::vector<uint64_t>& get_packed_bits() const { return _packed_bits; }
 	size_t get_bit_count() const { return _bit_count; }

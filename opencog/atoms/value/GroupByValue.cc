@@ -20,16 +20,10 @@
 
 #include <opencog/atoms/value/GroupByValue.h>
 #include <opencog/atoms/value/ValueFactory.h>
-#include <opencog/atoms/value/BoolValue.h>
-#include <opencog/atoms/value/Float32Value.h>
-#include <opencog/atoms/value/FloatValue.h>
-#include <opencog/atoms/value/LinkValue.h>
-#include <opencog/atoms/value/StringValue.h>
 #include <opencog/atoms/value/VoidValue.h>
 #include <opencog/atomspace/AtomSpace.h>
 #include <opencog/util/exceptions.h>
 
-#include <functional>
 #include <stdexcept>
 #include <utility>
 
@@ -42,82 +36,19 @@ typedef concurrent_map<ValuePtr, UnisetValuePtr,
 // ==============================================================
 // Hashing and equality of the grouping keys.
 
-/// Hash one grouping key. The common case is an atom (e.g. an extracted
-/// member of a grounding), which hashes by its cached content hash.
-/// Plain Values are hashed by content. Exotic Values (streams,
-/// containers, unknown types) fall back to hashing the short string;
-/// this is correct, just slower.
+/// Hash one grouping key via the polymorphic Value::content_hash()
+/// interface: atoms hash by their cached content hash (O(1); Atom
+/// overrides content_hash() to return get_hash()), and plain Values
+/// hash by content.
 ///
 /// Note: FloatValue equality is ULP-based, so two floats that are
 /// "equal" within a few ULPs but differ in bits will hash differently
 /// and land in different buckets. This cannot arise from deterministic
-/// evaluation, and is accepted for v1.
+/// evaluation, and is accepted.
 std::size_t GroupByValue::ValueHash::operator()(const ValuePtr& vp) const
 {
 	if (nullptr == vp) return 0;
-
-	// The common case: the key is an atom; use the cached content hash.
-	if (vp->is_atom())
-		return HandleCast(vp)->get_hash();
-
-	const Type t = vp->get_type();
-
-	if (FLOAT_VALUE == t)
-	{
-		const std::vector<double>& vd = FloatValueCast(vp)->value();
-		std::size_t h = std::hash<size_t>{}(vd.size());
-		for (double d : vd)
-		{
-			// Normalize -0.0 to +0.0, so that values that compare
-			// equal also hash equal.
-			if (0.0 == d) d = 0.0;
-			h = h * 31 + std::hash<double>{}(d);
-		}
-		return h;
-	}
-
-	if (FLOAT32_VALUE == t)
-	{
-		const std::vector<float>& vf = Float32ValueCast(vp)->value();
-		std::size_t h = std::hash<size_t>{}(vf.size());
-		for (float f : vf)
-		{
-			if (0.0F == f) f = 0.0F;
-			h = h * 31 + std::hash<float>{}(f);
-		}
-		return h;
-	}
-
-	if (STRING_VALUE == t)
-	{
-		const std::vector<std::string>& vs = StringValueCast(vp)->value();
-		std::size_t h = std::hash<size_t>{}(vs.size());
-		for (const std::string& s : vs)
-			h = h * 31 + std::hash<std::string>{}(s);
-		return h;
-	}
-
-	if (BOOL_VALUE == t)
-	{
-		BoolValuePtr bvp = BoolValueCast(vp);
-		std::size_t h = std::hash<size_t>{}(bvp->get_bit_count());
-		for (bool b : bvp->value())
-			h = h * 31 + (b ? 1 : 2);
-		return h;
-	}
-
-	if (LINK_VALUE == t)
-	{
-		const ValueSeq& vs = LinkValueCast(vp)->value();
-		std::size_t h = std::hash<size_t>{}(vs.size());
-		for (const ValuePtr& v : vs)
-			h = h * 31 + (*this)(v);
-		return h;
-	}
-
-	// Exotic Values (streams, containers, unknown types): fall back
-	// to hashing the short string. Correct, just slower.
-	return std::hash<std::string>{}(vp->to_short_string());
+	return vp->content_hash();
 }
 
 /// Two keys are equal iff the Values are equal (Value::operator==).
