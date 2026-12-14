@@ -249,13 +249,13 @@ UNISET_VALUE <- CONTAINER_VALUE, HOARDING_SIG
 
 // A thread-safe container supporting a pair-wise relation abstraction,
 // providing a base class for containers where a relation is used to
-// provide grouping (GroupValue) or ordering (SortValue).
+// provide grouping (EquivalenceValue) or ordering (SortValue).
 RELATIONAL_VALUE <- UNISET_VALUE, HANDLE_ARG
 
 // A thread-safe set of buckets, with each bucket containing an
 // equivalence class of elements. Equivalence is determined by the
 // provided lambda arg. The buckets are themselves UnisetValues.
-GROUP_VALUE <- RELATIONAL_VALUE
+EQUIVALENCE_VALUE <- RELATIONAL_VALUE
 
 // A thread-safe set of Values that is maintained in sorted order.
 SORTED_VALUE <- RELATIONAL_VALUE, HANDLE_VEC_ARG

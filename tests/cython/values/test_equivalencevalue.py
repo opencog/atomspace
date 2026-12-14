@@ -3,7 +3,7 @@ import unittest
 from opencog.atomspace import *
 
 
-class GroupValueTest(unittest.TestCase):
+class EquivalenceValueTest(unittest.TestCase):
 
     def setUp(self):
         self.space = AtomSpace()
@@ -29,7 +29,7 @@ class GroupValueTest(unittest.TestCase):
                       GreaterThan(NumberNode(0), NumberNode(1)))
 
     def _drain_buckets(self, value):
-        # Pull buckets out of the GroupValue until the end-of-stream
+        # Pull buckets out of the EquivalenceValue until the end-of-stream
         # marker (a VoidValue) shows up.
         buckets = []
         while True:
@@ -39,33 +39,33 @@ class GroupValueTest(unittest.TestCase):
             buckets.append(bucket)
         return buckets
 
-    def test_create_group_value(self):
-        value = GroupValue(self._size_schema())
+    def test_create_equivalence_value(self):
+        value = EquivalenceValue(self._size_schema())
         self.assertTrue(value is not None)
-        self.assertEqual(types.GroupValue, value.type)
-        self.assertEqual('GroupValue', value.type_name)
+        self.assertEqual(types.EquivalenceValue, value.type)
+        self.assertEqual('EquivalenceValue', value.type_name)
         self.assertTrue(value.is_a(types.Value))
         self.assertTrue(value.is_a(types.UnisetValue))
         self.assertTrue(value.is_a(types.RelationalValue))
         self.assertTrue(isinstance(value, UnisetValue))
 
-    def test_create_group_value_function(self):
-        value = createGroupValue(self._size_schema())
-        self.assertTrue(isinstance(value, GroupValue))
-        self.assertEqual(types.GroupValue, value.type)
+    def test_create_equivalence_value_function(self):
+        value = createEquivalenceValue(self._size_schema())
+        self.assertTrue(isinstance(value, EquivalenceValue))
+        self.assertEqual(types.EquivalenceValue, value.type)
 
     def test_invalid_schema_type(self):
         with self.assertRaises(TypeError):
-            GroupValue("not an atom")
+            EquivalenceValue("not an atom")
         with self.assertRaises(TypeError):
-            GroupValue(None)
+            EquivalenceValue(None)
         with self.assertRaises(TypeError):
-            GroupValue([ConceptNode("foo")])
+            EquivalenceValue([ConceptNode("foo")])
         with self.assertRaises(TypeError):
-            createGroupValue("not an atom")
+            createEquivalenceValue("not an atom")
 
     def test_group_by_size(self):
-        value = GroupValue(self._size_schema())
+        value = EquivalenceValue(self._size_schema())
 
         # Create items of different sizes.
         size1_a = Item("a")
@@ -91,7 +91,7 @@ class GroupValueTest(unittest.TestCase):
 
     def test_single_bucket(self):
         # All items are considered equivalent by the schema.
-        value = GroupValue(self._always_equivalent_schema())
+        value = EquivalenceValue(self._always_equivalent_schema())
         value.add(Item("a"))
         value.add(Item("b"))
         value.add(Item("c"))
@@ -105,7 +105,7 @@ class GroupValueTest(unittest.TestCase):
 
     def test_all_different(self):
         # No items are considered equivalent by the schema.
-        value = GroupValue(self._never_equivalent_schema())
+        value = EquivalenceValue(self._never_equivalent_schema())
         value.add(Item("a"))
         value.add(Item("b"))
         value.add(Item("c"))
@@ -118,19 +118,19 @@ class GroupValueTest(unittest.TestCase):
         for bucket in buckets:
             self.assertEqual(1, len(bucket))
 
-    def test_empty_group_value(self):
-        value = GroupValue(self._size_schema())
+    def test_empty_equivalence_value(self):
+        value = EquivalenceValue(self._size_schema())
         value.close()
         self.assertTrue(value.is_closed())
 
-        # Removing from a closed, empty GroupValue returns VoidValue.
+        # Removing from a closed, empty EquivalenceValue returns VoidValue.
         end = value.remove()
         self.assertTrue(end.is_a(types.VoidValue))
 
     def test_add_void_value_closes(self):
-        # Adding a VoidValue signals end-of-stream: the GroupValue
+        # Adding a VoidValue signals end-of-stream: the EquivalenceValue
         # and all of its buckets get closed.
-        value = GroupValue(self._always_equivalent_schema())
+        value = EquivalenceValue(self._always_equivalent_schema())
         value.add(Item("a"))
         value.add(Item("b"))
         value.add(VoidValue())
@@ -144,16 +144,16 @@ class GroupValueTest(unittest.TestCase):
         self.assertTrue(buckets[0].is_closed())
 
     def test_atomspace_roundtrip(self):
-        # A GroupValue stored in an AtomSpace must come back as a
-        # GroupValue.
+        # A EquivalenceValue stored in an AtomSpace must come back as a
+        # EquivalenceValue.
         anchor = Anchor("group-anchor")
         key = PredicateNode("group-value-key")
-        value = GroupValue(self._always_equivalent_schema())
+        value = EquivalenceValue(self._always_equivalent_schema())
         anchor = self.space.set_value(anchor, key, value)
 
         retrieved = anchor.get_value(key)
-        self.assertTrue(isinstance(retrieved, GroupValue))
-        self.assertTrue(retrieved.is_a(types.GroupValue))
+        self.assertTrue(isinstance(retrieved, EquivalenceValue))
+        self.assertTrue(retrieved.is_a(types.EquivalenceValue))
 
 
 if __name__ == '__main__':

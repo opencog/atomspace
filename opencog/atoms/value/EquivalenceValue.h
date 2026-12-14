@@ -1,5 +1,5 @@
 /*
- * opencog/atoms/value/GroupValue.h
+ * opencog/atoms/value/EquivalenceValue.h
  *
  * Copyright (C) 2025 BrainyBlaze Dynamcis, LLC
  * All Rights Reserved
@@ -18,8 +18,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef _OPENCOG_GROUP_VALUE_H
-#define _OPENCOG_GROUP_VALUE_H
+#ifndef _OPENCOG_EQUIVALENCE_VALUE_H
+#define _OPENCOG_EQUIVALENCE_VALUE_H
 
 #include <opencog/atoms/atom_types/atom_types.h>
 #include <opencog/atoms/value/RelationalValue.h>
@@ -50,22 +50,22 @@ namespace opencog
  * its thread safe. The Container is created open, and items can be
  * added up until it is closed.
  */
-class GroupValue
+class EquivalenceValue
 	: public RelationalValue
 {
 public:
-	GroupValue(const Handle&);
-	virtual ~GroupValue();
+	EquivalenceValue(const Handle&);
+	virtual ~EquivalenceValue();
 
 	virtual void add(const ValuePtr&) override;
 	virtual void add(ValuePtr&&) override;
 	virtual void close(void) override;
 };
 
-VALUE_PTR_DECL(GroupValue);
-CREATE_VALUE_DECL(GroupValue);
+VALUE_PTR_DECL(EquivalenceValue);
+CREATE_VALUE_DECL(EquivalenceValue);
 
 /** @}*/
 } // namespace opencog
 
-#endif // _OPENCOG_GROUP_VALUE_H
+#endif // _OPENCOG_EQUIVALENCE_VALUE_H

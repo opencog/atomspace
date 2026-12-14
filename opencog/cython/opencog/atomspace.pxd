@@ -261,12 +261,12 @@ cdef extern from "opencog/atoms/value/UnisetValue.h" namespace "opencog":
     cdef shared_ptr[cUnisetValue] c_createUnisetValue_vector "opencog::createUnisetValue" (const vector[cValuePtr]&) nogil
 
 
-# GroupValue
-cdef extern from "opencog/atoms/value/GroupValue.h" namespace "opencog":
-    cdef cppclass cGroupValue "opencog::GroupValue":
+# EquivalenceValue
+cdef extern from "opencog/atoms/value/EquivalenceValue.h" namespace "opencog":
+    cdef cppclass cEquivalenceValue "opencog::EquivalenceValue":
         pass
 
-    cdef shared_ptr[cGroupValue] c_createGroupValue "opencog::createGroupValue" (const cHandle&) nogil
+    cdef shared_ptr[cEquivalenceValue] c_createEquivalenceValue "opencog::createEquivalenceValue" (const cHandle&) nogil
 
 
 # SortedValue

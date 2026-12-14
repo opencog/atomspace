@@ -1,8 +1,8 @@
-# group_value.pyx
+# equivalence_value.pyx
 #
-# Python bindings for GroupValue.
+# Python bindings for EquivalenceValue.
 #
-# A GroupValue is a thread-safe container that groups Values into
+# A EquivalenceValue is a thread-safe container that groups Values into
 # buckets. Two Values end up in the same bucket if they are equivalent
 # according to the schema supplied at construction time. Each bucket
 # is itself a UnisetValue.
@@ -10,8 +10,8 @@
 from libcpp.memory cimport shared_ptr
 
 
-def createGroupValue(schema):
-    """Create a GroupValue using the given equivalence-relation schema.
+def createEquivalenceValue(schema):
+    """Create a EquivalenceValue using the given equivalence-relation schema.
 
     The schema must be an Atom, typically a LambdaLink of two arguments
     that evaluates to True when the two given Values are equivalent.
@@ -20,11 +20,11 @@ def createGroupValue(schema):
         schema: An Atom specifying the equivalence relation.
 
     Returns:
-        A new GroupValue.
+        A new EquivalenceValue.
     """
-    cdef shared_ptr[cGroupValue] c_ptr
-    c_ptr = c_createGroupValue(_schema_handle(schema))
-    cdef GroupValue instance = GroupValue.__new__(GroupValue)
+    cdef shared_ptr[cEquivalenceValue] c_ptr
+    c_ptr = c_createEquivalenceValue(_schema_handle(schema))
+    cdef EquivalenceValue instance = EquivalenceValue.__new__(EquivalenceValue)
     instance.shared_ptr = <cValuePtr&>(c_ptr, c_ptr.get())
     return instance
 
@@ -33,12 +33,12 @@ cdef cHandle _schema_handle(schema):
     """Return the C++ Handle corresponding to a Python Atom schema."""
     if not isinstance(schema, Atom):
         raise TypeError(
-            "The GroupValue schema must be an Atom, got {0} instead"
+            "The EquivalenceValue schema must be an Atom, got {0} instead"
             .format(type(schema).__name__))
     return <cHandle&>(<Atom>schema).shared_ptr
 
 
-cdef class GroupValue(UnisetValue):
+cdef class EquivalenceValue(UnisetValue):
     """A thread-safe container grouping Values into equivalence buckets.
 
     Items that are equivalent under the schema are collected into the
@@ -50,7 +50,7 @@ cdef class GroupValue(UnisetValue):
     """
 
     def __init__(self, schema):
-        """Create a GroupValue with the given equivalence-relation schema."""
-        cdef shared_ptr[cGroupValue] c_ptr
-        c_ptr = c_createGroupValue(_schema_handle(schema))
+        """Create a EquivalenceValue with the given equivalence-relation schema."""
+        cdef shared_ptr[cEquivalenceValue] c_ptr
+        c_ptr = c_createEquivalenceValue(_schema_handle(schema))
         self.shared_ptr = <cValuePtr&>(c_ptr, c_ptr.get())

@@ -46,7 +46,7 @@ cdef class UnisetValue(Value):
     cdef list vector_of_values_to_list(const vector[cValuePtr]* cpp_vector)
 
 
-cdef class GroupValue(UnisetValue):
+cdef class EquivalenceValue(UnisetValue):
     pass
 
 

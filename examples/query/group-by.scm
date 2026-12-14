@@ -1,7 +1,7 @@
 ;
-; group-by.scm -- Demo of the GroupValue
+; group-by.scm -- Demo of the EquivalenceValue
 ;
-; This example demonstrates the use of the GroupValue to group together
+; This example demonstrates the use of the EquivalenceValue to group together
 ; search results into groupings that are similar to one-another in some
 ; way. It demos the Atomese analog of the SQL `GROUP BY` statement.
 ;
@@ -19,7 +19,7 @@
 ; now the match patterns are specified multiple times: once in the query,
 ; and again in the post-processing stage.
 ;
-; The GroupValue is a thread-safe container that categorizes elements
+; The EquivalenceValue is a thread-safe container that categorizes elements
 ; into equivalence classes ("buckets" or "groups"), according to the
 ; given equivalence relation. As elements are inserted into the
 ; container, the equivalence relation runs, inserting each into a
@@ -67,7 +67,7 @@
 ; container is a UnisetValue: this is a deduplication container that
 ; ensures no match result is reported more than once. Most of this demo
 ; is about replacing the default UnisetValue container with the
-; GroupValue container,
+; EquivalenceValue container,
 
 ; The MeetLink
 (define meet-edges
@@ -78,7 +78,7 @@
 				(List (Variable "$X") (Variable "$Y"))))))
 
 
-; The GroupValue container. This container must be provided with an
+; The EquivalenceValue container. This container must be provided with an
 ; equivalence relation that can be used to test equality. This must be
 ; an evaluatable Atomese function that returns crisp true/false when
 ; evalatued on a pair of elements.
@@ -90,15 +90,15 @@
 ; to test equality.
 ;
 (define group-by-2nd-elt
-	(GroupValue
+	(EquivalenceValue
 		(Lambda
 			(VariableList (Variable "$A") (Variable "$B"))
 			(Equal
 				(ElementOf (Number 1) (Variable "$A"))
 				(ElementOf (Number 1) (Variable "$B"))))))
 
-; Specify that the GroupValue will be used to accumulate query results.
-(cog-set-value! meet-edges meet-edges group-by-category)
+; Specify that the EquivalenceValue will be used to accumulate query results.
+(cog-set-value! meet-edges meet-edges group-by-2nd-elt)
 
 ; Execute the Meet; get grouped results.
 (define meet-results (cog-execute! meet-edges))
@@ -135,7 +135,7 @@
 ; by using FliterLink; the extracted results are then presented to the
 ; EqualLink for comparison.
 (define group-edges
-	(GroupValue
+	(EquivalenceValue
 		(Lambda
 			(VariableList (Variable "$A") (Variable "$B"))
 			(Equal

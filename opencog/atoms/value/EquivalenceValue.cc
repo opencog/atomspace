@@ -1,5 +1,5 @@
 /*
- * opencog/atoms/value/GroupValue.cc
+ * opencog/atoms/value/EquivalenceValue.cc
  *
  * Copyright (C) 2025 BrainyBlaze Dynamics, LLC
  * All Rights Reserved
@@ -18,25 +18,25 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <opencog/atoms/value/GroupValue.h>
+#include <opencog/atoms/value/EquivalenceValue.h>
 #include <opencog/atoms/value/ValueFactory.h>
 
 using namespace opencog;
 
 // ==============================================================
 
-GroupValue::GroupValue(const Handle& h)
-	: RelationalValue(GROUP_VALUE, h)
+EquivalenceValue::EquivalenceValue(const Handle& h)
+	: RelationalValue(EQUIVALENCE_VALUE, h)
 {
 }
 
-GroupValue::~GroupValue()
+EquivalenceValue::~EquivalenceValue()
 {
 }
 
 // ==============================================================
 
-void GroupValue::add(const ValuePtr& vp)
+void EquivalenceValue::add(const ValuePtr& vp)
 {
 	add(ValuePtr(vp));
 }
@@ -45,7 +45,7 @@ void GroupValue::add(const ValuePtr& vp)
 /// with other equivalent items. If no equivalent bucket exists,
 /// a new bucket is created. If the item is a VoidValue or an
 /// empty LinkValue, the stream closes.
-void GroupValue::add(ValuePtr&& vp)
+void EquivalenceValue::add(ValuePtr&& vp)
 {
 	// VoidValue or empty LinkValue signals end-of-stream.
 	if ((vp->get_type() == VOID_VALUE) or
@@ -82,7 +82,7 @@ void GroupValue::add(ValuePtr&& vp)
 
 // ==============================================================
 
-void GroupValue::close(void)
+void EquivalenceValue::close(void)
 {
 	// Close all open buckets before closing the stream.
 	for (const ValuePtr& bucket : _set.snapshot())
@@ -93,4 +93,4 @@ void GroupValue::close(void)
 // ==============================================================
 
 // Adds factory when library is loaded.
-DEFINE_VALUE_FACTORY(GROUP_VALUE, createGroupValue, const Handle&)
+DEFINE_VALUE_FACTORY(EQUIVALENCE_VALUE, createEquivalenceValue, const Handle&)

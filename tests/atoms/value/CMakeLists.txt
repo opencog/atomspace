@@ -2,7 +2,7 @@
 # Tests in order of increasing functional complexity/dependency
 ADD_CXXTEST(ValueUTest)
 ADD_CXXTEST(SortedValueUTest)
-ADD_CXXTEST(GroupValueUTest)
+ADD_CXXTEST(EquivalenceValueUTest)
 
 IF (HAVE_GUILE)
 	ADD_CXXTEST(StreamUTest)

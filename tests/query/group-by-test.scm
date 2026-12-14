@@ -3,15 +3,15 @@
 !#
 ;
 ; group-by-test.scm -- Unit test for the GroupLink
-; Except GroupLink is now obsolete, and is replaced by GroupValue,
+; Except GroupLink is now obsolete, and is replaced by EquivalenceValue,
 ; which is used to perform post-query filtering. This complicates
 ; the tests considerably, and changes their nature into being more
-; of a test of GroupValue, than of the query itself. The changes
+; of a test of EquivalenceValue, than of the query itself. The changes
 ; aka issues:
-; *) The Variables in the GroupValue Lambda have no relationship
+; *) The Variables in the EquivalenceValue Lambda have no relationship
 ;    to the Variables in the pattern.
 ; *) The grouping can be specified by *any* lambda, and not equality.
-;    The GroupValue is far more general.
+;    The EquivalenceValue is far more general.
 ;
 ; Run this manually by saying "./group-by-test.scm"
 
@@ -36,9 +36,9 @@
 
 ; -------------------------------------------------------------
 ; A basic Meet pattern. As results are matched, they are stuffed
-; into the GroupValue. The GroupValue receives a ListValue wrapping
+; into the EquivalenceValue. The EquivalenceValue receives a ListValue wrapping
 ; (Variable "$X") (Variable "$Y") because this is how MeetLinks work.
-; The GroupValue extracts the second elt in the list using ElementOf,
+; The EquivalenceValue extracts the second elt in the list using ElementOf,
 ; and then performs an equality check on that.
 ;
 (define meet-edges
@@ -50,7 +50,7 @@
 
 ; The Lambda compares the $Y component (index 1) of result LinkValues
 (define group-pairs
-	(GroupValue
+	(EquivalenceValue
 		(Lambda
 			(VariableList (Variable "$A") (Variable "$B"))
 			(Equal
@@ -93,10 +93,10 @@
 
 ; -------------------------------------------------------------
 ; Same as above, but uses a Filter to extract the second element.
-; i.e. the pattern is entirely unchanged, we just rework the GroupValue.
+; i.e. the pattern is entirely unchanged, we just rework the EquivalenceValue.
 
 (define destructure-filter
-	(GroupValue
+	(EquivalenceValue
 		(Lambda
 			(VariableList (Variable "$A") (Variable "$B"))
 			(Equal
@@ -126,7 +126,7 @@
 
 ; -------------------------------------------------------------
 ; A Query pattern with a rewrite rule. The result of the query is
-; an Edge atom. The GroupValue Lambda extracts the first element
+; an Edge atom. The EquivalenceValue Lambda extracts the first element
 ; of the List inside the Edge (which is $Y) using Filter.
 ;
 (define query-edges
@@ -140,7 +140,7 @@
 
 ; Extract $Y from (Edge (Predicate "go together") (List $Y $X))
 (define group-edges
-	(GroupValue
+	(EquivalenceValue
 		(Lambda
 			(VariableList (Variable "$A") (Variable "$B"))
 			(Equal
