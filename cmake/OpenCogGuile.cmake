@@ -67,7 +67,11 @@ FUNCTION(PROCESS_MODULE_STRUCTURE FILE_PATH)
             "has not been added as a dependency using the keyword "
             "argument 'DEPENDS'")
     ELSEIF(FILE_GENERATED AND SCM_DEPENDS)
-        ADD_DEPENDENCIES(${COPY_TARGET_NAME} ${SCM_DEPENDS})
+        # NOTE: the SCM_DEPENDS targets are wired to the copy target by
+        # ADD_GUILE_MODULE, via the DEPENDS option of ADD_CUSTOM_TARGET.
+        # We cannot call ADD_DEPENDENCIES here, because the copy target
+        # is created only after all of the module's files have been
+        # processed (so that the copied-file list is known).
         SET(FULL_DIR_PATH "/${DIR_PATH}/")
     ELSE()
         MESSAGE(FATAL_ERROR "${FILE_PATH} file does not exist in "
@@ -121,9 +125,41 @@ FUNCTION(PROCESS_MODULE_STRUCTURE FILE_PATH)
     EXECUTE_PROCESS(
         COMMAND ${CMAKE_COMMAND} -E make_directory ${FILE_BUILD_PATH})
 
-    ADD_CUSTOM_COMMAND(TARGET ${COPY_TARGET_NAME} PRE_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy "${FULL_DIR_PATH}/${FILE_NAME}"
-             "${FILE_BUILD_PATH}/${FILE_NAME}")
+    # Do the copy as a file-level rule: the copied file is declared as
+    # the OUTPUT of this rule, and the file being copied is declared
+    # as a DEPENDS.  This lets make track the copy, so that (a) other
+    # rules that depend on the copied file (e.g. the compilation of
+    # guile bytecode) are ordered after the copy, and (b) the copy is
+    # refreshed whenever the source file changes.
+    #
+    # This matters because some of the copied files are generated at
+    # build time (e.g. core_types.scm, which is regenerated whenever
+    # atom_types.script is edited).  With an untracked PRE_BUILD copy,
+    # editing atom_types.script would refresh the copied
+    # core_types.scm, but would not force a recompile of the guile
+    # modules that include it, leaving stale .go files behind.
+    #
+    # copy_if_different is used so that the timestamp of the copy is
+    # only updated when the contents actually change; a plain copy
+    # would update the timestamp on every build, and would thus
+    # needlessly trigger recompilation of every guile module.
+    #
+    # Note: this function is called multiple times for each file
+    # (once per install loop), so the rule is emitted only once per
+    # file.  The list of files already copied is kept in the caller's
+    # scope, in OPENCOG_SCM_COPIED_FILES.
+    IF(NOT "${FILE_BUILD_PATH}/${FILE_NAME}" IN_LIST OPENCOG_SCM_COPIED_FILES)
+        ADD_CUSTOM_COMMAND(
+            OUTPUT "${FILE_BUILD_PATH}/${FILE_NAME}"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${FULL_DIR_PATH}/${FILE_NAME}"
+                "${FILE_BUILD_PATH}/${FILE_NAME}"
+            DEPENDS "${FULL_DIR_PATH}/${FILE_NAME}"
+            COMMENT "Copying ${FILE_NAME} to the build directory"
+            VERBATIM)
+        LIST(APPEND OPENCOG_SCM_COPIED_FILES "${FILE_BUILD_PATH}/${FILE_NAME}")
+        SET(OPENCOG_SCM_COPIED_FILES "${OPENCOG_SCM_COPIED_FILES}" PARENT_SCOPE)
+    ENDIF()
 
 ENDFUNCTION(PROCESS_MODULE_STRUCTURE)
 
@@ -171,6 +207,20 @@ FUNCTION(COMPILE_MODULE MODULE_NAME)
     # Set GUILE_LOAD_COMPILED_PATH so that guild can find opencog.go.
     # Add PROJECT_SOURCE_DIR/opencog/scm to load path so that files like
     # opencog/base/core-docs.scm can be found when loading opencog module.
+    #
+    # The dependencies are:
+    # - MODULE_FILES: the source files of this module.
+    # - OPENCOG_SCM_COPIED_FILES: the copies of these files in the
+    #   build directory.  The guile compiler resolves include-from-path
+    #   and use-modules against the build directory, so the copies are
+    #   the real inputs of the compilation; depending on them makes the
+    #   compile wait for the copies to be refreshed.
+    # - SCM_COMPILE_DEPENDS: extra files, passed in by the caller via
+    #   the COMPILE_DEPENDS keyword of ADD_GUILE_MODULE.  These are
+    #   files that the module includes but that are copied into the
+    #   build directory by a different ADD_GUILE_MODULE call, e.g.
+    #   core_types.scm.  Without these, editing atom_types.script would
+    #   not recompile this module, leaving stale .go files behind.
     ADD_CUSTOM_COMMAND(
         OUTPUT ${FILE_BUILD_PATH}/${MODULE_NAME}.go
         COMMAND ${CMAKE_COMMAND} -E env
@@ -182,7 +232,8 @@ FUNCTION(COMPILE_MODULE MODULE_NAME)
                 -L ${CMAKE_CURRENT_SOURCE_DIR}
                 -L ${GUILE_BIN_DIR}
                 -L ${PROJECT_SOURCE_DIR}/opencog/scm
-        DEPENDS ${MODULE_FILES} ${OPENCOG_GO_DEP}
+        DEPENDS ${MODULE_FILES} ${OPENCOG_SCM_COPIED_FILES}
+                ${OPENCOG_GO_DEP} ${SCM_COMPILE_DEPENDS}
         COMMENT "Compiling ${MODULE_NAME}.scm"
         VERBATIM)
 
@@ -193,7 +244,7 @@ ENDFUNCTION(COMPILE_MODULE)
 # '${CMAKE_BINARY_DIR}/opencog/scm' following the same file tree
 # as will be installed (to /usr/local/share/guile/site/3.0/opencog)
 #
-# It has four keyword arguments
+# It has the following keyword arguments
 #
 # FILES: List of files to be installed/copied.
 #
@@ -212,25 +263,27 @@ ENDFUNCTION(COMPILE_MODULE)
 #   file in the file-list) will be compiled into guile RTL bytecode,
 #   and installed into the guile bytecode cache location.
 #
+# COMPILE_DEPENDS: Optional argument, used with COMPILE. A list of
+#   extra files that the compilation of this module depends upon. Use
+#   this for files that the module includes, but that are copied into
+#   the build directory by a different ADD_GUILE_MODULE call, e.g.
+#   core_types.scm. Without this, changes to those files (e.g. adding
+#   a new atom type to atom_types.script) would not recompile this
+#   module, leaving stale .go files behind.
+#
 FUNCTION(ADD_GUILE_MODULE)
-  # Define the target that will be used to copy scheme files in the
-  # current source directory to the build directory. This is done so
-  # as to be able to run scheme unit-tests without having to run
-  # 'make install'. The tilde ~ occurs in package management (Debian).
+  # The target defined below copies the scheme files of this module
+  # from the current source directory to the build directory. This is
+  # done so as to be able to run scheme unit-tests without having to
+  # run 'make install'. The tilde ~ occurs in package management (Debian).
   STRING(REGEX REPLACE "[/~]" "_" _TARGET_NAME_SUFFIX ${CMAKE_CURRENT_SOURCE_DIR})
-  SET(COPY_TARGET_NAME "COPY_TO_LOAD_PATH_IN_BUILD_DIR_FROM_${_TARGET_NAME_SUFFIX}")
   IF(HAVE_GUILE)
     SET(PREFIX_DIR_PATH "${GUILE_SITE_DIR}")
     SET(options COMPILE)
     SET(oneValueArgs MODULE_DESTINATION MODULE)
-    SET(multiValueArgs FILES DEPENDS)
+    SET(multiValueArgs FILES DEPENDS COMPILE_DEPENDS)
     CMAKE_PARSE_ARGUMENTS(SCM "${options}" "${oneValueArgs}"
         "${multiValueArgs}" ${ARGN})
-
-    # Cannot copy any files until after they are generated!
-    IF (NOT (TARGET ${COPY_TARGET_NAME}))
-      ADD_CUSTOM_TARGET(${COPY_TARGET_NAME} ALL DEPENDS ${SCM_DEPENDS})
-    ENDIF()
 
     # The SCM module is given by the name of the first file
     # in the list.
@@ -242,8 +295,37 @@ FUNCTION(ADD_GUILE_MODULE)
         SET(SCM_MODULE_DESTINATION ${GUILE_SITE_DIR}/${DIR_PATH})
     ENDIF()
 
+    # The name of the target that copies the scheme files of this
+    # module into the build directory.  There is one such target per
+    # ADD_GUILE_MODULE call, so the module name is used to keep the
+    # target name unique within a directory.
+    STRING(REPLACE "/" "_" _MODULE_NAME_SUFFIX ${SCM_MODULE})
+    SET(COPY_TARGET_NAME
+        "COPY_TO_LOAD_PATH_IN_BUILD_DIR_FROM_${_TARGET_NAME_SUFFIX}_${_MODULE_NAME_SUFFIX}")
+
     # The keyword argument 'FILES' is required.
     IF(DEFINED SCM_FILES)
+
+        # First, emit the copy rule for every file of this module.
+        # PROCESS_MODULE_STRUCTURE records the copied files in
+        # OPENCOG_SCM_COPIED_FILES, which is used below to force all
+        # of the files to be copied whenever the project is built, and
+        # to make the guile compilation depend on the copies.  Files
+        # that are generated at build time (e.g. core_types.scm) are
+        # copied only after they have been generated; the copy rules
+        # declare that dependency.
+        FOREACH(FILE_PATH ${SCM_FILES})
+            PROCESS_MODULE_STRUCTURE(${FILE_PATH})
+        ENDFOREACH()
+
+        # Cannot copy any files until after they are generated!
+        # The ALL target below forces the copy rules to run whenever
+        # "make" is run, so that unit tests can run against the build
+        # directory without requiring 'make install'.
+        IF (NOT (TARGET ${COPY_TARGET_NAME}))
+          ADD_CUSTOM_TARGET(${COPY_TARGET_NAME} ALL
+              DEPENDS ${SCM_DEPENDS} ${OPENCOG_SCM_COPIED_FILES})
+        ENDIF()
 
         # If the COMPILE keyword is set, then compile the module into
         # module.go RTL bytecode.
@@ -371,10 +453,22 @@ FUNCTION(ADD_GUILE_TEST TEST_NAME FILE_NAME)
                       --use-srfi=64 ${FILE_PATH}
             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 
+        # Point guile at the build directory's compiled .go modules.
+        # The build keeps these up to date (e.g. opencog.go is
+        # recompiled whenever atom_types.script changes).  Without
+        # this, guile auto-compiles the .scm files into its user
+        # cache (~/.cache/guile); that cache is invalidated only by
+        # the top-level .scm file's mtime, so it goes stale when an
+        # included file (e.g. core_types.scm) changes without the
+        # top-level .scm changing, and guile then runs old bytecode.
+        SET(OPENCOG_GUILE_TEST_ENV
+            "GUILE_LOAD_COMPILED_PATH=${PROJECT_BINARY_DIR}/opencog/scm")
         IF (GUILE_LOAD_PATH)
-            SET_PROPERTY(TEST ${TEST_NAME} PROPERTY
-                ENVIRONMENT "GUILE_LOAD_PATH=${GUILE_LOAD_PATH}:$ENV{GUILE_LOAD_PATH}")
+            SET(OPENCOG_GUILE_TEST_ENV "${OPENCOG_GUILE_TEST_ENV}"
+                "GUILE_LOAD_PATH=${GUILE_LOAD_PATH}:$ENV{GUILE_LOAD_PATH}")
         ENDIF(GUILE_LOAD_PATH)
+        SET_PROPERTY(TEST ${TEST_NAME} PROPERTY
+            ENVIRONMENT "${OPENCOG_GUILE_TEST_ENV}")
     ENDIF()
 ENDFUNCTION(ADD_GUILE_TEST)
 
