@@ -10,6 +10,7 @@ ADD_LIBRARY (value
 	FormulaStream.cc
 	FutureStream.cc
 	EquivalenceValue.cc
+	GroupByValue.cc
 	LinkValue.cc
 	QueueValue.cc
 	RandomStream.cc
@@ -43,6 +44,7 @@ INSTALL (FILES
 	FormulaStream.h
 	FutureStream.h
 	EquivalenceValue.h
+	GroupByValue.h
 	LinkValue.h
 	QueueValue.h
 	RandomStream.h

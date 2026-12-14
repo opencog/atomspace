@@ -269,6 +269,14 @@ cdef extern from "opencog/atoms/value/EquivalenceValue.h" namespace "opencog":
     cdef shared_ptr[cEquivalenceValue] c_createEquivalenceValue "opencog::createEquivalenceValue" (const cHandle&) nogil
 
 
+# GroupByValue
+cdef extern from "opencog/atoms/value/GroupByValue.h" namespace "opencog":
+    cdef cppclass cGroupByValue "opencog::GroupByValue":
+        pass
+
+    cdef shared_ptr[cGroupByValue] c_createGroupByValue "opencog::createGroupByValue" (const cHandle&) nogil
+
+
 # SortedValue
 cdef extern from "opencog/atoms/value/SortedValue.h" namespace "opencog":
     cdef cppclass cSortedValue "opencog::SortedValue":

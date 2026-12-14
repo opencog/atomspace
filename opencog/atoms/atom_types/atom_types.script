@@ -257,6 +257,12 @@ RELATIONAL_VALUE <- UNISET_VALUE, HANDLE_ARG
 // provided lambda arg. The buckets are themselves UnisetValues.
 EQUIVALENCE_VALUE <- RELATIONAL_VALUE
 
+// A thread-safe container that groups Values into buckets by a unary
+// key function. Each item is placed into the bucket for the Value
+// returned by the key function (the "grouping key"); items with equal
+// keys share a bucket. The buckets are themselves UnisetValues.
+GROUP_BY_VALUE <- UNISET_VALUE, HANDLE_ARG
+
 // A thread-safe set of Values that is maintained in sorted order.
 SORTED_VALUE <- RELATIONAL_VALUE, HANDLE_VEC_ARG
 

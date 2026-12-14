@@ -51,7 +51,7 @@ CYTHON_ADD_MODULE_PYX(atomspace
 	"atom.pyx" "nameserver.pyx" "type_ctors.pyx"
 	"atomspace_details.pyx" "value.pyx" "float_value.pyx" "string_value.pyx"
 	"link_value.pyx" "queue_value.pyx" "uniset_value.pyx"
-	"equivalence_value.pyx" "sorted_value.pyx" "bool_value.pyx" opencog_atom_types
+	"equivalence_value.pyx" "group_by_value.pyx" "sorted_value.pyx" "bool_value.pyx" opencog_atom_types
 	"../../atoms/atom_types/NameServer.h" "../../atoms/base/Handle.h"
 	"../../atomspace/AtomSpace.h"
 )

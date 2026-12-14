@@ -1,0 +1,429 @@
+/*
+ * tests/atoms/value/GroupByValueUTest.cxxtest
+ *
+ * Copyright (C) 2026 Linas Vepstas
+ * All Rights Reserved
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License v3 as
+ * published by the Free Software Foundation and including the exceptions
+ * at http://opencog.org/wiki/Licenses
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
+#include <opencog/atoms/value/GroupByValue.h>
+#include <opencog/atoms/value/VoidValue.h>
+#include <opencog/guile/SchemeEval.h>
+#include <opencog/atomspace/AtomSpace.h>
+#include <opencog/util/Logger.h>
+
+#include <cxxtest/TestSuite.h>
+#include <vector>
+
+using namespace opencog;
+
+class GroupByValueUTest : public CxxTest::TestSuite
+{
+private:
+	AtomSpacePtr _asp;
+
+public:
+	GroupByValueUTest(void);
+
+	void setUp(void);
+	void test_group_by_size(void);
+	void test_single_bucket(void);
+	void test_all_different(void);
+	void test_group_by_extracted_element(void);
+	void test_skip_on_key_eval_failure(void);
+	void test_empty_closed(void);
+	void test_end_of_stream(void);
+	void test_type_checks(void);
+};
+
+GroupByValueUTest::GroupByValueUTest(void)
+	: _asp(createAtomSpace())
+{
+	logger().set_level(Logger::DEBUG);
+	logger().set_print_to_stdout_flag(true);
+	logger().set_sync_flag(true);
+	logger().set_timestamp_flag(false);
+}
+
+void GroupByValueUTest::setUp(void)
+{
+}
+
+// =========================================================
+
+// Group items by their arity (size): the key function is (SizeOf $A).
+void GroupByValueUTest::test_group_by_size(void)
+{
+	logger().debug("BEGIN TEST: %s", __FUNCTION__);
+
+	SchemeEval* eval = SchemeEval::get_scheme_evaluator(_asp);
+
+	// Create a GroupByValue that groups items by their arity (size).
+	// Items with the same size share a bucket.
+	ValuePtr group_val = eval->eval_v(R"(
+		(GroupByValue
+			(Lambda
+				(VariableList (Variable "$A"))
+				(SizeOf (Variable "$A"))))
+	)");
+
+	GroupByValuePtr gvp = GroupByValueCast(group_val);
+	TS_ASSERT(gvp != nullptr);
+
+	// Create items of different sizes
+	Handle size1_a = eval->eval_h("(Item \"a\")");                    // size 1
+	Handle size1_b = eval->eval_h("(Item \"b\")");                    // size 1
+	Handle size2_a = eval->eval_h("(List (Item \"x\") (Item \"y\"))"); // size 2
+	Handle size2_b = eval->eval_h("(List (Item \"p\") (Item \"q\"))"); // size 2
+	Handle size3 = eval->eval_h("(List (Item \"1\") (Item \"2\") (Item \"3\"))"); // size 3
+
+	gvp->add(size1_a);
+	gvp->add(size2_a);
+	gvp->add(size1_b);  // Goes with size1_a
+	gvp->add(size3);
+	gvp->add(size2_b);  // Goes with size2_a
+
+	// There should be 3 buckets.
+	TS_ASSERT_EQUALS(gvp->size(), 3);
+
+	// Close the GroupByValue
+	gvp->close();
+
+	// Remove buckets
+	std::vector<ValuePtr> buckets;
+	while (true)
+	{
+		ValuePtr bucket = gvp->remove();
+		if (bucket->is_type(VOID_VALUE))
+			break;
+		buckets.push_back(bucket);
+	}
+
+	// Should have 3 buckets: size-1, size-2, size-3
+	TS_ASSERT_EQUALS(buckets.size(), 3);
+
+	printf("GroupByValue by size (%zu buckets):\n", buckets.size());
+	for (size_t i = 0; i < buckets.size(); i++)
+		printf("  Bucket[%zu]: %s\n", i, buckets[i]->to_string().c_str());
+
+	logger().debug("END TEST: %s", __FUNCTION__);
+}
+
+// =========================================================
+
+// A constant key function: all items land in one bucket.
+void GroupByValueUTest::test_single_bucket(void)
+{
+	logger().debug("BEGIN TEST: %s", __FUNCTION__);
+
+	SchemeEval* eval = SchemeEval::get_scheme_evaluator(_asp);
+
+	// The key is always the same atom, regardless of the item.
+	ValuePtr group_val = eval->eval_v(R"(
+		(GroupByValue
+			(Lambda
+				(VariableList (Variable "$A"))
+				(Number 1)))
+	)");
+
+	GroupByValuePtr gvp = GroupByValueCast(group_val);
+	TS_ASSERT(gvp != nullptr);
+
+	// Add multiple different items
+	Handle item_a = eval->eval_h("(Item \"a\")");
+	Handle item_b = eval->eval_h("(Item \"b\")");
+	Handle item_c = eval->eval_h("(Item \"c\")");
+
+	gvp->add(item_a);
+	gvp->add(item_b);
+	gvp->add(item_c);
+
+	// Close the GroupByValue
+	gvp->close();
+
+	// Remove buckets
+	std::vector<ValuePtr> buckets;
+	while (true)
+	{
+		ValuePtr bucket = gvp->remove();
+		if (bucket->is_type(VOID_VALUE))
+			break;
+		buckets.push_back(bucket);
+	}
+
+	// Should have only 1 bucket containing all items
+	TS_ASSERT_EQUALS(buckets.size(), 1);
+	TS_ASSERT_EQUALS(buckets[0]->size(), 3);
+
+	printf("Single bucket test (%zu buckets):\n", buckets.size());
+	for (size_t i = 0; i < buckets.size(); i++)
+		printf("  Bucket[%zu]: %s\n", i, buckets[i]->to_string().c_str());
+
+	logger().debug("END TEST: %s", __FUNCTION__);
+}
+
+// =========================================================
+
+// The identity key function: every item gets its own bucket.
+void GroupByValueUTest::test_all_different(void)
+{
+	logger().debug("BEGIN TEST: %s", __FUNCTION__);
+
+	SchemeEval* eval = SchemeEval::get_scheme_evaluator(_asp);
+
+	// The key is the item itself.
+	ValuePtr group_val = eval->eval_v(R"(
+		(GroupByValue
+			(Lambda
+				(VariableList (Variable "$A"))
+				(Variable "$A")))
+	)");
+
+	GroupByValuePtr gvp = GroupByValueCast(group_val);
+	TS_ASSERT(gvp != nullptr);
+
+	// Add multiple items
+	Handle item_a = eval->eval_h("(Item \"a\")");
+	Handle item_b = eval->eval_h("(Item \"b\")");
+	Handle item_c = eval->eval_h("(Item \"c\")");
+
+	gvp->add(item_a);
+	gvp->add(item_b);
+	gvp->add(item_c);
+
+	// Close the GroupByValue
+	gvp->close();
+
+	// Remove buckets
+	std::vector<ValuePtr> buckets;
+	while (true)
+	{
+		ValuePtr bucket = gvp->remove();
+		if (bucket->is_type(VOID_VALUE))
+			break;
+		buckets.push_back(bucket);
+	}
+
+	// Should have 3 buckets, one for each item
+	TS_ASSERT_EQUALS(buckets.size(), 3);
+	for (const ValuePtr& bucket : buckets)
+		TS_ASSERT_EQUALS(bucket->size(), 1);
+
+	printf("All different test (%zu buckets):\n", buckets.size());
+	for (size_t i = 0; i < buckets.size(); i++)
+		printf("  Bucket[%zu]: %s\n", i, buckets[i]->to_string().c_str());
+
+	logger().debug("END TEST: %s", __FUNCTION__);
+}
+
+// =========================================================
+
+// Group by an extracted element: the key fishes the second element
+// out of each item, the way the group-by.scm example does.
+void GroupByValueUTest::test_group_by_extracted_element(void)
+{
+	logger().debug("BEGIN TEST: %s", __FUNCTION__);
+
+	SchemeEval* eval = SchemeEval::get_scheme_evaluator(_asp);
+
+	// The key is the 2nd element of the item.
+	ValuePtr group_val = eval->eval_v(R"(
+		(GroupByValue
+			(Lambda
+				(VariableList (Variable "$A"))
+				(ElementOf (Number 1) (Variable "$A"))))
+	)");
+
+	GroupByValuePtr gvp = GroupByValueCast(group_val);
+	TS_ASSERT(gvp != nullptr);
+
+	Handle colors1 = eval->eval_h("(List (Item \"green\") (Item \"colors\"))");
+	Handle colors2 = eval->eval_h("(List (Item \"brown\") (Item \"colors\"))");
+	Handle shapes1 = eval->eval_h("(List (Item \"round\") (Item \"shapes\"))");
+
+	gvp->add(colors1);
+	gvp->add(shapes1);
+	gvp->add(colors2);  // Goes with colors1
+
+	gvp->close();
+
+	std::vector<ValuePtr> buckets;
+	while (true)
+	{
+		ValuePtr bucket = gvp->remove();
+		if (bucket->is_type(VOID_VALUE))
+			break;
+		buckets.push_back(bucket);
+	}
+
+	// Two buckets: colors (2 items), shapes (1 item).
+	TS_ASSERT_EQUALS(buckets.size(), 2);
+	size_t total = 0;
+	for (const ValuePtr& bucket : buckets)
+		total += bucket->size();
+	TS_ASSERT_EQUALS(total, 3);
+
+	printf("Extracted-element test (%zu buckets):\n", buckets.size());
+	for (size_t i = 0; i < buckets.size(); i++)
+		printf("  Bucket[%zu]: %s\n", i, buckets[i]->to_string().c_str());
+
+	logger().debug("END TEST: %s", __FUNCTION__);
+}
+
+// =========================================================
+
+// Lenient error handling (D7): if the key evaluation fails for an
+// item (here: extracting an element that does not exist), the item is
+// silently skipped; nothing is thrown at the caller.
+void GroupByValueUTest::test_skip_on_key_eval_failure(void)
+{
+	logger().debug("BEGIN TEST: %s", __FUNCTION__);
+
+	SchemeEval* eval = SchemeEval::get_scheme_evaluator(_asp);
+
+	// The key asks for the 6th element of a 2-element item: always
+	// fails. Every item must be skipped, and no exception may surface.
+	ValuePtr group_val = eval->eval_v(R"(
+		(GroupByValue
+			(Lambda
+				(VariableList (Variable "$A"))
+				(ElementOf (Number 5) (Variable "$A"))))
+	)");
+
+	GroupByValuePtr gvp = GroupByValueCast(group_val);
+	TS_ASSERT(gvp != nullptr);
+
+	Handle item_a = eval->eval_h("(List (Item \"x\") (Item \"y\"))");
+	Handle item_b = eval->eval_h("(List (Item \"p\") (Item \"q\"))");
+
+	// These must not throw.
+	gvp->add(item_a);
+	gvp->add(item_b);
+
+	// Nothing was added.
+	TS_ASSERT_EQUALS(gvp->size(), 0);
+
+	gvp->close();
+
+	// End-of-stream immediately.
+	ValuePtr bucket = gvp->remove();
+	TS_ASSERT(bucket->is_type(VOID_VALUE));
+
+	logger().debug("END TEST: %s", __FUNCTION__);
+}
+
+// =========================================================
+
+// Removing from a closed, empty GroupByValue returns VoidValue.
+void GroupByValueUTest::test_empty_closed(void)
+{
+	logger().debug("BEGIN TEST: %s", __FUNCTION__);
+
+	SchemeEval* eval = SchemeEval::get_scheme_evaluator(_asp);
+
+	ValuePtr group_val = eval->eval_v(R"(
+		(GroupByValue
+			(Lambda
+				(VariableList (Variable "$A"))
+				(SizeOf (Variable "$A"))))
+	)");
+
+	GroupByValuePtr gvp = GroupByValueCast(group_val);
+	TS_ASSERT(gvp != nullptr);
+
+	gvp->close();
+	TS_ASSERT(gvp->is_closed());
+
+	ValuePtr bucket = gvp->remove();
+	TS_ASSERT(bucket->is_type(VOID_VALUE));
+
+	// And again: still end-of-stream.
+	bucket = gvp->remove();
+	TS_ASSERT(bucket->is_type(VOID_VALUE));
+
+	logger().debug("END TEST: %s", __FUNCTION__);
+}
+
+// =========================================================
+
+// Adding a VoidValue signals end-of-stream: the container and all of
+// its buckets get closed. The buckets are still delivered, complete.
+void GroupByValueUTest::test_end_of_stream(void)
+{
+	logger().debug("BEGIN TEST: %s", __FUNCTION__);
+
+	SchemeEval* eval = SchemeEval::get_scheme_evaluator(_asp);
+
+	ValuePtr group_val = eval->eval_v(R"(
+		(GroupByValue
+			(Lambda
+				(VariableList (Variable "$A"))
+				(Number 1)))
+	)");
+
+	GroupByValuePtr gvp = GroupByValueCast(group_val);
+	TS_ASSERT(gvp != nullptr);
+
+	gvp->add(eval->eval_h("(Item \"a\")"));
+	gvp->add(eval->eval_h("(Item \"b\")"));
+
+	// Adding a VoidValue closes the container and all its buckets.
+	gvp->add(createVoidValue());
+	TS_ASSERT(gvp->is_closed());
+
+	// The single bucket should have been closed as well, and delivered.
+	ValuePtr bucket = gvp->remove();
+	TS_ASSERT(not bucket->is_type(VOID_VALUE));
+	TS_ASSERT(UnisetValueCast(bucket)->is_closed());
+	TS_ASSERT_EQUALS(bucket->size(), 2);
+
+	// Then end-of-stream.
+	bucket = gvp->remove();
+	TS_ASSERT(bucket->is_type(VOID_VALUE));
+
+	logger().debug("END TEST: %s", __FUNCTION__);
+}
+
+// =========================================================
+
+// Type checks: the created value has the right type.
+void GroupByValueUTest::test_type_checks(void)
+{
+	logger().debug("BEGIN TEST: %s", __FUNCTION__);
+
+	SchemeEval* eval = SchemeEval::get_scheme_evaluator(_asp);
+
+	ValuePtr group_val = eval->eval_v(R"(
+		(GroupByValue
+			(Lambda
+				(VariableList (Variable "$A"))
+				(SizeOf (Variable "$A"))))
+	)");
+
+	TS_ASSERT(group_val->is_type(GROUP_BY_VALUE));
+	TS_ASSERT(nameserver().isA(group_val->get_type(), UNISET_VALUE));
+	TS_ASSERT(nameserver().isA(group_val->get_type(), CONTAINER_VALUE));
+	TS_ASSERT(nameserver().isA(group_val->get_type(), VALUE));
+	TS_ASSERT_EQUALS(nameserver().getTypeName(group_val->get_type()),
+	                 "GroupByValue");
+
+	GroupByValuePtr gvp = GroupByValueCast(group_val);
+	TS_ASSERT(gvp != nullptr);
+
+	logger().debug("END TEST: %s", __FUNCTION__);
+}
+
+// ======================THE END============================
+// =========================================================

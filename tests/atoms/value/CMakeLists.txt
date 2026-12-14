@@ -3,6 +3,7 @@
 ADD_CXXTEST(ValueUTest)
 ADD_CXXTEST(SortedValueUTest)
 ADD_CXXTEST(EquivalenceValueUTest)
+ADD_CXXTEST(GroupByValueUTest)
 
 IF (HAVE_GUILE)
 	ADD_CXXTEST(StreamUTest)

@@ -50,6 +50,10 @@ cdef class EquivalenceValue(UnisetValue):
     pass
 
 
+cdef class GroupByValue(UnisetValue):
+    pass
+
+
 cdef class SortedValue(UnisetValue):
     pass
 
