@@ -37,6 +37,9 @@ Others:
 
 Writing TODO
 ------------
+* Update opencog wiki page for GroupValue to rename it to
+  EquivalenceValue. Document the new GroupByValue.
+
 * Logical negation corresponds to vector space complements.
   For example, King-Man+Woman should be interpreted as linear logic,
   and NOT as set theory intersection, subtraction, union operations.
