@@ -113,6 +113,24 @@ public:
 	 */
 	virtual bool operator<(const Value& other) const
 		{ return to_string() < other.to_string(); }
+
+	/**
+	 * Returns a 64-bit hash of the content of this value.
+	 *
+	 * The name is deliberately neutral: it implies neither that a
+	 * computation will be done, nor that a cached value will be used;
+	 * it only says that a hash of the content will be returned, one
+	 * way or another. Atoms return their lazily-cached content hash
+	 * (Atoms are immutable, and atomspace insertion forces the hash,
+	 * so it is always warm); Values compute it fresh, as Values are
+	 * transient, streaming objects and are not cached.
+	 *
+	 * Contract: the returned hash must be consistent with operator==
+	 * (equal values must hash equal). Each type maintains its own
+	 * (content_hash, operator==) pair; collisions are resolved by
+	 * operator== in the containing hash table.
+	 */
+	virtual ContentHash content_hash() const = 0;
 };
 
 // update() might throw an exception, e.g. an IOException if a

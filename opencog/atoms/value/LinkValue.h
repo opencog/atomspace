@@ -105,6 +105,11 @@ public:
 	/** Returns true if the two atoms are equal, else false.  */
 	virtual bool operator==(const Value&) const;
 
+	/// Returns a hash of the content of this value: the number of
+	/// children and each child's content hash, recursively. Derived
+	/// containers and streams inherit this.
+	virtual ContentHash content_hash() const;
+
 	/** Optimized less-than comparison for LinkValue.
 	 * Compares by type name first, then vector length, then individual values. */
 	virtual bool operator<(const Value& other) const;

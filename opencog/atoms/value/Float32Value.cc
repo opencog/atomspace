@@ -24,6 +24,8 @@
 #include <opencog/atoms/value/Float32Value.h>
 #include <opencog/atoms/value/ValueFactory.h>
 
+#include <functional>
+
 using namespace opencog;
 
 ValuePtr Float32Value::incrementCount(const std::vector<float>& v) const
@@ -74,6 +76,21 @@ bool Float32Value::operator==(const Value& other) const
 		if (MAX_ULPS_32 < lulu) return false;
 	}
 	return true;
+}
+
+/// Hash the count and each float. Normalize -0.0 to +0.0, so that
+/// values that compare equal also hash equal. (See operator== above
+/// for the ULP caveat.)
+ContentHash Float32Value::content_hash() const
+{
+	const std::vector<float>& vf = value();
+	ContentHash h = std::hash<size_t>{}(vf.size());
+	for (float f : vf)
+	{
+		if (0.0F == f) f = 0.0F;
+		h = h * 31 + std::hash<float>{}(f);
+	}
+	return h;
 }
 
 // ==============================================================

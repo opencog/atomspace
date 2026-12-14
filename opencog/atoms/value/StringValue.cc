@@ -23,6 +23,8 @@
 #include <iomanip>
 #include <sstream>
 
+#include <functional>
+
 #include <opencog/atoms/value/StringValue.h>
 #include <opencog/atoms/value/ValueFactory.h>
 
@@ -39,6 +41,16 @@ bool StringValue::operator==(const Value& other) const
 	for (size_t i=0; i<len; i++)
 		if (_value[i] != sov->_value[i]) return false;
 	return true;
+}
+
+/// Hash the count and each string, mirroring operator==.
+ContentHash StringValue::content_hash() const
+{
+	const std::vector<std::string>& vs = value();
+	ContentHash h = std::hash<size_t>{}(vs.size());
+	for (const std::string& s : vs)
+		h = h * 31 + std::hash<std::string>{}(s);
+	return h;
 }
 
 bool StringValue::operator<(const Value& other) const

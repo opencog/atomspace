@@ -57,6 +57,9 @@ public:
 	virtual bool operator==(const Value& other) const {
 		return this == &other;
 	}
+
+	/// All VoidValues are equal, so any constant hash is consistent.
+	virtual ContentHash content_hash() const { return 0; }
 };
 
 template<typename ... Type>

@@ -25,6 +25,7 @@
 #include <opencog/atoms/value/ValueFactory.h>
 #include <cstring>
 #include <cstdio>
+#include <functional>
 
 using namespace opencog;
 
@@ -151,6 +152,16 @@ bool BoolValue::operator==(const Value& other) const
 	}
 
 	return true;
+}
+
+/// Hash the bit count and the individual bits, mirroring operator==,
+/// which compares the bit count and the packed bits.
+ContentHash BoolValue::content_hash() const
+{
+	ContentHash h = std::hash<size_t>{}(_bit_count);
+	for (bool b : value())
+		h = h * 31 + (b ? 1 : 2);
+	return h;
 }
 
 // ==============================================================

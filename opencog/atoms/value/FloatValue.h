@@ -71,6 +71,13 @@ public:
 	/** Returns true if two values are equal. */
 	virtual bool operator==(const Value&) const;
 
+	/// Returns a hash of the content of this value. Note that
+	/// FloatValue equality is ULP-based, so two floats that are "equal"
+	/// within a few ULPs but differ in bits will hash differently and
+	/// land in different buckets; this cannot arise from deterministic
+	/// evaluation, and is accepted.
+	virtual ContentHash content_hash() const;
+
 	/** Optimized less-than comparison for FloatValue.
 	 * Compares by type name first, then vector length, then individual floats. */
 	virtual bool operator<(const Value& other) const;
