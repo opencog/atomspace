@@ -46,14 +46,10 @@ Writing TODO
 
 Coding TODO
 -----------
-* Remove GROUP_LINK from pattern matcher; this can be done with
-  a GROUP_VALUE, instead. See SORT_VALUE for an example. This will
-  maintain ultiple sub-lists, grouping inserted items into one of
-  the sublists.
-
-* Remove ALWAYS_LINK from pattern matcher. Same idea as above:
-  just use ALWAYS_VALUE, modelled on SORT_VALUE, that will turn
-  into an empty set if all the items in it are not all the same.
+* Remove ALWAYS_LINK from pattern matcher. This can be done by using
+  ALWAYS_VALUE, modelled on SORT_VALUE, that will turn into an empty
+  set if all the items in it are not all the same. (See also
+  EQUIVALENCE_VALUE and GROUPY_BY_VALUE)
 
 * Have some global thread pool or thread manager? Some way of
   observing threads? Maybe killing them?
