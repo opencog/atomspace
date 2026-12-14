@@ -30,6 +30,7 @@
 #ifndef _OPENCOG_TYPES_H
 #define _OPENCOG_TYPES_H
 
+#include <cstdint>
 #include <set>
 
 namespace opencog
@@ -40,6 +41,9 @@ namespace opencog
 
 //! type of Atoms, represented as short integer (16 bits)
 typedef unsigned short Type;
+
+//! ContentHash == 64-bit hash of an Atom or Value.
+typedef uint64_t ContentHash;
 
 //! Set of atom types
 typedef std::set<Type> TypeSet;

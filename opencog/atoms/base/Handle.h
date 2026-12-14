@@ -47,9 +47,6 @@
  */
 namespace opencog
 {
-//! ContentHash == 64-bit hash of an Atom.
-typedef uint64_t ContentHash;
-
 class Atom;
 typedef std::shared_ptr<Atom> AtomPtr;
 
