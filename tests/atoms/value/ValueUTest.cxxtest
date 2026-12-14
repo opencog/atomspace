@@ -21,8 +21,18 @@
  */
 
 #include <opencog/atoms/value/Value.h>
+#include <opencog/atoms/value/BoolValue.h>
 #include <opencog/atoms/value/FloatValue.h>
+#include <opencog/atoms/value/Float32Value.h>
 #include <opencog/atoms/value/LinkValue.h>
+#include <opencog/atoms/value/StringValue.h>
+#include <opencog/atoms/value/VoidValue.h>
+#include <opencog/atoms/base/Link.h>
+#include <opencog/atoms/base/Node.h>
+#include <opencog/atoms/atom_types/atom_types.h>
+#include <opencog/atomspace/AtomSpace.h>
+
+#include <vector>
 
 using namespace opencog;
 
@@ -66,6 +76,126 @@ public:
 
 		TS_ASSERT_EQUALS(link_value->value(),
 				std::vector<ValuePtr>({ float_value }));
+	}
+
+	// ==============================================================
+	// content_hash(): consistency with operator==, per type.
+
+	void test_content_hash_void()
+	{
+		ValuePtr v1 = createVoidValue();
+		ValuePtr v2 = createVoidValue();
+		TS_ASSERT_EQUALS(v1->content_hash(), 0);
+		TS_ASSERT_EQUALS(v1->content_hash(), v2->content_hash());
+	}
+
+	void test_content_hash_float()
+	{
+		ValuePtr a = createFloatValue(std::vector<double>({1.5, 2.5}));
+		ValuePtr b = createFloatValue(std::vector<double>({1.5, 2.5}));
+		ValuePtr c = createFloatValue(std::vector<double>({1.5, 2.6}));
+
+		// Equal values hash equal...
+		TS_ASSERT_EQUALS(a->content_hash(), b->content_hash());
+		// ...and representative unequal values hash differently.
+		TS_ASSERT_DIFFERS(a->content_hash(), c->content_hash());
+
+		// -0.0 and +0.0 hash equal: the sign is normalized away.
+		// (Note: FloatValue::operator== is bit/ULP-based, so it does
+		// NOT consider them equal; hashing them together is safe,
+		// since hash collisions are resolved by operator==.)
+		ValuePtr pz = createFloatValue(std::vector<double>({0.0}));
+		ValuePtr nz = createFloatValue(std::vector<double>({-0.0}));
+		TS_ASSERT_EQUALS(pz->content_hash(), nz->content_hash());
+
+		// Length participates in the hash.
+		ValuePtr one = createFloatValue(std::vector<double>({1.5}));
+		TS_ASSERT_DIFFERS(one->content_hash(), a->content_hash());
+	}
+
+	void test_content_hash_float32()
+	{
+		ValuePtr a = createFloat32Value(std::vector<float>({1.5F, 2.5F}));
+		ValuePtr b = createFloat32Value(std::vector<float>({1.5F, 2.5F}));
+		ValuePtr c = createFloat32Value(std::vector<float>({1.5F, 2.6F}));
+
+		TS_ASSERT_EQUALS(a->content_hash(), b->content_hash());
+		TS_ASSERT_DIFFERS(a->content_hash(), c->content_hash());
+
+		ValuePtr pz = createFloat32Value(std::vector<float>({0.0F}));
+		ValuePtr nz = createFloat32Value(std::vector<float>({-0.0F}));
+		TS_ASSERT_EQUALS(pz->content_hash(), nz->content_hash());
+	}
+
+	void test_content_hash_string()
+	{
+		ValuePtr a = createStringValue(std::vector<std::string>({"foo", "bar"}));
+		ValuePtr b = createStringValue(std::vector<std::string>({"foo", "bar"}));
+		ValuePtr c = createStringValue(std::vector<std::string>({"foo", "baz"}));
+
+		TS_ASSERT_EQUALS(a->content_hash(), b->content_hash());
+		TS_ASSERT_DIFFERS(a->content_hash(), c->content_hash());
+	}
+
+	void test_content_hash_bool()
+	{
+		ValuePtr t = createBoolValue(true);
+		ValuePtr f = createBoolValue(false);
+		ValuePtr tf = createBoolValue(std::vector<bool>({true, false}));
+
+		TS_ASSERT_DIFFERS(t->content_hash(), f->content_hash());
+
+		ValuePtr tf2 = createBoolValue(std::vector<bool>({true, false}));
+		TS_ASSERT_EQUALS(tf->content_hash(), tf2->content_hash());
+		TS_ASSERT_DIFFERS(tf->content_hash(), t->content_hash());
+	}
+
+	void test_content_hash_link()
+	{
+		// Empty vs non-empty.
+		ValuePtr empty = createLinkValue();
+		ValuePtr one = createLinkValue(
+			std::vector<ValuePtr>({createFloatValue(1.5)}));
+		TS_ASSERT_DIFFERS(empty->content_hash(), one->content_hash());
+
+		// Equal contents hash equal.
+		ValuePtr one2 = createLinkValue(
+			std::vector<ValuePtr>({createFloatValue(1.5)}));
+		TS_ASSERT_EQUALS(one->content_hash(), one2->content_hash());
+
+		// Nesting recurses: a link of two equal links hashes like
+		// two equal links of two equal links.
+		ValuePtr nested = createLinkValue(
+			std::vector<ValuePtr>({one, one2}));
+		ValuePtr nested2 = createLinkValue(
+			std::vector<ValuePtr>({one2, one}));
+		TS_ASSERT_EQUALS(nested->content_hash(), nested2->content_hash());
+		TS_ASSERT_DIFFERS(nested->content_hash(), one->content_hash());
+	}
+
+	void test_content_hash_atom()
+	{
+		AtomSpacePtr asp = createAtomSpace();
+		Handle node = asp->add_atom(createNode(CONCEPT_NODE, "hash-me"));
+		Handle link = asp->add_atom(createLink(HandleSeq({node, node}),
+			LIST_LINK));
+
+		// Atoms answer content_hash() from the cache: it equals
+		// get_hash(), before and after insertion forced the hash.
+		TS_ASSERT_EQUALS(node->content_hash(), node->get_hash());
+		TS_ASSERT_EQUALS(link->content_hash(), link->get_hash());
+		TS_ASSERT_DIFFERS(node->content_hash(), link->content_hash());
+
+		// A LinkValue containing atoms hashes them via their cached
+		// hashes; equal contents hash equal.
+		ValuePtr lv1 = createLinkValue(HandleSeq({node, node}));
+		ValuePtr lv2 = createLinkValue(HandleSeq({node, node}));
+		TS_ASSERT_EQUALS(lv1->content_hash(), lv2->content_hash());
+
+		// Different atoms (different content) hash differently.
+		Handle other = asp->add_atom(createNode(CONCEPT_NODE, "hash-me-2"));
+		ValuePtr lv3 = createLinkValue(HandleSeq({other}));
+		TS_ASSERT_DIFFERS(lv1->content_hash(), lv3->content_hash());
 	}
 
 };
