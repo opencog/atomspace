@@ -129,9 +129,27 @@ TypeChoice::TypeChoice(const HandleSeq&& oset, Type t, bool glob)
 
 GlobInterval TypeChoice::make_interval(const HandleSeq& ivl)
 {
+	// An IntervalLink must hold exactly two NumberNodes, giving the
+	// lower and upper bounds of the interval.  Random or inappropriate
+	// data may violate this, so check the arity and the child types
+	// before dereferencing; otherwise a null-pointer dereference or an
+	// out-of-bounds access would hard-crash the process.
+	if (2 != ivl.size())
+		throw SyntaxException(TRACE_INFO,
+			"Unexpected contents in IntervalLink\n"
+			"Expected arity==2, got %zu", ivl.size());
 
-	long lb = std::lround(NumberNodeCast(ivl[0])->get_value());
-	long ub = std::lround(NumberNodeCast(ivl[1])->get_value());
+	NumberNodePtr lnb = NumberNodeCast(ivl[0]);
+	NumberNodePtr unb = NumberNodeCast(ivl[1]);
+	if (nullptr == lnb or nullptr == unb)
+		throw SyntaxException(TRACE_INFO,
+			"Unexpected contents in IntervalLink\n"
+			"Expected two NumberNodes, got (%s, %s)",
+			ivl[0]->to_string().c_str(),
+			ivl[1]->to_string().c_str());
+
+	long lb = std::lround(lnb->get_value());
+	long ub = std::lround(unb->get_value());
 	if (lb < 0) lb = 0;
 	if (ub < 0) ub = SIZE_MAX;
 
