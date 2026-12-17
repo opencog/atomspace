@@ -79,6 +79,16 @@ std::vector<double> NumberNode::to_vector(const std::string& str)
 	return vec;
 }
 
+// An empty NumberNode has no value, and get_value() reads _value[0]
+// out of bounds. Reject an empty value in every constructor, the
+// same way the other bad-NumberNode faults are rejected.
+static void chk_non_empty(const std::vector<double>& vals)
+{
+	if (vals.empty())
+		throw RuntimeException(TRACE_INFO,
+			"Bad NumberNode constructor, expecting a non-empty value!");
+}
+
 // ============================================================
 // Constructors
 
@@ -87,6 +97,7 @@ NumberNode::NumberNode(Type t, const std::string&& s)
 {
 	// Convert to number and back to string to avoid miscompares.
 	_value = to_vector(s);
+	chk_non_empty(_value);
 	_name = vector_to_plain(_value);
 
 	OC_ASSERT(nameserver().isA(_type, NUMBER_NODE),
@@ -97,6 +108,7 @@ NumberNode::NumberNode(const std::string&& s)
 	: Node(NUMBER_NODE, std::move(s))
 {
 	_value = to_vector(s);
+	chk_non_empty(_value);
 	_name = vector_to_plain(_value);
 }
 
@@ -104,12 +116,14 @@ NumberNode::NumberNode(const std::vector<double>& vec)
 	: Node(NUMBER_NODE, "")
 {
 	_value = vec;
+	chk_non_empty(_value);
 	_name = vector_to_plain(_value);
 }
 
 NumberNode::NumberNode(std::vector<double>&& vec)
 	: Node(NUMBER_NODE, ""), _value(std::move(vec))
 {
+	chk_non_empty(_value);
 	_name = vector_to_plain(_value);
 }
 
@@ -117,6 +131,7 @@ NumberNode::NumberNode(const FloatValuePtr& fv)
 	: Node(NUMBER_NODE, "")
 {
 	_value = fv->value();
+	chk_non_empty(_value);
 	_name = vector_to_plain(_value);
 }
 
@@ -127,6 +142,7 @@ NumberNode::NumberNode(const ValuePtr& vp)
 	{
 		NumberNodePtr fv = NumberNodeCast(vp);
 		_value = fv->value();
+		chk_non_empty(_value);
 		_name = vector_to_plain(_value);
 		return;
 	}
@@ -134,6 +150,7 @@ NumberNode::NumberNode(const ValuePtr& vp)
 	{
 		FloatValuePtr fv = FloatValueCast(vp);
 		_value = fv->value();
+		chk_non_empty(_value);
 		_name = vector_to_plain(_value);
 		return;
 	}
