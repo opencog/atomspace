@@ -34,7 +34,7 @@
 ; of expedience, we accept the exception.
 (test-assert "Mis-identified body"
 	(catch #t
-		(lambda () (cog-execute! mis-id-body) #f)
+		(lambda () (Trigger mis-id-body) #f)
 		(lambda (key . args) #t)))
 
 ; ---------------------------------------
@@ -57,10 +57,10 @@
 ;; A SetLink keeps repeated members, so the expected set lists the
 ;; types exactly as the search yields them -- including the
 ;; CollectionOfLink's own TypeNode.
-(define uncon (cog-execute! (CollectionOf vardecl-unconstrained)))
+(define uncon (Trigger (CollectionOf vardecl-unconstrained)))
 (format #t "Unconstrained ~A~%" uncon)
 (test-assert "unconstrained search"
-	(equal? (cog-execute! (Equal uncon
+	(equal? (Trigger (Equal uncon
 			(Set (Type 'DontExec)
 				(Type 'Filter)
 				(Type 'Filter)
@@ -83,7 +83,7 @@
 			(TypeOf (DontExec (Variable "$atom"))))
 		get-all-atoms))
 
-(define vatoms (cog-execute! vardecl-atoms))
+(define vatoms (Trigger vardecl-atoms))
 ; (format #t "vardecl atoms: ~A\n" vatoms)
 
 ; ---------------------------------------
@@ -96,7 +96,7 @@
 			(IncrementValue (Variable "$typ") (Predicate "cnt") (Number 0 0 1)))
 		vardecl-atoms))
 
-(define count-list (cog-execute! count-types))
+(define count-list (Trigger count-types))
 (format #t "List length: ~A\n" (length (cog-value->list count-list)))
 
 ; The actual count will change if the above is changed, but this gets
