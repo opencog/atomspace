@@ -702,7 +702,7 @@ IncomingSet Atom::getIncomingSet(const AtomSpace* as) const
         for (const auto& bucket : iset)
         {
             for (const WinkPtr& w : bucket.second)
-                WEAKLY_DO(l, w, { if (as->in_environ(l)) retset.emplace_back(l); })
+                WEAKLY_DO(l, w, { if (as->in_environ(l)) retset.emplace_back(std::move(l)); })
         }
         return retset;
     }
@@ -715,7 +715,7 @@ IncomingSet Atom::getIncomingSet(const AtomSpace* as) const
     for (const auto& bucket : iset)
     {
         for (const WinkPtr& w : bucket.second)
-            WEAKLY_DO(l, w, { retset.emplace_back(l); });
+            WEAKLY_DO(l, w, { retset.emplace_back(std::move(l)); });
     }
     return retset;
 }
@@ -749,8 +749,13 @@ IncomingSet Atom::getIncomingSetByType(Type type, const AtomSpace* as) const
         if (bucket == iset.cend()) return empty_set;
 
         IncomingSet result;
+        // Reserve up front, and move the locked Handle into the result
+        // rather than copying it: the local dies at the end of the
+        // WEAKLY_DO block anyway, so copying it costs one extra atomic
+        // refcount increment/decrement pair per element.
+        result.reserve(bucket->second.size());
         for (const WinkPtr& w : bucket->second)
-            WEAKLY_DO(l, w, { if (as->in_environ(l)) result.emplace_back(l); })
+            WEAKLY_DO(l, w, { if (as->in_environ(l)) result.emplace_back(std::move(l)); })
         return result;
     }
 
@@ -762,8 +767,9 @@ IncomingSet Atom::getIncomingSetByType(Type type, const AtomSpace* as) const
     if (bucket == iset.cend()) return empty_set;
 
     IncomingSet result;
+    result.reserve(bucket->second.size());
     for (const WinkPtr& w : bucket->second)
-        WEAKLY_DO(l, w, { result.emplace_back(l); })
+        WEAKLY_DO(l, w, { result.emplace_back(std::move(l)); })
     return result;
 }
 
