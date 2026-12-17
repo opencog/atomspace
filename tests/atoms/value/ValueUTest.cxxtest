@@ -27,11 +27,13 @@
 #include <opencog/atoms/value/LinkValue.h>
 #include <opencog/atoms/value/StringValue.h>
 #include <opencog/atoms/value/VoidValue.h>
+#include <opencog/atoms/value/UnisetValue.h>
 #include <opencog/atoms/base/Link.h>
 #include <opencog/atoms/base/Node.h>
 #include <opencog/atoms/atom_types/atom_types.h>
 #include <opencog/atomspace/AtomSpace.h>
 
+#include <set>
 #include <vector>
 
 using namespace opencog;
@@ -196,6 +198,85 @@ public:
 		Handle other = asp->add_atom(createNode(CONCEPT_NODE, "hash-me-2"));
 		ValuePtr lv3 = createLinkValue(HandleSeq({other}));
 		TS_ASSERT_DIFFERS(lv1->content_hash(), lv3->content_hash());
+	}
+
+	// ==============================================================
+	// Atom::operator<(const Value&): hash-first ordering for atoms.
+
+	void test_atom_value_hash_order()
+	{
+		AtomSpacePtr asp = createAtomSpace();
+
+		// The same content added twice is the same atom object,
+		// because the AtomSpace deduplicates by content.
+		Handle n1 = asp->add_atom(createNode(CONCEPT_NODE, "hash-me"));
+		Handle n1b = asp->add_atom(createNode(CONCEPT_NODE, "hash-me"));
+		TS_ASSERT_EQUALS(n1.get(), n1b.get());
+
+		ValuePtr v1 = ValueCast(n1);
+		ValuePtr v1b = ValueCast(n1b);
+
+		// The same atom: neither is less.
+		TS_ASSERT(not (*v1 < *v1b));
+		TS_ASSERT(not (*v1b < *v1));
+
+		// A different atom: ordering follows the content hash, not
+		// the allocation address and not the string content.
+		Handle n2 = asp->add_atom(createNode(CONCEPT_NODE, "hash-me-2"));
+		ValuePtr v2 = ValueCast(n2);
+		const ContentHash h1 = v1->content_hash();
+		const ContentHash h2 = v2->content_hash();
+		TS_ASSERT_DIFFERS(h1, h2);
+		TS_ASSERT_EQUALS((*v1 < *v2), (h1 < h2));
+		TS_ASSERT_EQUALS((*v2 < *v1), (h2 < h1));
+
+		// An atom compared against a non-atom value falls back to
+		// the base Value::operator<() string ordering.
+		ValuePtr fv = createFloatValue(1.5);
+		TS_ASSERT_EQUALS((*v1 < *fv), (v1->to_string() < fv->to_string()));
+	}
+
+	void test_atom_value_hash_tie_fallback()
+	{
+		// Two distinct atom objects with equal content (mirrors,
+		// which an AtomSpace cannot hold): equal content hashes,
+		// different addresses. The hash tie falls back to the base
+		// Value::operator<() content comparison, which finds them
+		// equal: neither is less than the other.
+		ValuePtr vm1 = createNode(CONCEPT_NODE, "mirror-me");
+		ValuePtr vm2 = createNode(CONCEPT_NODE, "mirror-me");
+		TS_ASSERT_DIFFERS(vm1.get(), vm2.get());
+		TS_ASSERT_EQUALS(vm1->content_hash(), vm2->content_hash());
+		TS_ASSERT(not (*vm1 < *vm2));
+		TS_ASSERT(not (*vm2 < *vm1));
+	}
+
+	void test_atom_value_dedup()
+	{
+		AtomSpacePtr asp = createAtomSpace();
+		Handle n1 = asp->add_atom(createNode(CONCEPT_NODE, "dedup-me"));
+		Handle n2 = asp->add_atom(createNode(CONCEPT_NODE, "dedup-me-too"));
+
+		// Re-adding the same content returns the same atom.
+		Handle n1b = asp->add_atom(createNode(CONCEPT_NODE, "dedup-me"));
+		TS_ASSERT_EQUALS(n1.get(), n1b.get());
+
+		// Canonicalized atoms still dedup in a std::set<ValuePtr>...
+		ValuePtr v1 = ValueCast(n1);
+		ValuePtr v1b = ValueCast(n1b);
+		ValuePtr v2 = ValueCast(n2);
+		std::set<ValuePtr> vset;
+		vset.insert(v1);
+		vset.insert(v1b);
+		vset.insert(v2);
+		TS_ASSERT_EQUALS(vset.size(), 2);
+
+		// ...and in a UnisetValue.
+		UnisetValuePtr uniset = createUnisetValue();
+		uniset->add(v1);
+		uniset->add(v1b);
+		uniset->add(v2);
+		TS_ASSERT_EQUALS(uniset->size(), 2);
 	}
 
 };

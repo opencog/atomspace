@@ -673,8 +673,41 @@ public:
     }
 
     /** Ordering operator for Atoms. */
-    using Value::operator<;  // Bring base class operator< into scope
     virtual bool operator<(const Atom&) const = 0;
+
+    /**
+     * Ordering operator for Atoms viewed as Values: compare by
+     * content hash, not by string content.
+     *
+     * Atoms cache their content hash lazily, and atomspace insertion
+     * forces the hash, so it is always warm in practice; comparing
+     * hashes is therefore cheap, and it orders atoms by their content
+     * rather than by their allocation address, so the ordering is
+     * stable against allocation order.
+     *
+     * If two atoms have equal content hashes but different addresses,
+     * they are either mirrors (content-equal atoms living outside an
+     * AtomSpace, which the fallback finds equal) or a rare hash
+     * collision; fall back to the base Value::operator<() content
+     * comparison, which resolves both correctly, if more slowly.
+     *
+     * Non-atom Values fall back to the base Value::operator<().
+     */
+    virtual bool operator<(const Value& other) const override
+    {
+        if (other.is_atom())
+        {
+            const Atom* oatom = static_cast<const Atom*>(&other);
+            if (this == oatom)
+                return false;
+            ContentHash h1 = get_hash();
+            ContentHash h2 = oatom->get_hash();
+            if (h1 != h2)
+                return h1 < h2;
+            return Value::operator<(other);
+        }
+        return Value::operator<(other);
+    }
 };
 
 #define ATOM_PTR_DECL(CNAME)                                \

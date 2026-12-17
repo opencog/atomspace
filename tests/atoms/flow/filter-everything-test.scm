@@ -29,14 +29,6 @@
 			(TypeOf (DontExec (Variable "$atom"))))
 		get-all-atoms))
 
-; It would be best if the above did NOT throw, and understood that
-; the accept-everything body was indeed the body. But in the interest
-; of expedience, we accept the exception.
-(test-assert "Mis-identified body"
-	(catch #t
-		(lambda () (Trigger mis-id-body) #f)
-		(lambda (key . args) #t)))
-
 ; ---------------------------------------
 ; This works fine, at this time.
 (define vardecl-unconstrained
@@ -103,6 +95,22 @@
 ; us into the general ballpark, for now. Sloppy, but whatever.
 (test-assert "num counts"
 	(equal? 31 (length (cog-value->list count-list))))
+
+; ---------------------------------------
+; Finally, fire the mis-identified filter; it throws, and we accept
+; the exception.  (It would be best if it did NOT throw, and understood
+; that the accept-everything body was indeed the body. But in the
+; interest of expedience, we accept the exception.)
+; This must run AFTER the search and count sections above: executing
+; it leaves side effects in the AtomSpace -- TypeNodes created by the
+; TypeOf clause evaluated during pattern matching, plus the IsKeyFlag
+; marker -- and which side effects are left behind depends on the
+; order in which the search iterates its results. Running it last
+; keeps the sections above stable against that ordering.
+(test-assert "Mis-identified body"
+	(catch #t
+		(lambda () (Trigger mis-id-body) #f)
+		(lambda (key . args) #t)))
 
 ; -----------
 
