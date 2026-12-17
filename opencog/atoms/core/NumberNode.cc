@@ -36,6 +36,24 @@ std::string NumberNode::vector_to_plain(const std::vector<double>& vec)
 	return ss.str().substr(0, len-1);
 }
 
+// Parse one token of a NumberNode string. std::stod reports bad
+// input with cryptic standard exceptions (what() == "stod"), for
+// both non-numeric and out-of-range tokens; turn them into a
+// readable error naming the offending token.
+static double chk_number(const std::string& sub)
+{
+	try
+	{
+		return std::stod(sub);
+	}
+	catch (const std::exception&)
+	{
+		throw RuntimeException(TRACE_INFO,
+			"Bad NumberNode: invalid number \"%s\"",
+			sub.c_str());
+	}
+}
+
 /// Support multiple formats:
 ///   plain)   "0.1 0.2 0.3"
 ///   bool)    "t f t f f" or "true false true"
@@ -63,7 +81,7 @@ std::vector<double> NumberNode::to_vector(const std::string& str)
 		else if ('t' == sub[0] or 'T' == sub[0])
 			vec.emplace_back(1);
 		else
-			vec.emplace_back(std::stod(sub));
+			vec.emplace_back(chk_number(sub));
 		in = pos + 1;
 	}
 	if (in != std::string::npos)
@@ -74,7 +92,7 @@ std::vector<double> NumberNode::to_vector(const std::string& str)
 		else if ('t' == sub[0] or 'T' == sub[0])
 			vec.emplace_back(1);
 		else
-			vec.emplace_back(std::stod(sub));
+			vec.emplace_back(chk_number(sub));
 	}
 	return vec;
 }
