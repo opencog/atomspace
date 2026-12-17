@@ -86,7 +86,11 @@ bool ExecutionOutputLink::bevaluate(AtomSpace* as, bool silent)
 			vp->to_string().c_str());
 
 	BoolValuePtr bv = BoolValueCast(vp);
-	return bv->value()[0];
+	std::vector<bool> bvals = bv->value();
+	if (bvals.empty())
+		return false;
+	// Use first boolean value
+	return bvals[0];
 }
 
 /// execute -- execute the function defined in an ExecutionOutputLink

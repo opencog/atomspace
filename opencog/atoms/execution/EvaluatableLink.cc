@@ -83,7 +83,10 @@ static double get_numeric_value(AtomSpace* as, bool silent, const Handle& h)
 
 	if (nameserver().isA(t, LINK_VALUE))
 	{
-		pap = LinkValueCast(pap)->value()[0];
+		const ValueSeq& lvs = LinkValueCast(pap)->value();
+		if (lvs.empty())
+			throw RuntimeException(TRACE_INFO, "LinkValue is empty!");
+		pap = lvs[0];
 		t = pap->get_type();
 	}
 

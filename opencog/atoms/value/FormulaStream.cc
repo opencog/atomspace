@@ -139,7 +139,14 @@ void FormulaStream::update() const
 				h->to_string().c_str(),
 				vp->to_string().c_str());
 
-		newval.push_back(FloatValueCast(vp)->value()[0]);
+		const std::vector<double>& fvals = FloatValueCast(vp)->value();
+		if (fvals.empty())
+			throw SyntaxException(TRACE_INFO,
+				"Expecting formula to return a non-empty FloatValue; instead %s\n"
+				"returned %s",
+				h->to_string().c_str(),
+				vp->to_string().c_str());
+		newval.push_back(fvals[0]);
 	}
 
 	_value.swap(newval);
