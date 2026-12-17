@@ -65,7 +65,10 @@ ValuePtr IncomingOfLink::execute(AtomSpace* as, bool silent)
 	// Get incoming set by type.
 	Handle tnode(_outgoing[1]);
 	if (tnode->is_executable())
+	{
 		tnode = HandleCast(tnode->execute(as, silent));
+		if (nullptr == tnode) return createLinkValue();
+	}
 
 	if (not tnode->is_type(TYPE_NODE))
 		throw RuntimeException(TRACE_INFO,
