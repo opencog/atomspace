@@ -46,6 +46,14 @@ EvaluatableLink::EvaluatableLink(const HandleSeq&& oset, Type t)
 			"Expecting an EvaluatableLink, got %s", tname.c_str());
 	}
 
+	// A NotLink has exactly one argument; bevaluate() indexes
+	// _outgoing[0] for it, so another arity would read out of
+	// bounds or silently ignore arguments.
+	if (NOT_LINK == t and 1 != _outgoing.size())
+		throw InvalidParamException(TRACE_INFO,
+			"NotLink expects one argument, got %zu",
+			_outgoing.size());
+
 	// A kind of a hack, to do what the UnorderedLink ctor does.
 	// We do this mostly because we're lazy about writing lots
 	// lots of c++ classes to handle each of the case statemens
