@@ -477,7 +477,11 @@ bool SatisfyMixin::satisfy(const PatternLinkPtr& form)
 			// XXX FIXME terrible hack.
 			TermMatchMixin* intu =
 				dynamic_cast<TermMatchMixin*>(this);
-			if (intu->optionals_present()) return false;
+			// The cast is null for callbacks that do not carry
+			// TermMatchMixin; without it we cannot tell whether
+			// optionals are present, so skip the check.
+			if (nullptr != intu and intu->optionals_present())
+				return false;
 		}
 		else
 		{
