@@ -60,6 +60,8 @@ ValuePtr BoolOpLink::execute(AtomSpace* as, bool silent)
 		for (size_t i=1; i<sz; i++)
 		{
 			BoolValuePtr av = BoolValueCast(_outgoing[i]->execute(as, silent));
+			if (nullptr == av)
+				throw InvalidParamException(TRACE_INFO, "Expecting a BoolValue");
 			result = bool_and(BoolValueCast(result), av);
 		}
 		return result;
@@ -71,6 +73,8 @@ ValuePtr BoolOpLink::execute(AtomSpace* as, bool silent)
 		for (size_t i=1; i<sz; i++)
 		{
 			BoolValuePtr av = BoolValueCast(_outgoing[i]->execute(as, silent));
+			if (nullptr == av)
+				throw InvalidParamException(TRACE_INFO, "Expecting a BoolValue");
 			result = bool_or(BoolValueCast(result), av);
 		}
 		return result;
