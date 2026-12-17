@@ -466,7 +466,13 @@ bool TypeChoice::operator==(const Atom& other) const
 {
 	if (this == &other) return true;
 	if (get_hash() != other.get_hash()) return false;
-	return is_equal(*TypeChoiceCast(other.get_handle()));
+	// TypeIntersectionLink derives from TypeChoice, and the two are
+	// compared equal within the family regardless of exact type, so
+	// an exact type check would be wrong here. Reject atoms outside
+	// the family instead: their cast would be null.
+	TypeChoicePtr tcp = TypeChoiceCast(other.get_handle());
+	if (nullptr == tcp) return false;
+	return is_equal(*tcp);
 }
 
 /* ================================================================= */
