@@ -39,6 +39,11 @@ void ImpulseLink::init(void)
 	Type tscope = get_type();
 	if (not nameserver().isA(tscope, IMPULSE_LINK))
 		throw InvalidParamException(TRACE_INFO, "Expecting an ImpulseLink");
+
+	if (1 != _outgoing.size())
+		throw InvalidParamException(TRACE_INFO,
+			"ImpulseLink expects one argument, got %zu",
+			_outgoing.size());
 }
 
 // ===========================================================
