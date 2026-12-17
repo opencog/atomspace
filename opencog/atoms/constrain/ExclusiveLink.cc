@@ -49,6 +49,14 @@ void ExclusiveLink::setAtomSpace(AtomSpace* as)
 	// One exception to this rule is an executable link -- it might
 	// appear twice, but, when executed, return different results
 	// each time it is run.
+
+	// A zero-arity link is meaningless, and would underflow the
+	// loop below.
+	if (0 == _outgoing.size())
+		throw SyntaxException(TRACE_INFO,
+			"ExclusiveLink expects at least one member. Got %s",
+			to_string().c_str());
+
 	for (size_t i = 0; i < _outgoing.size()-1; i++)
 	{
 		if (_outgoing[i]->is_executable()) continue;
@@ -109,6 +117,13 @@ bool ExclusiveLink::bevaluate(AtomSpace* as, bool silent)
 	// Sort. If there are two atoms that are the same, they will
 	// be sorted so that they are next to each-other.
 	std::sort(exset.begin(), exset.end(), content_based_handle_less());
+
+	// exset is empty only for a zero-arity link, which would
+	// underflow the loop below.
+	if (0 == exset.size())
+		throw RuntimeException(TRACE_INFO,
+			"ExclusiveLink expects at least one member. Got %s",
+			to_string().c_str());
 
 	for (size_t i = 0; i < exset.size()-1; i++)
 	{
