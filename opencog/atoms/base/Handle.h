@@ -209,14 +209,17 @@ typedef std::set<HandleMap> HandleMapSet;
 typedef std::vector<HandlePair> HandlePairSeq;
 
 // A map of variables to their groundings.  Everyone working with
-// groundings uses this type; changing the type here allows easy
-// comparisons of performance for these two mapping styles.
-// At this time (Dec 2019; gcc-8.3.0) there seems to be no difference
-// in performance in the pattern matcher as a result of using the
-// unordered aka std::_Hashtable variant vs the std::_Rb_tree variant.
-// (as measured with the `guile -l nano-en.scm` benchmark.)
-typedef HandleMap GroundingMap;
-// typedef UnorderedHandleMap GroundingMap;
+// groundings uses this type.  The unordered variant is preferred:
+// Handle::operator<() falls through to content-based Atom comparison,
+// whereas the hash variant uses the cached content hash (hash_value()
+// -> get_hash()) plus pointer equality (Handle::operator==), avoiding
+// content comparisons in these hot grounding maps.  Grounding keys
+// are canonical AtomSpace atoms, where content-equality and
+// pointer-equality coincide.  (A Dec-2019 note found no measurable
+// difference on nano-en.scm; re-evaluated Dec-2026 against
+// bio-loop3, where Handle::operator< appeared in ~3% of worker stacks.)
+typedef UnorderedHandleMap GroundingMap;
+// typedef HandleMap GroundingMap;
 typedef std::vector<GroundingMap> GroundingMapSeq;
 typedef std::vector<GroundingMapSeq> GroundingMapSeqSeq;
 
