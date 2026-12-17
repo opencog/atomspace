@@ -401,6 +401,13 @@ HandleSet JoinLink::principals(AtomSpace* as,
 	for (const Handle& hst : LinkValueCast(vp)->to_handle_seq())
 	{
 		const HandleSeq& glist(hst->getOutgoingSet());
+		// A malformed meet result can hold a grounding shorter than
+		// the number of variables; the loop below would then index
+		// glist[] out of bounds.
+		if (glist.size() < _vsize)
+			throw SyntaxException(TRACE_INFO,
+				"JoinLink got a grounding of size %zu, expecting %zu",
+				glist.size(), _vsize);
 		for (size_t i=0; i<_vsize; i++)
 		{
 			princes.insert(glist[i]);
