@@ -161,12 +161,23 @@ ValuePtr TransposeColumn::do_value_loop(AtomSpace* as, bool silent,
 
 		// If we are here, this is not the first row, and we know how
 		// many columns there are, and what their types should be.
+		// The column types were set by the first row, and this row
+		// can disagree with them; the casts below are dynamic casts,
+		// so check for null before dereferencing, else the process
+		// would crash.
 		if (vp->is_type(FLOAT_VALUE))
 		{
 			const std::vector<double>& vals = FloatValueCast(vp)->value();
 			CHKSZ(vals);
 			for (size_t i=0; i<ncols; i++)
-				FloatValueCast(vcols[i]) -> _value.push_back(vals[i]);
+			{
+				FloatValuePtr col = FloatValueCast(vcols[i]);
+				if (nullptr == col)
+					throw RuntimeException(TRACE_INFO,
+						"Column %zu is not a FloatValue, got %s\n", i,
+						nameserver().getTypeName(vcols[i]->get_type()).c_str());
+				col->_value.push_back(vals[i]);
+			}
 		}
 		else if (vp->is_type(LINK_VALUE))
 		{
@@ -180,18 +191,42 @@ ValuePtr TransposeColumn::do_value_loop(AtomSpace* as, bool silent,
 					if (v->is_type(FLOAT_VALUE))
 					{
 						double d = FloatValueCast(v)->value()[0];
-						FloatValueCast(vcols[i]) -> _value.emplace_back(d);
+						FloatValuePtr col = FloatValueCast(vcols[i]);
+						if (nullptr == col)
+							throw RuntimeException(TRACE_INFO,
+								"Column %zu is not a FloatValue, got %s\n", i,
+								nameserver().getTypeName(vcols[i]->get_type()).c_str());
+						col->_value.emplace_back(d);
 					}
 					else if (v->is_type(STRING_VALUE))
 					{
 						const std::string& s = StringValueCast(v)->value()[0];
-						StringValueCast(vcols[i]) -> _value.emplace_back(s);
+						StringValuePtr col = StringValueCast(vcols[i]);
+						if (nullptr == col)
+							throw RuntimeException(TRACE_INFO,
+								"Column %zu is not a StringValue, got %s\n", i,
+								nameserver().getTypeName(vcols[i]->get_type()).c_str());
+						col->_value.emplace_back(s);
 					}
 					else
-						LinkValueCast(vcols[i]) -> _value.push_back(vrow[i]);
+					{
+						LinkValuePtr col = LinkValueCast(vcols[i]);
+						if (nullptr == col)
+							throw RuntimeException(TRACE_INFO,
+								"Column %zu is not a LinkValue, got %s\n", i,
+								nameserver().getTypeName(vcols[i]->get_type()).c_str());
+						col->_value.push_back(vrow[i]);
+					}
 				}
 				else
-					LinkValueCast(vcols[i]) -> _value.push_back(vrow[i]);
+				{
+					LinkValuePtr col = LinkValueCast(vcols[i]);
+					if (nullptr == col)
+						throw RuntimeException(TRACE_INFO,
+							"Column %zu is not a LinkValue, got %s\n", i,
+							nameserver().getTypeName(vcols[i]->get_type()).c_str());
+					col->_value.push_back(vrow[i]);
+				}
 			}
 		}
 		else if (vp->is_type(NUMBER_NODE))
@@ -199,21 +234,42 @@ ValuePtr TransposeColumn::do_value_loop(AtomSpace* as, bool silent,
 			const std::vector<double>& vals = NumberNodeCast(vp)->value();
 			CHKSZ(vals);
 			for (size_t i=0; i< ncols; i++)
-				FloatValueCast(vcols[i]) -> _value.push_back(vals[i]);
+			{
+				FloatValuePtr col = FloatValueCast(vcols[i]);
+				if (nullptr == col)
+					throw RuntimeException(TRACE_INFO,
+						"Column %zu is not a FloatValue, got %s\n", i,
+						nameserver().getTypeName(vcols[i]->get_type()).c_str());
+				col->_value.push_back(vals[i]);
+			}
 		}
 		else if (vp->is_type(STRING_VALUE))
 		{
 			const std::vector<std::string>& vals = StringValueCast(vp)->value();
 			CHKSZ(vals);
 			for (size_t i=0; i< ncols; i++)
-				StringValueCast(vcols[i]) -> _value.push_back(vals[i]);
+			{
+				StringValuePtr col = StringValueCast(vcols[i]);
+				if (nullptr == col)
+					throw RuntimeException(TRACE_INFO,
+						"Column %zu is not a StringValue, got %s\n", i,
+						nameserver().getTypeName(vcols[i]->get_type()).c_str());
+				col->_value.push_back(vals[i]);
+			}
 		}
 		else if (vp->is_link())
 		{
 			const HandleSeq& hrow = HandleCast(vp)->getOutgoingSet();
 			CHKSZ(hrow);
 			for (size_t i=0; i< ncols; i++)
-				LinkValueCast(vcols[i]) -> _value.push_back(hrow[i]);
+			{
+				LinkValuePtr col = LinkValueCast(vcols[i]);
+				if (nullptr == col)
+					throw RuntimeException(TRACE_INFO,
+						"Column %zu is not a LinkValue, got %s\n", i,
+						nameserver().getTypeName(vcols[i]->get_type()).c_str());
+				col->_value.push_back(hrow[i]);
+			}
 		}
 	}
 
