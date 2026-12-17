@@ -82,7 +82,7 @@ class TestPMCB :
 
 	virtual bool clause_match(const Handle& pattrn,
 	                          const Handle& grnd,
-	                          const HandleMap& term_gnds)
+	                          const GroundingMap& term_gnds)
 	{
 		// We need to call TermMatchMixin::clause_match
 		// to handle the case of self-grounding, else the count
@@ -96,8 +96,8 @@ class TestPMCB :
 		return anch == grnd;
 	}
 
-	virtual bool propose_grounding(const HandleMap &var_soln,
-	                               const HandleMap &pred_soln)
+	virtual bool propose_grounding(const GroundingMap &var_soln,
+	                               const GroundingMap &pred_soln)
 	{
 		scnt ++;
 		return false;
