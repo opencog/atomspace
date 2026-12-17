@@ -141,10 +141,13 @@ GlobInterval TypeChoice::make_interval(const HandleSeq& ivl)
 
 	NumberNodePtr lnb = NumberNodeCast(ivl[0]);
 	NumberNodePtr unb = NumberNodeCast(ivl[1]);
-	if (nullptr == lnb or nullptr == unb)
+	// An empty NumberNode has no value, so get_value() would read
+	// out of bounds; reject it along with the wrong-type case.
+	if (nullptr == lnb or nullptr == unb or
+	    0 == lnb->size() or 0 == unb->size())
 		throw SyntaxException(TRACE_INFO,
 			"Unexpected contents in IntervalLink\n"
-			"Expected two NumberNodes, got (%s, %s)",
+			"Expected two non-empty NumberNodes, got (%s, %s)",
 			ivl[0]->to_string().c_str(),
 			ivl[1]->to_string().c_str());
 

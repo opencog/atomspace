@@ -150,9 +150,9 @@ ValuePtr RandomChoiceLink::execute(AtomSpace* as, bool silent)
 						hw = HandleCast(hw->execute(as, silent));
 
 					NumberNodePtr nn(NumberNodeCast(hw));
-					if (nullptr == nn)
+					if (nullptr == nn or 0 == nn->size())
 						throw SyntaxException(TRACE_INFO,
-						       "Expecting a NumberNode");
+						       "Expecting a non-empty NumberNode");
 					weights.push_back(nn->get_value());
 
 					// Extract choice (second element)
@@ -173,9 +173,9 @@ ValuePtr RandomChoiceLink::execute(AtomSpace* as, bool silent)
 
 					// XXX TODO if execute() above returns FloatValue, use that!
 					NumberNodePtr nn(NumberNodeCast(hw));
-					if (nullptr == nn) // goto uniform_lv;
+					if (nullptr == nn or 0 == nn->size()) // goto uniform_lv;
 						throw SyntaxException(TRACE_INFO,
-						       "Expecting a NumberNode");
+						       "Expecting a non-empty NumberNode");
 					weights.push_back(nn->get_value());
 					choices.push_back(oset[1]);
 				}
@@ -222,9 +222,9 @@ uniform_lv:
 
 			// XXX TODO if execute() above returns FloatValue, use that!
 			NumberNodePtr nn(NumberNodeCast(hw));
-			if (nullptr == nn) // goto uniform;
+			if (nullptr == nn or 0 == nn->size()) // goto uniform;
 				throw SyntaxException(TRACE_INFO,
-				       "Expecting a NumberNode");
+				       "Expecting a non-empty NumberNode");
 			weights.push_back(nn->get_value());
 			choices.push_back(oset[1]);
 		}
@@ -261,9 +261,9 @@ uniform:
 				h = HandleCast(h->execute(as, silent));
 
 			NumberNodePtr nn(NumberNodeCast(h));
-			if (nullptr == nn)
+			if (nullptr == nn or 0 == nn->size())
 				throw SyntaxException(TRACE_INFO,
-				       "Expecting a NumberNode");
+				       "Expecting a non-empty NumberNode");
 			weights.push_back(nn->get_value());
 		}
 
