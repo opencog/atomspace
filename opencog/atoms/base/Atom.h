@@ -673,8 +673,29 @@ public:
     }
 
     /** Ordering operator for Atoms. */
-    using Value::operator<;  // Bring base class operator< into scope
     virtual bool operator<(const Atom&) const = 0;
+
+    /**
+     * Ordering by content hash. Values order by string content.
+     * Ordering by string content would be nice but this sits in
+     * hot path for the bio-loop3.scm performance measurement,
+     * where it ate half the CPU time.
+     */
+    virtual bool operator<(const Value& other) const override
+    {
+        if (other.is_atom())
+        {
+            const Atom* oatom = static_cast<const Atom*>(&other);
+            if (this == oatom)
+                return false;
+            ContentHash h1 = get_hash();
+            ContentHash h2 = oatom->get_hash();
+            if (h1 != h2)
+                return h1 < h2;
+            return Value::operator<(other);
+        }
+        return Value::operator<(other);
+    }
 };
 
 #define ATOM_PTR_DECL(CNAME)                                \
