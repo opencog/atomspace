@@ -113,14 +113,11 @@ bool value_is_type(const Handle& spec, const ValuePtr& val)
 
 		bool islink = nameserver().isA(deeptype, LINK);
 		bool islnkv = nameserver().isA(deeptype, LINK_VALUE);
-		bool istych = (TYPE_CHOICE == deeptype);
 		// First atom must name a type of Link or LinkValue
-		if ((not islink) and (not islnkv) and (not istych))
+		if ((not islink) and (not islnkv))
 			throw SyntaxException(TRACE_INFO,
 				"Expecting a Link or LinkValue type!");
 
-		if (istych and not TypeChoiceCast(deep)->is_type(val))
-			return false;
 		if ((islink or islnkv) and not nameserver().isA(valtype, deeptype))
 			return false;
 
