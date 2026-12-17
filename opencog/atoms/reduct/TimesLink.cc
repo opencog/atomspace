@@ -70,7 +70,12 @@ ValuePtr TimesLink::kons(AtomSpace* as, bool silent,
 		}
 		else
 		{
-			seq.push_back(HandleCast(vj));
+			Handle hj(HandleCast(vj));
+			if (nullptr == hj)
+				throw SyntaxException(TRACE_INFO,
+					"Expecting an Atom, got %s second arg of kons %s",
+					oc_to_string(vj).c_str(), to_string().c_str());
+			seq.push_back(hj);
 		}
 		TimesLinkPtr ap = createTimesLink(std::move(seq));
 		return ap->delta_reduce(as, silent);

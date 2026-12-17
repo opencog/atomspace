@@ -32,8 +32,10 @@ SortedValue::SortedValue(const Handle& h)
 {
 }
 
+// The init list runs before the body checks below, so guard the
+// empty case here; the body throws the SyntaxException.
 SortedValue::SortedValue(const HandleSeq& hs)
-	: RelationalValue(SORTED_VALUE, hs.at(0))
+	: RelationalValue(SORTED_VALUE, hs.empty() ? Handle() : hs[0])
 {
 	if (2 != hs.size())
 		throw SyntaxException(TRACE_INFO, "Expecting two handles!");
@@ -48,8 +50,11 @@ SortedValue::SortedValue(const HandleSeq& hs)
 // Ideally, the factory *should* have given us a pair of Handles,
 // but twiddling this is a hassle, so not doing that right now.
 // XXX FIXME maybe fix the factory, some day.
+// The init list runs before the body checks, so guard the empty
+// case here; the body throws the SyntaxException.
 SortedValue::SortedValue(const ValueSeq& vsq)
-	: RelationalValue(SORTED_VALUE, HandleCast(vsq.at(0)))
+	: RelationalValue(SORTED_VALUE,
+	                  vsq.empty() ? Handle() : HandleCast(vsq[0]))
 {
 	if (2 != vsq.size() or
 	    (not vsq[0]->is_atom()) or

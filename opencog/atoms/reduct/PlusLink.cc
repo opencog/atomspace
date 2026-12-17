@@ -88,7 +88,12 @@ ValuePtr PlusLink::kons(AtomSpace* as, bool silent,
 		}
 		else
 		{
-			seq.push_back(HandleCast(vj));
+			Handle hj(HandleCast(vj));
+			if (nullptr == hj)
+				throw SyntaxException(TRACE_INFO,
+					"Expecting an Atom, got %s second arg of kons %s",
+					oc_to_string(vj).c_str(), to_string().c_str());
+			seq.push_back(hj);
 		}
 		PlusLinkPtr ap = createPlusLink(std::move(seq));
 		return ap->delta_reduce(as, silent);
@@ -196,7 +201,12 @@ ValuePtr PlusLink::kons(AtomSpace* as, bool silent,
 			PlusLinkPtr ap = PlusLinkCast(foo);
 			ValuePtr a_plus(ap->delta_reduce(as, silent));
 
-			return createTimesLink(exx, HandleCast(a_plus));
+			Handle hap(HandleCast(a_plus));
+			if (nullptr == hap)
+				throw SyntaxException(TRACE_INFO,
+					"Expecting an Atom, got %s second arg of kons %s",
+					oc_to_string(a_plus).c_str(), to_string().c_str());
+			return createTimesLink(exx, hap);
 		}
 	}
 
@@ -221,9 +231,17 @@ ValuePtr PlusLink::kons(AtomSpace* as, bool silent,
 
 	Handle hi(HandleCast(vi));
 	if (nullptr == hi) hi = HandleCast(fi);
+	if (nullptr == hi)
+		throw SyntaxException(TRACE_INFO,
+			"Expecting an Atom, got %s first arg of kons %s",
+			oc_to_string(fi).c_str(), to_string().c_str());
 
 	Handle hj(HandleCast(vj));
 	if (nullptr == hj) hj = HandleCast(fj);
+	if (nullptr == hj)
+		throw SyntaxException(TRACE_INFO,
+			"Expecting an Atom, got %s second arg of kons %s",
+			oc_to_string(fj).c_str(), to_string().c_str());
 
 	// If we are here, we've been asked to add two things of the same
 	// type, but they are not of a type that we know how to add.
