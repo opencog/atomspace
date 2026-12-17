@@ -619,6 +619,10 @@ ValuePtr PutLink::execute(AtomSpace* as, bool silent)
 bool PutLink::bevaluate(AtomSpace* as, bool silent)
 {
 	ValuePtr boo(execute(as, silent));
+	if (nullptr == boo)
+		throw RuntimeException(TRACE_INFO,
+			"Abuse of old PutLink compatibility layer! %s beval to null",
+			to_string().c_str());
 	if (BOOL_VALUE != boo->get_type())
 		throw RuntimeException(TRACE_INFO,
 			"Abuse of old PutLink compatibility layer! %s beval to %s",

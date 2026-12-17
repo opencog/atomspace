@@ -267,6 +267,7 @@ bool GuardLink::extract(const Handle& termpat,
 			return false;
 
 		ValuePtr patval = termpat->execute();
+		if (nullptr == patval) return false;
 		if ((not vgnd->is_type(LINK_VALUE)) and
 		    (not vgnd->is_type(LINK)))
 			return (*patval == *vgnd);
