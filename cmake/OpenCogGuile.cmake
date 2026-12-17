@@ -343,15 +343,6 @@ FUNCTION(ADD_GUILE_MODULE)
                 ADD_DEPENDENCIES(${PHONY_TARGET}_go ${SCM_DEPENDS})
             ENDIF()
 
-            # Touch the .go file after .scm files are copied, so that
-            # the .go file has a newer timestamp than the .scm files.
-            # This prevents Guile from auto-recompiling the module.
-            SET(GO_BUILD_OUTPUT "${GUILE_BIN_DIR}/${SCM_MODULE}.go")
-            STRING(REPLACE "/" "_" GO_TARGET_NAME ${SCM_MODULE})
-            # Make COPY depend on _go so .go file exists before we touch it
-            ADD_DEPENDENCIES(${COPY_TARGET_NAME} ${GO_TARGET_NAME}_go)
-            ADD_CUSTOM_COMMAND(TARGET ${COPY_TARGET_NAME} POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E touch ${GO_BUILD_OUTPUT})
         ENDIF()
 
 # Arghhh FILE TOUCH first appears in version 3.12.0
