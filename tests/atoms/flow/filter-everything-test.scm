@@ -34,7 +34,7 @@
 ; of expedience, we accept the exception.
 (test-assert "Mis-identified body"
 	(catch #t
-		(lambda () (cog-execute! mis-id-body) #f)
+		(lambda () (Trigger mis-id-body) #f)
 		(lambda (key . args) #t)))
 
 ; ---------------------------------------
@@ -47,19 +47,30 @@
 			(TypeOf (DontExec (Variable "$atom"))))
 		get-all-atoms))
 
-(define uncon (cog-execute! vardecl-unconstrained))
-(format #t "Unconstrained ~A\n" uncon)
+;; The search result is a set of atoms; the order in which the
+;; atoms come back is not significant.  CollectionOf re-wraps the
+;; FilterLink's LinkValue, in bulk, into a SetLink (which is
+;; unordered), and Equal then compares the two sets order-independently.
+;; The search runs once, up front, and is bound to `uncon`; the
+;; expected set is built only afterwards, so the unconstrained search
+;; does not also sweep up TypeNodes created by the comparison itself.
+;; A SetLink keeps repeated members, so the expected set lists the
+;; types exactly as the search yields them -- including the
+;; CollectionOfLink's own TypeNode.
+(define uncon (Trigger (CollectionOf vardecl-unconstrained)))
+(format #t "Unconstrained ~A~%" uncon)
 (test-assert "unconstrained search"
-	(equal? uncon
-		(LinkValue
-			(Type 'DontExec)
-			(Type 'Filter)
-			(Type 'Filter)
-			(Type 'Meet)
-			(Type 'Predicate)
-			(Type 'Rule)
-			(Type 'Rule)
-			(Type 'TypeOf))))
+	(equal? (Trigger (Equal uncon
+			(Set (Type 'DontExec)
+				(Type 'Filter)
+				(Type 'Filter)
+				(Type 'Meet)
+				(Type 'Predicate)
+				(Type 'Rule)
+				(Type 'Rule)
+				(Type 'TypeOf)
+				(Type 'CollectionOf))))
+		(BoolValue #t)))
 
 ; ---------------------------------------
 ; This works fine, at this time.
@@ -72,7 +83,7 @@
 			(TypeOf (DontExec (Variable "$atom"))))
 		get-all-atoms))
 
-(define vatoms (cog-execute! vardecl-atoms))
+(define vatoms (Trigger vardecl-atoms))
 ; (format #t "vardecl atoms: ~A\n" vatoms)
 
 ; ---------------------------------------
@@ -85,13 +96,13 @@
 			(IncrementValue (Variable "$typ") (Predicate "cnt") (Number 0 0 1)))
 		vardecl-atoms))
 
-(define count-list (cog-execute! count-types))
+(define count-list (Trigger count-types))
 (format #t "List length: ~A\n" (length (cog-value->list count-list)))
 
 ; The actual count will change if the above is changed, but this gets
 ; us into the general ballpark, for now. Sloppy, but whatever.
 (test-assert "num counts"
-	(equal? 25 (length (cog-value->list count-list))))
+	(equal? 31 (length (cog-value->list count-list))))
 
 ; -----------
 
