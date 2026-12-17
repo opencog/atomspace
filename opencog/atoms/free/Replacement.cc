@@ -28,20 +28,12 @@ namespace opencog {
 
 /* ================================================================= */
 
-Handle Replacement::replace_nocheck(const Handle& term,
-                                    const HandleMap& vm,
-                                    bool do_exec)
+Handle Replacement::substitute_indexed(Handle term,
+                                       const HandleSeq& args,
+                                       const IndexMap& index_map,
+                                       bool do_exec)
 {
-	HandleSeq to_insert;
-	IndexMap insert_index;
-	size_t idx = 0;
-	for (const auto& pr : vm)
-	{
-		to_insert.push_back(pr.second);
-		insert_index.insert({pr.first, idx});
-		idx++;
-	}
-	return substitute_scoped(term, to_insert, insert_index, do_exec, false);
+	return substitute_scoped(term, args, index_map, do_exec, false);
 }
 
 /* ================================================================= */

@@ -58,14 +58,38 @@ struct Replacement
 	/// any atoms that occur in the map by their mapped value.
 	/// It has the name "nocheck" because no type-checking is
 	/// performed before replacement.
-	static Handle replace_nocheck(const Handle&, const HandleMap&,
-	                              bool do_exec = false);
+	///
+	/// The map may be any associative container of Handle->Handle
+	/// (ordered std::map, unordered std::unordered_map, GroundingMap,
+	/// ...); the substitution only iterates it, so ordering does not
+	/// matter.
+	template<typename MapT>
+	static Handle replace_nocheck(const Handle& term, const MapT& vm,
+	                              bool do_exec = false)
+	{
+		HandleSeq to_insert;
+		IndexMap insert_index;
+		size_t idx = 0;
+		for (const auto& pr : vm)
+		{
+			to_insert.push_back(pr.second);
+			insert_index.insert({pr.first, idx});
+			idx++;
+		}
+		return substitute_indexed(term, to_insert, insert_index, do_exec);
+	}
 
 protected:
 	static Handle substitute_scoped(Handle, const HandleSeq&,
 	                                const IndexMap&,
 	                                bool do_exec,
 	                                const Context&);
+
+	// The Context type is incomplete in this header, so the
+	// substitution call that needs a Context is done out-of-line,
+	// in the .cc file.
+	static Handle substitute_indexed(Handle, const HandleSeq&,
+	                                 const IndexMap&, bool do_exec);
 
 	static bool must_alpha_convert(const Handle& scope, const HandleSeq& args);
 };
