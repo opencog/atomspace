@@ -1035,21 +1035,31 @@ bool PatternMatchEngine::glob_compare(const PatternTermSeq& osp,
 			// Iterate from the maximum allowed number of match to the minimum.
 			// Till valid match is found.
 			const GlobInterval& interval = _variables->get_interval(ohp);
-			for (auto i = std::min({interval.second, osg_size - jg, last_grd - 1});
-			     i >= interval.first; i--)
+			size_t imax = std::min({interval.second, osg_size - jg, last_grd - 1});
+			// NOTE: interval.first can be 0 -- globs with a zero lower
+			// bound may ground to nothing. The countdown below must stop
+			// after processing i == interval.first; a bare size_t counter
+			// would wrap to SIZE_MAX at i-- and the loop would then read
+			// past the end of osg.
+			if (imax >= interval.first)
 			{
-				HandleSeq osg_seq = HandleSeq(osg.begin() + jg,
-				                              osg.begin() + i + jg);
-				Handle wr_h = createLink(osg_seq, LIST_LINK);
-
-				auto tc = tree_compare(glob, wr_h, CALL_GLOB);
-				if (tc)
+				for (size_t i = imax; ; i--)
 				{
-					glob_seq.insert(glob_seq.end(),
-					                osg_seq.begin(),
-					                osg_seq.end());
-					jg += i - 1;
-					break;
+					HandleSeq osg_seq = HandleSeq(osg.begin() + jg,
+					                              osg.begin() + i + jg);
+					Handle wr_h = createLink(osg_seq, LIST_LINK);
+
+					auto tc = tree_compare(glob, wr_h, CALL_GLOB);
+					if (tc)
+					{
+						glob_seq.insert(glob_seq.end(),
+						                osg_seq.begin(),
+						                osg_seq.end());
+						jg += i - 1;
+						break;
+					}
+
+					if (i == interval.first) break;
 				}
 			}
 
