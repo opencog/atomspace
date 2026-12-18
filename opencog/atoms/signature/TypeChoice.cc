@@ -344,7 +344,7 @@ bool TypeChoice::is_lower_bound(size_t n) const
 /// interval restriction.
 bool TypeChoice::is_upper_bound(size_t n) const
 {
-	return n <= _glob_interval.second or _glob_interval.second < 0;
+	return n <= _glob_interval.second;
 }
 
 /* ================================================================= */

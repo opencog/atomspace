@@ -327,7 +327,7 @@ bool Variables::is_upper_bound(const Handle &glob, size_t n) const
 
 	if (TypeChoice::is_empty(intervals))
 		return false;
-	return (n <= intervals.second or intervals.second < 0);
+	return (n <= intervals.second);
 }
 
 /**
