@@ -17,6 +17,7 @@
  */
 
 #include <cstddef>
+#include <cstdlib>
 #include <libguile.h>
 
 #include <opencog/atoms/core/NumberNode.h>
@@ -240,6 +241,7 @@ SchemeSmob::scm_to_string_list (SCM svalue_list)
 		if (not scm_is_null(svalue)) {
 			char * v = scm_to_utf8_string(svalue);
 			valist.emplace_back(v);
+			free(v);
 		}
 		sl = SCM_CDR(sl);
 	}
