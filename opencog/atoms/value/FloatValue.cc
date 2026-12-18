@@ -24,6 +24,7 @@
 #include <opencog/atoms/value/FloatValue.h>
 #include <opencog/atoms/value/ValueFactory.h>
 
+#include <bit>
 #include <functional>
 
 using namespace opencog;
@@ -80,42 +81,20 @@ bool FloatValue::operator==(const Value& other) const
 		// ordered. For technical explanation, see
 		// http://www.cygnus-software.com/papers/comparingfloats/Comparing%20floating%20point%20numbers.htm
 
-		// Aliasing issues for doubles are crazy-making.
-		//
-		// This does not work:
-		// int64_t self = *(int64_t*) &(_value[i])
-		// int64_t other= *(int64_t*) &(fov->_value[i])
-		// int64_t lili = llabs(self - other);
-		//
-		// This also doesn't work; it would need -fno-strict-aliasing
-		// union { double d; int64_t i; } self;
-		// self.d = _value[i];
-		// union { double d; int64_t i; } other;
-		// other.d = fov->_value[i];
-		// int64_t lili = llabs(self.i - other.i);
-		//
-		// Use std:set_bit except this is only in c++20 and newer.
-		//
-		// ... What does work is avoiding llabs entirely.
-		// The meta-issue is this (and its a bit delicate):
-		// if _value[i] is +999 and fov->_value[i] is -999
-		// then lili becomes 0x8000000000000000
-		// since these two only differ by the sign bit.
-		// So lili is not just negative, but max negative.
-		// Note also that minus 0x8000000000000000 is still 0x8000000000000000
-		// Strange but true.
-		//
-		// Casting it to uint64_t nails that sign bit in place.
-		// Shift converts 0x8000000000000000 to 0x4000000000000000
-		// so as for force (0x4000000000000000 > ULPS)
-		// because compiler plays trixie if we don't shift.
-		//
-		int64_t self = *(int64_t*) &(_value[i]);
-		int64_t other= *(int64_t*) &(fov->_value[i]);
-		int64_t lili = self - other;
-		if (0LL > lili) lili = -lili;
-		uint64_t lulu = (uint64_t) lili;
-		lulu >>= 1;
+		// Reinterpret the doubles as uint64_t bit patterns with
+		// std::bit_cast (C++20): a cast through *(int64_t*)& would
+		// violate strict aliasing (UB under -O3). Compute the
+		// difference unsigned: signed subtraction overflows (UB)
+		// when the operands straddle the sign boundary, and
+		// negating INT64_MIN is UB. The unsigned difference wraps
+		// at 2^64, so operands on opposite sides of the sign bit
+		// (e.g. +0.0 vs -0.0, or +/-1e308) come out far above any
+		// small threshold.
+		uint64_t self_bits = std::bit_cast<uint64_t>(_value[i]);
+		uint64_t other_bits = std::bit_cast<uint64_t>(fov->_value[i]);
+		uint64_t lili = (self_bits > other_bits) ? (self_bits - other_bits)
+		                                          : (other_bits - self_bits);
+		uint64_t lulu = lili >> 1;
 
 		// Where is the ULPS?
 		// The 15th decimal place differs by five ULPS:
