@@ -120,7 +120,7 @@ class TypeIndex
 		NameServer& _nameserver;
 		mutable std::vector<AtomSet> _idx;
 
-		static constexpr int TYPE_RESERVE_SIZE = 1024;
+		static constexpr int TYPE_RESERVE_SIZE = 256;
 		static constexpr int POOL_SIZE = 8;
 		static constexpr int VEC_SIZE = TYPE_RESERVE_SIZE * POOL_SIZE;
 		int get_bucket_start(Type t) const
