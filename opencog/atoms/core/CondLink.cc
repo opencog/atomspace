@@ -82,8 +82,6 @@ CondLink::CondLink(HandleSeq&& oset, Type t)
 		                      "Expecting a CondLink, got %s", tname.c_str());
 	}
 
-	// Derived types have a different initialization sequence.
-	if (COND_LINK != t) return;
 	init();
 }
 
