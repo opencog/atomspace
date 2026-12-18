@@ -22,6 +22,7 @@
  */
 
 #include <cmath>
+#include <mutex>
 #include <thread>
 
 #include <opencog/util/platform.h>
@@ -111,7 +112,8 @@ ExecuteThreadedLink::~ExecuteThreadedLink()
 static void thread_exec(AtomSpace* as, bool silent,
                         concurrent_queue<Handle>* todo,
                         QueueValuePtr qvp,
-                        std::exception_ptr* returned_ex)
+                        std::exception_ptr* returned_ex,
+                        std::mutex* ex_lock)
 {
 	set_thread_name("atoms:execlink");
 	set_frame(AtomSpaceCast(as));
@@ -119,7 +121,11 @@ static void thread_exec(AtomSpace* as, bool silent,
 	{
 		Handle h;
 		if (not todo->try_get(h)) return;
-		if (not h->is_executable()) return;
+
+		// Out-of-contract items: the link documents "ExecutableAtoms...",
+		// but nothing enforces it. Skipping one must not kill this worker,
+		// or the remaining queue items would be abandoned; just skip it.
+		if (not h->is_executable()) continue;
 
 		try
 		{
@@ -130,7 +136,10 @@ static void thread_exec(AtomSpace* as, bool silent,
 		}
 		catch (const std::exception& ex)
 		{
-			*returned_ex = std::current_exception();
+			// Multiple workers can throw concurrently; the write to
+			// *returned_ex must not race. First exception wins.
+			std::lock_guard<std::mutex> lk(*ex_lock);
+			if (nullptr == *returned_ex) *returned_ex = std::current_exception();
 			return;
 		}
 	}
@@ -164,13 +173,14 @@ static void thread_joiner(AtomSpace* as, bool silent,
 	}
 
 	std::exception_ptr ex;
+	std::mutex ex_lock;
 
 	// Launch the workers
 	std::vector<std::thread> thread_set;
 	for (size_t i=0; i<nthreads; i++)
 	{
 		thread_set.push_back(std::thread(&thread_exec,
-			as, silent, &todo_list, qvp, &ex));
+			as, silent, &todo_list, qvp, &ex, &ex_lock));
 	}
 
 	// Wait for all threads to come together.

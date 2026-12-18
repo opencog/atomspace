@@ -55,3 +55,19 @@
 	)))
 
 ; (cog-execute! pmany)
+
+; A mixed work set: one non-executable item followed by one executable
+; item, run on a single thread. The worker must skip the non-executable
+; item and still run the Meet: if a non-executable item killed the
+; worker, the Meet would stay unexecuted in the queue and the results
+; would be silently lost.
+(define pexec-mixed
+	(ExecuteThreaded
+		(Number 1)
+		(Set
+			(Concept "not-executable")
+			(Meet
+				(TypedVariable (Variable "X") (Type 'Concept))
+				(Inheritance (Variable "X") (Concept "mineral"))))))
+
+; (cog-execute! pexec-mixed)
