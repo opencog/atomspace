@@ -25,6 +25,7 @@
 #include <opencog/atoms/value/ValueFactory.h>
 #include <cstring>
 #include <cstdio>
+#include <cinttypes>
 #include <functional>
 
 using namespace opencog;
@@ -195,7 +196,7 @@ std::string BoolValue::raw_hex_string() const
 		for (size_t w = 0; w < word_count; w++) {
 			uint64_t word = _packed_bits[w];
 			char buf[17];
-			snprintf(buf, sizeof(buf), "%016lx", word);
+			snprintf(buf, sizeof(buf), "%016" PRIx64, word);
 			rv += buf;
 		}
 		return rv;
@@ -208,7 +209,7 @@ std::string BoolValue::raw_hex_string() const
 	word >>= (64 - bit_align);
 	int width = (bit_align + 3) >> 2;
 	char buf[17];
-	snprintf(buf, sizeof(buf), "%0*lx", width, word);
+	snprintf(buf, sizeof(buf), "%0*" PRIx64, width, word);
 	rv += buf;
 
 	// Are we done yet?
@@ -225,7 +226,7 @@ std::string BoolValue::raw_hex_string() const
 		word >>= (64 - bit_align);
 		word = word | carry;
 		carry = rbits;
-		snprintf(buf, sizeof(buf), "%016lx", word);
+		snprintf(buf, sizeof(buf), "%016" PRIx64, word);
 		rv += buf;
 	}
 
@@ -233,7 +234,7 @@ std::string BoolValue::raw_hex_string() const
 	word = _packed_bits[word_count - 1];
 	word >>= (64 - bit_align);
 	word = word | carry;
-	snprintf(buf, sizeof(buf), "%lx", word);
+	snprintf(buf, sizeof(buf), "%" PRIx64, word);
 	rv += buf;
 
 	return rv;
