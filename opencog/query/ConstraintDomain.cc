@@ -228,8 +228,8 @@ void ConstraintDomain::pop_state()
 {
 	if (_state_stack.empty()) return;
 	State& state = _state_stack.top();
-	_domains = state.domains;
-	_bound_vars = state.bound_vars;
+	_domains = std::move(state.domains);
+	_bound_vars = std::move(state.bound_vars);
 	_state_stack.pop();
 }
 

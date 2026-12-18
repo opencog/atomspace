@@ -46,7 +46,7 @@ void InitiateSearchMixin::push(void)
 
 void InitiateSearchMixin::pop(void)
 {
-	_issued = _issued_stack.top();
+	_issued = std::move(_issued_stack.top());
 	_issued_stack.pop();
 }
 
@@ -88,7 +88,7 @@ bool InitiateSearchMixin::get_next_clause(PatternTermPtr& clause,
 	{
 		if (0 < _choice_stack.size())
 		{
-			_next_choices = _choice_stack.top();
+			_next_choices = std::move(_choice_stack.top());
 			_choice_stack.pop();
 		}
 		return false;

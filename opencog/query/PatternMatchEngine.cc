@@ -119,12 +119,12 @@ static inline void logmsg(const char*) {}
    #define POPSTK(stack,soln) {         \
       OC_ASSERT(not stack.empty(),      \
            "Unbalanced stack " #stack); \
-      soln = stack.top();               \
+      soln = std::move(stack.top());    \
       stack.pop();                      \
    }
 #else
    #define POPSTK(stack,soln) {         \
-      soln = stack.top();               \
+      soln = std::move(stack.top());    \
       stack.pop();                      \
    }
 #endif
@@ -594,7 +594,7 @@ bool PatternMatchEngine::unorder_compare(const PatternTermPtr& ptm,
 			// Balance the push above.
 			solution_drop();
 			_perm_odo = _perm_podo;
-			_perm_podo = save_podo;
+			_perm_podo = std::move(save_podo);
 			return match;
 		}
 
@@ -621,7 +621,7 @@ bool PatternMatchEngine::unorder_compare(const PatternTermPtr& ptm,
 				_perm_go_around = false;
 				_perm_odo_state[ptm] = _perm_odo;
 				_perm_odo = _perm_podo;
-				_perm_podo = save_podo;
+				_perm_podo = std::move(save_podo);
 				return true;
 			}
 		}
@@ -660,7 +660,7 @@ bool PatternMatchEngine::unorder_compare(const PatternTermPtr& ptm,
 				solution_pop();
 				_perm_odo_state[ptm] = _perm_odo;
 				_perm_odo = _perm_podo;
-				_perm_podo = save_podo;
+				_perm_podo = std::move(save_podo);
 				return false;
 			}
 		}
@@ -733,7 +733,7 @@ take_next_step:
 	// that we've wrapped around. And then reset them back.
 	_perm_podo[ptm] = true;
 	_perm_odo = _perm_podo;
-	_perm_podo = save_podo;
+	_perm_podo = std::move(save_podo);
 
 	return false;
 }
@@ -1902,7 +1902,7 @@ bool PatternMatchEngine::explore_upglob_branches(const PatternTermPtr& ptm,
 		found = explore_glob_branches(parent, iset[i], clause);
 
 		// Restore the saved state, for the next go-around.
-		_glob_state = saved_glob_state;
+		_glob_state = std::move(saved_glob_state);
 
 		if (found) break;
 	}
