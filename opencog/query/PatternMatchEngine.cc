@@ -179,7 +179,7 @@ bool PatternMatchEngine::variable_compare(const Handle& hp,
 			return false;
 		}
 
-		var_grounding[hp] = hg;
+		set_grounding(hp, hg);
 	}
 	return true;
 }
@@ -191,7 +191,7 @@ bool PatternMatchEngine::variable_compare(const Handle& hp,
 bool PatternMatchEngine::self_compare(const PatternTermPtr& ptm)
 {
 	const Handle& hp = ptm->getHandle();
-	if (not ptm->isQuoted()) var_grounding[hp] = hp;
+	if (not ptm->isQuoted()) set_grounding(hp, hp);
 
 	logmsg("Compare atom to itself:", ptm->getQuote());
 	return true;
@@ -211,7 +211,7 @@ bool PatternMatchEngine::node_compare(const Handle& hp,
 		logmsg("Found matching nodes");
 		logmsg("# pattern:", hp);
 		logmsg("# match:", hg);
-		if (hp != hg) var_grounding[hp] = hg;
+		if (hp != hg) set_grounding(hp, hg);
 	}
 	return match;
 }
@@ -879,7 +879,7 @@ bool PatternMatchEngine::glob_compare(const PatternTermSeq& osp,
 		_glob_state[osp] = {glob_grd, glob_pos_stack};
 
 		Handle glp(createLink(std::move(glob_seq), LIST_LINK));
-		var_grounding[glob->getHandle()] = glp;
+		set_grounding(glob->getHandle(), glp);
 
 		logmsg("Found grounding of glob:");
 		logmsg("$$ glob:", glob->getQuote());
@@ -1450,7 +1450,7 @@ bool PatternMatchEngine::record_sparse(const PatternTermPtr& ptm,
 	}
 
 	Handle glp(createLink(std::move(rest), UNORDERED_LINK));
-	var_grounding[glob] = glp;
+	set_grounding(glob, glp);
 
 	// If we've found a grounding, record it.
 	record_grounding(ptm, hg);
@@ -2539,7 +2539,7 @@ bool PatternMatchEngine::clause_accept(const PatternTermPtr& clause,
 		// being a GlobNode. We were unable to record this earlier,
 		// in variable_compare(), so we do it here.
 		if (clause_root->get_type() == GLOB_NODE)
-			var_grounding[clause_root] = hg;
+			set_grounding(clause_root, hg);
 
 		logmsg("---------------------\nclause:", clause_root);
 		logmsg("ground:", hg);
@@ -2620,7 +2620,7 @@ bool PatternMatchEngine::do_next_clause(void)
 		{
 			// Hack for clauses with no variables...
 			const Handle& j(joiner->getHandle());
-			var_grounding[j] = j;
+			set_grounding(j, j);
 			hgnd = j;
 		}
 		found |= explore_clause(joiner, hgnd, do_clause);
@@ -2973,7 +2973,7 @@ bool PatternMatchEngine::explore_clause_evaluatable(const PatternTermPtr& term,
 	// happy, and record the suggested grounding. There's nowhere
 	// else to do this, so we do it here.
 	if (term->isBoundVariable() or term->isGlobbyVar())
-		var_grounding[term->getHandle()] = grnd;
+		set_grounding(term->getHandle(), grnd);
 
 	// All variables in the clause had better be grounded!
 	OC_ASSERT(is_clause_grounded(clause), "Internal error!");
@@ -3204,11 +3204,11 @@ bool PatternMatchEngine::explore_clause_cacheable(const PatternTermPtr& term,
 		OC_ASSERT(check, "Internal Error: term inconsistent with cache!");
 		OC_ASSERT(var_grounding.find(term->getHandle()) != var_grounding.end(),
 			"Warning: term not yet recorded!");
-		var_grounding[term->getHandle()] = grnd;
+		set_grounding(term->getHandle(), grnd);
 #endif
 
 		// Record the clause grounding.
-		var_grounding[clause] = cac->second;
+		set_grounding(clause, cac->second);
 
 		// Copy variable groundings, which were stored in the key.
 		// Usually, this is not needed; however, if the variable
@@ -3218,7 +3218,7 @@ bool PatternMatchEngine::explore_clause_cacheable(const PatternTermPtr& term,
 		const HandleSeq& clvars(_pat->clause_variables.at(pclause));
 		size_t cvsz = clvars.size();
 		for (size_t iv=0; iv<cvsz; iv++)
-			var_grounding[clvars[iv]] = key[iv+1];
+			set_grounding(clvars[iv], key[iv+1]);
 
 		return do_next_clause();
 	}
@@ -3252,11 +3252,11 @@ void PatternMatchEngine::record_grounding(const PatternTermPtr& ptm,
 	// Otherwise, just record the raw grounding.
 	// Tested in UnorderedUTest::test_quote() and elsewhere.
 	if (not ptm->isQuoted())
-		var_grounding[hp] = hg;
+		set_grounding(hp, hg);
 	else if (const Handle& quote = ptm->getQuote())
-		var_grounding[quote] = hg;
+		set_grounding(quote, hg);
 	else
-		var_grounding[hp] = hg;
+		set_grounding(hp, hg);
 }
 
 /**
