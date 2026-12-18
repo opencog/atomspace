@@ -190,7 +190,12 @@ ValuePtr FilterLink::rewrite_one(const ValuePtr& vterm,
 			ValueSeq valseq;
 			for (const Handle& var : _mvars->varseq)
 			{
-				const auto& valpair = valmap.find(var);
+				auto valpair = valmap.find(var);
+				if (valmap.end() == valpair)
+					throw SyntaxException (TRACE_INFO,
+						"Malformed FilterLink; no value for %s in %s",
+						to_string().c_str(), var->to_string().c_str());
+
 				valseq.emplace_back(valpair->second);
 			}
 			return LinkSignatureLinkCast(body)->construct(scratch, std::move(valseq));
@@ -200,8 +205,8 @@ ValuePtr FilterLink::rewrite_one(const ValuePtr& vterm,
 		HandleSeq valseq;
 		for (const Handle& var : _mvars->varseq)
 		{
-			const auto& valpair = valmap.find(var);
-			if (valmap.end() == valmap.find(var))
+			auto valpair = valmap.find(var);
+			if (valmap.end() == valpair)
 				throw SyntaxException (TRACE_INFO,
 					"Malformed FilterLink; no value for %s in %s",
 					to_string().c_str(), var->to_string().c_str());
