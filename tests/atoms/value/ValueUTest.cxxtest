@@ -25,6 +25,7 @@
 #include <opencog/atoms/value/FloatValue.h>
 #include <opencog/atoms/value/Float32Value.h>
 #include <opencog/atoms/value/LinkValue.h>
+#include <opencog/atoms/value/QueueValue.h>
 #include <opencog/atoms/value/StringValue.h>
 #include <opencog/atoms/value/VoidValue.h>
 #include <opencog/atoms/value/UnisetValue.h>
@@ -277,6 +278,35 @@ public:
 		uniset->add(v1b);
 		uniset->add(v2);
 		TS_ASSERT_EQUALS(uniset->size(), 2);
+	}
+
+	void test_nonblocking_take()
+	{
+		// BUG-22: checking the source size and then calling the
+		// blocking remove() is racy: a competing consumer taking
+		// the item in between would hang the drainer forever.
+		// The non-blocking take must return promptly when no item is
+		// available, instead of blocking on an empty open container.
+		QueueValuePtr queue = createQueueValue();
+		queue->open();
+
+		ValuePtr item = createFloatValue(1.0);
+		queue->add(item);
+
+		// The item is available.
+		ValuePtr got = queue->try_remove();
+		TS_ASSERT(got == item);
+
+		// The queue is empty and open: the take must return
+		// nullptr immediately, not block.
+		ValuePtr none = queue->try_remove();
+		TS_ASSERT(nullptr == none);
+
+		// The same must hold for a UnisetValue.
+		UnisetValuePtr uniset = createUnisetValue();
+		uniset->open();
+		ValuePtr none2 = uniset->try_remove();
+		TS_ASSERT(nullptr == none2);
 	}
 
 };

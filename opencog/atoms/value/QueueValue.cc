@@ -151,6 +151,29 @@ ValuePtr QueueValue::remove(void)
 	return createVoidValue();
 }
 
+ValuePtr QueueValue::try_remove(void)
+{
+	// Take from the local buffer first, if present; it holds values
+	// that update() moved out of the queue, which happens after a
+	// close-and-reopen cycle.
+	if (0 < _value.size())
+	{
+		auto front = _value.begin();
+		ValuePtr vp(*front);
+		_value.erase(front);
+		return vp;
+	}
+
+	// Non-blocking take from the queue. Works on open and closed
+	// queues alike; returns nullptr when the queue is empty, instead
+	// of blocking like remove() does.
+	ValuePtr vp;
+	if (conq::try_get(vp))
+		return vp;
+
+	return nullptr;
+}
+
 size_t QueueValue::size(void) const
 {
 	if (is_closed())

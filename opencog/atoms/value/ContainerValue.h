@@ -68,6 +68,16 @@ public:
 	virtual void add(ValuePtr&&) = 0;
 	virtual ValuePtr remove(void) = 0;
 
+	/**
+	 * Remove one value without blocking. Returns nullptr if no value
+	 * is currently available. The blocking remove() is for consumers
+	 * that wait for data; code that polls a container (e.g. the
+	 * hoarding drain() in UnisetValue) must not block on it, or it
+	 * can hang when another consumer takes the item between the
+	 * availability check and the removal.
+	 */
+	virtual ValuePtr try_remove(void) { return remove(); }
+
 	virtual void clear(void) = 0;
 
 	virtual std::string to_string(const std::string& = "") const;
