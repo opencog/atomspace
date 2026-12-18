@@ -219,7 +219,8 @@ namespace std
     template<typename Out>
     Out& operator<<(Out& out, const opencog::ValuePtr& pa)
     {
-        out << pa->to_string("");
+        if (nullptr == pa) out << "<null>";
+        else out << pa->to_string("");
         return out;
     }
 } // ~namespace std
