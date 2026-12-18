@@ -63,11 +63,14 @@ void EvaluationArityCycleUTest::test_arity(void)
 	// raise a SyntaxException instead.
 	Handle ev1 = as->add_link(EVALUATION_LINK, pred);
 	TS_ASSERT(ev1);
-	TS_ASSERT_THROWS(ev1->bevaluate(as.get()), SyntaxException);
+	// NOTE: the exception type is passed as const& -- cxxtest's
+	// TS_ASSERT_THROWS catches exactly the type given to it, and
+	// catching a polymorphic type by value slices it (-Wcatch-value).
+	TS_ASSERT_THROWS(ev1->bevaluate(as.get()), const SyntaxException&);
 
 	Handle ev0 = as->add_link(EVALUATION_LINK);
 	TS_ASSERT(ev0);
-	TS_ASSERT_THROWS(ev0->bevaluate(as.get()), SyntaxException);
+	TS_ASSERT_THROWS(ev0->bevaluate(as.get()), const SyntaxException&);
 
 	// The canonical form constructs and is arity-wise fine.
 	Handle ev = as->add_link(EVALUATION_LINK, pred, argl);
@@ -85,7 +88,7 @@ void EvaluationArityCycleUTest::test_cyclic_definition(void)
 
 	// A cyclic definition chain must raise a clean exception;
 	// without detection it would spin forever.
-	TS_ASSERT_THROWS(ev->bevaluate(as.get()), RuntimeException);
+	TS_ASSERT_THROWS(ev->bevaluate(as.get()), const RuntimeException&);
 }
 
 void EvaluationArityCycleUTest::test_noncyclic_definition(void)
@@ -100,5 +103,5 @@ void EvaluationArityCycleUTest::test_noncyclic_definition(void)
 	// The chain resolves without a cycle error; evaluation then fails
 	// with "Not evaluatable" -- a SyntaxException, distinct from the
 	// cycle's RuntimeException.
-	TS_ASSERT_THROWS(ev->bevaluate(as.get()), SyntaxException);
+	TS_ASSERT_THROWS(ev->bevaluate(as.get()), const SyntaxException&);
 }
