@@ -39,6 +39,7 @@ public:
 
 	void test_number_equivalence();
 	void test_number_vector();
+	void test_number_crlf_and_garbage();
 };
 
 void NumberNodeUTest::test_number_equivalence()
@@ -96,6 +97,48 @@ void NumberNodeUTest::test_number_vector()
 	TS_ASSERT_LESS_THAN(vec[0]-1.1, 1e-14);
 	TS_ASSERT_LESS_THAN(vec[1]-2.2, 1e-14);
 	TS_ASSERT_LESS_THAN(vec[2]-3.3, 1e-14);
+
+	logger().info("END TEST: %s", __FUNCTION__);
+}
+
+/*
+ * BUG-07 regression: CRLF-separated values must parse into all
+ * elements, and every token must be fully consumed by the parser.
+ * std::stod's leniency drops trailing content silently, which would
+ * truncate CRLF input and let malformed tokens pass.
+ */
+void NumberNodeUTest::test_number_crlf_and_garbage()
+{
+	logger().info("BEGIN TEST: %s", __FUNCTION__);
+
+	// CRLF-separated values (Windows CSV/TSV) parse into all elements.
+	Handle n1 = an(NUMBER_NODE, "1.1\r\n2.2\r\n3.3");
+	std::vector<double> vec = NumberNodeCast(n1)->value();
+	TS_ASSERT_EQUALS(vec.size(), (size_t)3);
+	TS_ASSERT_LESS_THAN(vec[0]-1.1, 1e-14);
+	TS_ASSERT_LESS_THAN(vec[1]-2.2, 1e-14);
+	TS_ASSERT_LESS_THAN(vec[2]-3.3, 1e-14);
+
+	// CRLF separation is equivalent to space and comma separation.
+	Handle n2 = an(NUMBER_NODE, "1.1 2.2 3.3");
+	TS_ASSERT_EQUALS(n1, n2);
+	Handle n3 = an(NUMBER_NODE, "1.1, 2.2\r\n3.3");
+	TS_ASSERT_EQUALS(n3, n2);
+
+	// Trailing garbage attached to a token is an error: std::stod's
+	// leniency would silently drop it.
+	TS_ASSERT_THROWS_ANYTHING(an(NUMBER_NODE, "1.1abc 2.2"));
+	TS_ASSERT_THROWS_ANYTHING(an(NUMBER_NODE, "1.1 2.2x"));
+
+	// Trailing blanks are fine.
+	Handle n4 = an(NUMBER_NODE, "1.1 2.2 3.3 ");
+	TS_ASSERT_EQUALS(n4, n2);
+
+	// The wrapper formats still work, with the closing bracket peeled.
+	Handle n5 = an(NUMBER_NODE, "[1.1, 2.2, 3.3]");
+	TS_ASSERT_EQUALS(n5, n2);
+	Handle n6 = an(NUMBER_NODE, "#(1.1 2.2 3.3)");
+	TS_ASSERT_EQUALS(n6, n2);
 
 	logger().info("END TEST: %s", __FUNCTION__);
 }
