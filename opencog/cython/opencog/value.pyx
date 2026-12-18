@@ -90,6 +90,12 @@ cdef class Value:
                 return False
             if op == Py_NE:
                 return True
+            # Ordering comparisons against a non-Value are not
+            # supported. Return NotImplemented so that Python can
+            # try the reflected operation and, failing that, raise
+            # TypeError. Falling through would cast an arbitrary
+            # Python object to cValue*, which is UB.
+            return NotImplemented
 
         cdef cValue* self_ptr = (<Value>self).get_c_raw_ptr()
         cdef cValue* other_ptr = (<Value>other).get_c_raw_ptr()
