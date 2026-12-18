@@ -57,7 +57,7 @@ ValuePtr PythonRunner::execute(AtomSpace* scratch,
 	Handle asargs = HandleCast(vargs);
 	if (asargs->is_executable())
 	{
-		ValuePtr vp(asargs->execute(scratch));
+		ValuePtr vp(asargs->execute(scratch, silent));
 		if (not vp->is_atom())
 			throw SyntaxException(TRACE_INFO,
 				"PythonRunner: Expecting Handle; got %s after execing %s",

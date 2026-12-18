@@ -89,7 +89,7 @@ ValuePtr DefinedProcedureNode::execute(AtomSpace* as,
 	while (not _recursing)
 	{
 		_recursing = true;
-		val = defn->execute();
+		val = defn->execute(defn->getAtomSpace(), silent);
 	}
 	_recursing = false;
 	return val;
