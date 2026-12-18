@@ -60,6 +60,7 @@ public:
 
 	void test_exec(void);
 	void test_many(void);
+	void test_mixed_executable(void);
 };
 
 void ThreadedUTest::tearDown(void)
@@ -95,6 +96,34 @@ void ThreadedUTest::test_exec(void)
 	printf("Got %s\n", qvp->to_string().c_str());
 
 	TS_ASSERT_EQUALS(2, vals.size());
+
+	logger().debug("END TEST: %s", __FUNCTION__);
+}
+
+/*
+ * Test that a non-executable item in the work set does not cause the
+ * remaining executable items to be abandoned. (BUG-06: the worker used
+ * to die on the first non-executable item, silently losing the rest of
+ * the queue.)
+ */
+void ThreadedUTest::test_mixed_executable(void)
+{
+	logger().debug("BEGIN TEST: %s", __FUNCTION__);
+
+	eval->eval("(load-from-path \"tests/atoms/parallel/threaded.scm\")");
+
+	ValuePtr vp = eval->eval_v("(cog-execute! pexec-mixed)");
+
+	TS_ASSERT_EQUALS(vp->get_type(), QUEUE_VALUE);
+
+	QueueValuePtr qvp = QueueValueCast(vp);
+	// value() blocks until the queue is closed.
+	const std::vector<ValuePtr>& vals = qvp->value();
+
+	// The non-executable Concept is skipped; the Meet is executed and
+	// reports its grounding. If the worker died on the Concept instead,
+	// the Meet would stay unexecuted in the queue and this would be 0.
+	TS_ASSERT_EQUALS(1, vals.size());
 
 	logger().debug("END TEST: %s", __FUNCTION__);
 }
