@@ -206,6 +206,11 @@ bool Recognizer::fuzzy_match(const Handle& npat_h, const Handle& nsoln_h)
 	const HandleSeq &osp = npat_h->getOutgoingSet();
 	size_t osp_size = osp.size();
 
+	// An empty pattern has nothing to match against; the clamp
+	// "if (ip == osp_size) ip--;" below would underflow ip to
+	// SIZE_MAX on it, and osp[ip] would be read out of bounds.
+	if (0 == osp_size) return false;
+
 	// Do a side-by-side compare. This is not as rigorous as
 	// PatternMatchEngine::tree_compare() nor does it handle the bells
 	// and whistles (ChoiceLink, QuoteLink, etc).
