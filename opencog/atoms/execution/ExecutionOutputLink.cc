@@ -244,7 +244,16 @@ ValuePtr ExecutionOutputLink::execute_once(AtomSpace* as, AtomSpace* scratch, bo
 		return vars.substitute_nocheck(body, xargs);
 	}
 
-	return get_handle();
+	// No schema type is handled here. Returning `this` is not an
+	// option: an ExecutionOutputLink is executable, so execute()
+	// would re-execute it, recursing without bound until the stack
+	// overflows. (check_schema() deliberately allows VARIABLE_NODE
+	// and UNQUOTE_LINK schemas for pattern-matcher queries;
+	// executing one before it is grounded is an error.)
+	throw SyntaxException(TRACE_INFO,
+		"ExecutionOutputLink: cannot execute with schema of type %s: %s",
+		nameserver().getTypeName(st).c_str(),
+		sn->to_short_string().c_str());
 }
 
 DEFINE_LINK_FACTORY(ExecutionOutputLink, EXECUTION_OUTPUT_LINK)
