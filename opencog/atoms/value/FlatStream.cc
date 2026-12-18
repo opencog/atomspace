@@ -124,8 +124,18 @@ void FlatStream::update() const
 	// Streams that are not ContainerValues can just be referenced diretly.
 	if (not _source->is_type(CONTAINER_VALUE))
 	{
-		// Reference and copy.
-		_collection = createLinkValue(_source->value());
+		// Reference and copy. An empty sample from a non-container
+		// source is the end-of-stream marker; deliver it and return.
+		// Recursing here would build an empty collection, and updating
+		// from an empty collection would recurse forever.
+		ValueSeq vsq = _source->value();
+		if (vsq.empty())
+		{
+			_value.clear(); // Set sequence size to zero...
+			return;
+		}
+
+		_collection = createLinkValue(vsq);
 		update();
 		return;
 	}
