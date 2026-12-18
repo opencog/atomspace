@@ -110,6 +110,8 @@ class TermMatchMixin : public virtual PatternMatchCallback
 		// Temp atomspace used for test-groundings of virtual links.
 		AtomSpacePtr _temp_aspace;
 
+		AtomSpace* get_temp_aspace(void);
+
 		// Crisp-logic evaluation of evaluatable terms
 		TypeSet _connectives;
 		bool eval_term(const Handle& pat, const GroundingMap& gnds);
