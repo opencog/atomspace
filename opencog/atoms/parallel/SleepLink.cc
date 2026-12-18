@@ -56,7 +56,7 @@ SleepLink::SleepLink(HandleSeq&& oset, Type t)
 // ---------------------------------------------------------------
 
 /// Return number of seconds left to sleep.
-/// Normally, this is zero, unless the sleep was interrupted.
+/// Interrupted sleeps are retried, so this is always zero.
 ValuePtr SleepLink::execute(AtomSpace*as, bool silent)
 {
 	// Try to come up with a number, either from executing, or directly
@@ -87,14 +87,27 @@ ValuePtr SleepLink::execute(AtomSpace*as, bool silent)
 
 		length = nsle->get_value();
 	}
+	// A negative length would convert to a huge unsigned number and
+	// effectively sleep forever; refuse it.
+	if (length < 0.0)
+		throw InvalidParamException(TRACE_INFO,
+			"Expecting a non-negative sleep length, got %f", length);
+
 	unsigned int secs = floor(length);
 	useconds_t usec = 1000000 * (length - secs);
-	
-	secs = sleep(secs);
-	if (0 == secs)
-		usleep (usec);
 
-	return ValuePtr(createNumberNode(secs));
+	// If sleep() is interrupted by a signal, it returns the number of
+	// seconds left until the sleep would have completed; retry on the
+	// remainder so that the full interval is actually slept.
+	unsigned int remaining = sleep(secs);
+	while (0 != remaining)
+	{
+		remaining = sleep(remaining);
+	}
+
+	usleep(usec);
+
+	return ValuePtr(createNumberNode(remaining));
 }
 
 DEFINE_LINK_FACTORY(SleepLink, SLEEP_LINK)
