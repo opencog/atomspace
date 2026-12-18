@@ -81,6 +81,14 @@ void Quotation::update(Type t)
 			// in theory. In practice, QuoteUTest builds a weird unbalanced
 			// quote, on purpose. Enabling the exception also causes half
 			// the URE unit tests to fail. So this strict check is disabled.
+			//
+			// The consequence is deliberate: for unbalanced quotes (more
+			// Unquotes than Quotes) the level can go negative. A negative
+			// level is treated as quoted -- is_quoted() returns true for
+			// any nonzero level (it tests `_quotation_level != 0`), so
+			// is_unquoted() is false. Only level == 0 (and not locally
+			// quoted) counts as unquoted. Revisit is_quoted(),
+			// is_unquoted() and QuoteUTest before changing this.
 #ifdef STRICT_QUOTATION_LEVEL
 			if (0 == _quotation_level)
 				throw RuntimeException(TRACE_INFO, "Unbalanced quotes!");
