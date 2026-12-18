@@ -141,7 +141,7 @@ cdef extern from "opencog/atomspace/AtomSpace.h" namespace "opencog":
         cHandle set_value(cHandle h, cHandle key, cValuePtr value) nogil
         cHandle get_atom(cHandle & h) nogil const
         bint is_valid_handle(cHandle h) nogil const
-        int get_size() nogil const
+        unsigned long long get_size() nogil const
         string get_name() nogil const
         void set_name(const string&) nogil
 
