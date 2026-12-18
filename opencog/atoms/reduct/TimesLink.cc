@@ -6,6 +6,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+#include <mutex>
+
 #include <opencog/atoms/atom_types/atom_types.h>
 #include <opencog/atoms/base/ClassServer.h>
 #include <opencog/atoms/core/NumberNode.h>
@@ -30,7 +32,14 @@ TimesLink::TimesLink(const Handle& a, const Handle& b)
 
 void TimesLink::init(void)
 {
-	if (nullptr == one) one = createNumberNode(1);
+	// Initialize the static one exactly once, in a thread-safe
+	// manner: a lazy "if (nullptr == one)" check would race
+	// against concurrent TimesLink construction in other threads.
+	// call_once makes the initialization visible to every thread
+	// that goes on to construct a TimesLink.
+	static std::once_flag flag;
+	std::call_once(flag, []() { one = createNumberNode(1); });
+
 	Type tscope = get_type();
 	if (not nameserver().isA(tscope, TIMES_LINK))
 		throw SyntaxException(TRACE_INFO, "Expecting a TimesLink");
