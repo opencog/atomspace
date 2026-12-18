@@ -133,6 +133,20 @@ bool FutureStream::operator==(const Value& other) const
 
 // ==============================================================
 
+ContentHash FutureStream::content_hash() const
+{
+	// Hash the formula, not the current sample: operator== compares
+	// formulas, and hashing must not execute the formula (the
+	// inherited LinkValue::content_hash() samples the stream,
+	// running it -- BUG-19).
+	ContentHash h = std::hash<size_t>{}(_formula.size());
+	for (const Handle& f : _formula)
+		h = h * 31 + (f ? f->content_hash() : 0);
+	return h;
+}
+
+// ==============================================================
+
 // Adds factor when library is loaded.
 DEFINE_VALUE_FACTORY(FUTURE_STREAM, createFutureStream, const Handle&)
 DEFINE_VALUE_FACTORY(FUTURE_STREAM, createFutureStream, HandleSeq&&)

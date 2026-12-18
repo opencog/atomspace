@@ -60,6 +60,12 @@ public:
 
 	/** Returns true if two values are equal. */
 	virtual bool operator==(const Value&) const;
+
+	/** Hash the formula, not the current sample. operator== compares
+	 * formulas, so equal values hash equal; and hashing must not run
+	 * the formula (the inherited LinkValue::content_hash() samples
+	 * the stream, which executes it -- BUG-19). */
+	virtual ContentHash content_hash() const;
 };
 
 VALUE_PTR_DECL(FutureStream);

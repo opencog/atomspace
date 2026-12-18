@@ -184,6 +184,23 @@ bool FormulaStream::operator==(const Value& other) const
 
 // ==============================================================
 
+ContentHash FormulaStream::content_hash() const
+{
+	// Hash the formula, not the current sample: operator== compares
+	// formulas for two FormulaStreams, and hashing must not execute
+	// the formula (the inherited FloatValue::content_hash() samples
+	// the stream, running it -- BUG-19). Note the cross-type
+	// value-compare branch of operator== cannot be hash-consistent
+	// with FloatValue's value-based hash; streams are hashed by
+	// formula, full stop.
+	ContentHash h = std::hash<size_t>{}(_formula.size());
+	for (const Handle& f : _formula)
+		h = h * 31 + (f ? f->content_hash() : 0);
+	return h;
+}
+
+// ==============================================================
+
 // Adds factor when library is loaded.
 DEFINE_VALUE_FACTORY(FORMULA_STREAM, createFormulaStream, const Handle&)
 DEFINE_VALUE_FACTORY(FORMULA_STREAM, createFormulaStream, HandleSeq&&)
