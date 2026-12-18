@@ -64,7 +64,18 @@ public:
 	{ return to_string(indent, _type); }
 	std::string to_string(const std::string& indent, Type) const;
 
-	/** Returns true if two values are equal. */
+	/** Returns true if two values are equal.
+	 *
+	 * NOTE: this equality is ULP-tolerant (12 ULPs), but
+	 * Float32Value declares no operator<, so ordering falls through
+	 * to Value's default, which compares to_string() output -- an
+	 * exact, string-based order inconsistent with the tolerant ==.
+	 * Two values that == considers equal can therefore be ordered
+	 * (not equivalent) under <, and a std::set/concurrent_set keyed
+	 * on the ordering keeps both -- dedup misses them. See the
+	 * extended note on FloatValue::operator<. Accepted deliberately:
+	 * fixing this means giving Float32Value a field-based operator<
+	 * (tracked in the perf review plan, value section V1/A1). */
 	virtual bool operator==(const Value&) const;
 
 	/// Returns a hash of the content of this value. See FloatValue for
