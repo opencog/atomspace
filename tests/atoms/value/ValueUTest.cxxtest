@@ -28,6 +28,7 @@
 #include <opencog/atoms/value/StringValue.h>
 #include <opencog/atoms/value/VoidValue.h>
 #include <opencog/atoms/value/UnisetValue.h>
+#include <opencog/atoms/value/QueueValue.h>
 #include <opencog/atoms/base/Link.h>
 #include <opencog/atoms/base/Node.h>
 #include <opencog/atoms/atom_types/atom_types.h>
@@ -277,6 +278,52 @@ public:
 		uniset->add(v1b);
 		uniset->add(v2);
 		TS_ASSERT_EQUALS(uniset->size(), 2);
+	}
+
+	void test_container_ordering()
+	{
+		// BUG-10: ContainerValue::operator< must not compare an open
+		// container with anything by raw address while comparing two
+		// closed containers by content: that mix is not a strict
+		// weak ordering (a 3-cycle is constructible) and corrupts
+		// std::set. Kind-first: closed < open, always.
+
+		// The kind rule must hold regardless of allocation addresses.
+		for (int i = 0; i < 20; i++)
+		{
+			ContainerValuePtr open = createUnisetValue();  // open by default
+			ContainerValuePtr closed = createUnisetValue();
+			closed->close();
+
+			TS_ASSERT(*closed < *open);
+			TS_ASSERT(not (*open < *closed));
+		}
+
+		// Two open containers order by address: irreflexive and
+		// asymmetric.
+		ContainerValuePtr open1 = createQueueValue();
+		ContainerValuePtr open2 = createQueueValue();
+		TS_ASSERT(not (*open1 < *open1));
+		TS_ASSERT((*open1 < *open2) != (*open2 < *open1));
+
+		// Two closed containers order by content.
+		// (UnisetValue keeps its members in _set until value()
+		// drains them into _value, which is what the content
+		// comparison reads.)
+		UnisetValuePtr closed1 = createUnisetValue(ValueSeq{createFloatValue(1.0)});
+		closed1->value();
+		UnisetValuePtr closed2 = createUnisetValue(ValueSeq{createFloatValue(2.0)});
+		closed2->value();
+		TS_ASSERT(*closed1 < *closed2);
+		TS_ASSERT(not (*closed2 < *closed1));
+
+		// A std::set over mixed open/closed containers keeps both:
+		// the kind rule orders them strictly (closed < open), so
+		// they are not equivalent and nothing is deduplicated away.
+		std::set<ValuePtr> vset;
+		vset.insert(createUnisetValue(ValueSeq{createFloatValue(3.0)}));
+		vset.insert(createQueueValue());
+		TS_ASSERT_EQUALS(vset.size(), (size_t)2);
 	}
 
 };
