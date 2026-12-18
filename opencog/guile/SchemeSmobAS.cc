@@ -425,8 +425,17 @@ SCM SchemeSmob::ss_push_atomspace (void)
 SCM SchemeSmob::ss_pop_atomspace (void)
 {
 	// Excplicitly decrement the use count on the old AtomSpacePtr
-	// inside the old SMOB.
+	// inside the old SMOB.  The fluid might not hold a smob at all
+	// (if pop is called without a prior push), so verify that it
+	// does before dereferencing it.
 	SCM old_fluid = scm_fluid_ref(atomspace_fluid);
+	if (not SCM_SMOB_PREDICATE(SchemeSmob::cog_misc_tag, old_fluid) or
+	    COG_PROTOM != SCM_SMOB_FLAGS(old_fluid))
+	{
+		scm_remember_upto_here_1(old_fluid);
+		scm_wrong_type_arg_msg("cog-pop-atomspace", 0, old_fluid,
+		                       "opencog atomspace");
+	}
 	SCM_SMOB_VALUE_PTR_LOC(old_fluid)->reset();
 	scm_remember_upto_here_1(old_fluid);
 
