@@ -58,6 +58,7 @@ public:
 	void test_nondefault_exp(void);
 	void test_wrapped_exp();
 	void test_grounded_cond();
+	void test_mixed_formats();
 	void xxxtest_knobs();
 };
 
@@ -135,6 +136,39 @@ void CondLinkUTest::test_grounded_cond()
 	printf("expected %s\n", baz->to_string().c_str());
 
 	TS_ASSERT(result == baz);
+
+	logger().debug("END TEST: %s", __FUNCTION__);
+}
+
+// Wrapped and flat formats must not be mixed, regardless of
+// element order: checking only the immediately previous element
+// would miss the flat-then-wrapped order.
+void CondLinkUTest::test_mixed_formats(void)
+{
+	logger().debug("BEGIN TEST: %s", __FUNCTION__);
+
+	Handle c1 = eval->eval_h("(TrueLink)");
+	Handle e1 = eval->eval_h("(NumberNode 1)");
+	Handle c2 = eval->eval_h("(FalseLink)");
+	Handle e2 = eval->eval_h("(NumberNode 2)");
+	Handle pair1 = createLink(HandleSeq({c2, e2}), LIST_LINK);
+	Handle pair2 = createLink(HandleSeq({c1, e1}), LIST_LINK);
+
+	// Flat first, then wrapped: must throw.
+	TS_ASSERT_THROWS(
+		createLink(HandleSeq({c1, e1, pair1}), COND_LINK),
+		SyntaxException);
+
+	// Wrapped first, then flat: must throw.
+	TS_ASSERT_THROWS(
+		createLink(HandleSeq({pair1, c1, e1}), COND_LINK),
+		SyntaxException);
+
+	// Pure formats must still work.
+	Handle flat = createLink(HandleSeq({c1, e1}), COND_LINK);
+	TS_ASSERT(nullptr != flat);
+	Handle wrapped = createLink(HandleSeq({pair1, pair2}), COND_LINK);
+	TS_ASSERT(nullptr != wrapped);
 
 	logger().debug("END TEST: %s", __FUNCTION__);
 }

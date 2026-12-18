@@ -34,6 +34,13 @@ void CondLink::init(void)
 		return;
 	}
 
+	// A CondLink is either fully wrapped -- every condition/expression
+	// pair inside a LIST_LINK -- or fully flat -- conditions and
+	// expressions in alternating even/odd positions. The two formats
+	// must not be mixed, regardless of element order.
+	bool saw_wrapped = false;
+	bool saw_flat = false;
+
 	for (unsigned i = 0; i < _outgoing.size(); ++i) {
 		// If the conditions and expressions are wrapped in list_link
 		if (LIST_LINK == _outgoing[i]->get_type() and
@@ -41,18 +48,25 @@ void CondLink::init(void)
 		{
 			// The first item in the list_link holds the condition,
 			// and the second holds the expression.
+			if (saw_flat)
+				throw SyntaxException(TRACE_INFO,
+				                      "CondLink is expected to wrap expressions in LIST_LINK.");
+			saw_wrapped = true;
 			conds.push_back(_outgoing[i]->getOutgoingSet()[0]);
 			exps.push_back(_outgoing[i]->getOutgoingSet()[1]);
 			continue;
 		}
 
-		// If CondLink starts wrapping conds and exprs in ListLink,
-		//	then it is expected to be consistent. If one wants to have
-		// a default expression, using TrueLink as condition should do it.
-		if (i != 0 and LIST_LINK == _outgoing[i - 1]->get_type()
-		    and 2 == _outgoing[i - 1]->size())
+		// If a wrapped pair appeared before this element, then the
+		// formats are mixed and this element is out of place. Checking
+		// only the immediately previous element would miss the
+		// flat-then-wrapped order; the two formats must be rejected
+		// order-independently.
+		if (saw_wrapped)
 			throw SyntaxException(TRACE_INFO,
 			                      "CondLink is expected to wrap expressions in LIST_LINK.");
+
+		saw_flat = true;
 
 		// If the conditions and expressions are flattened in even and odd
 		// positions respectively.
