@@ -66,14 +66,39 @@ EvaluationLink::EvaluationLink(HandleSeq&& oset, Type t)
 ///
 bool EvaluationLink::bevaluate(AtomSpace* as, bool silent)
 {
+	// The canonical form is (Evaluation predicate arguments...);
+	// everything below reads outgoing[0] and outgoing[1]. A short
+	// outgoing set would throw a raw std::out_of_range from .at(),
+	// which callers filtering on the OpenCog exception hierarchy do
+	// not catch cleanly -- raise a SyntaxException instead.
+	// (Arity-1 EvaluationLinks are legal to CONSTRUCT -- the
+	// pattern matcher uses bare (Evaluation predicate) clauses
+	// inside lambdas -- they just cannot be evaluated.)
+	if (2 > _outgoing.size())
+		throw SyntaxException(TRACE_INFO,
+			"EvaluationLink: Incorrect number of arguments, "
+			"expecting 2, got %lu for:\n\t%s",
+			_outgoing.size(), to_string().c_str());
+
 	Handle pn(_outgoing.at(0));
 	Type pntype = pn->get_type();
 
 	// Allow recursive definitions. This can be handy.
-	while (DEFINED_PREDICATE_NODE == pntype)
+	// Guard against definition cycles: a self- or mutually-
+	// referential chain would otherwise spin here forever.
+	if (DEFINED_PREDICATE_NODE == pntype)
 	{
-		pn = DefineLink::get_definition(pn);
-		pntype = pn->get_type();
+		HandleSet seen;
+		seen.insert(pn);
+		while (DEFINED_PREDICATE_NODE == pntype)
+		{
+			pn = DefineLink::get_definition(pn);
+			pntype = pn->get_type();
+			if (not seen.insert(pn).second)
+				throw RuntimeException(TRACE_INFO,
+					"EvaluationLink: cyclic definition chain at %s",
+					pn->to_short_string().c_str());
+		}
 	}
 
 	// Sanity check.
