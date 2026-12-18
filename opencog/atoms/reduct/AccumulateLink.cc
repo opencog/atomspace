@@ -36,8 +36,8 @@ void AccumulateLink::init(void)
 	size_t nargs = _outgoing.size();
 	if (1 != nargs)
 		throw InvalidParamException(TRACE_INFO,
-			"AccumulateLink expects one argument, got %s",
-			to_string().c_str());
+			"AccumulateLink expects one argument, got %zu",
+			nargs);
 }
 
 // ============================================================

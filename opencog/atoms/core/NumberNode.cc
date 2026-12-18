@@ -202,7 +202,7 @@ ValuePtr opencog::minus(double f, const ValuePtr& vj, bool silent)
 {
 	Type vjtype = vj->get_type();
 
-	// Are they numbers? If so, perform vector (pointwise) addition.
+	// Are they numbers? If so, perform vector (pointwise) subtraction.
 	if (NUMBER_NODE == vjtype)
 		return minus(f, NumberNodeCast(vj));
 
@@ -220,7 +220,7 @@ ValuePtr opencog::times(double f, const ValuePtr& vj, bool silent)
 {
 	Type vjtype = vj->get_type();
 
-	// Are they numbers? If so, perform vector (pointwise) addition.
+	// Are they numbers? If so, perform vector (pointwise) multiplication.
 	if (NUMBER_NODE == vjtype)
 		return times(f, NumberNodeCast(vj));
 
@@ -238,7 +238,7 @@ ValuePtr opencog::divide(double f, const ValuePtr& vj, bool silent)
 {
 	Type vjtype = vj->get_type();
 
-	// Are they numbers? If so, perform vector (pointwise) addition.
+	// Are they numbers? If so, perform vector (pointwise) division.
 	if (NUMBER_NODE == vjtype)
 		return divide(f, NumberNodeCast(vj));
 
@@ -295,7 +295,7 @@ ValuePtr opencog::minus(const ValuePtr& vi, const ValuePtr& vj, bool silent)
 	Type vitype = vi->get_type();
 	Type vjtype = vj->get_type();
 
-	// Are they numbers? If so, perform vector (pointwise) addition.
+	// Are they numbers? If so, perform vector (pointwise) subtraction.
 	if (NUMBER_NODE == vitype and NUMBER_NODE == vjtype)
 		return minus(NumberNodeCast(vi), NumberNodeCast(vj));
 
@@ -330,7 +330,7 @@ ValuePtr opencog::times(const ValuePtr& vi, const ValuePtr& vj, bool silent)
 	Type vitype = vi->get_type();
 	Type vjtype = vj->get_type();
 
-	// Are they numbers? If so, perform vector (pointwise) addition.
+	// Are they numbers? If so, perform vector (pointwise) multiplication.
 	if (NUMBER_NODE == vitype and NUMBER_NODE == vjtype)
 		return times(NumberNodeCast(vi), NumberNodeCast(vj));
 
@@ -355,7 +355,7 @@ ValuePtr opencog::divide(const ValuePtr& vi, const ValuePtr& vj, bool silent)
 	Type vitype = vi->get_type();
 	Type vjtype = vj->get_type();
 
-	// Are they numbers? If so, perform vector (pointwise) addition.
+	// Are they numbers? If so, perform vector (pointwise) division.
 	if (NUMBER_NODE == vitype and NUMBER_NODE == vjtype)
 		return divide(NumberNodeCast(vi), NumberNodeCast(vj));
 

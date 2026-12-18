@@ -120,7 +120,7 @@ static bool greater(AtomSpace* as, const Handle& h, bool silent)
 	const HandleSeq& oset = h->getOutgoingSet();
 	if (2 != oset.size())
 		throw SyntaxException(TRACE_INFO,
-		     "GreaterThankLink expects two arguments");
+		     "GreaterThanLink expects two arguments");
 
 	double v0 = get_numeric_value(as, silent, oset[0]);
 	double v1 = get_numeric_value(as, silent, oset[1]);
@@ -133,7 +133,7 @@ static bool lesser(AtomSpace* as, const Handle& h, bool silent)
 	const HandleSeq& oset = h->getOutgoingSet();
 	if (2 != oset.size())
 		throw SyntaxException(TRACE_INFO,
-		     "GreaterThankLink expects two arguments");
+		     "LessThanLink expects two arguments");
 
 	double v0 = get_numeric_value(as, silent, oset[0]);
 	double v1 = get_numeric_value(as, silent, oset[1]);

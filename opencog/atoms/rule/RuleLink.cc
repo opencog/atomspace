@@ -96,7 +96,7 @@ void RuleLink::extract_variables(void)
 	// I don't know why.
 	if (1 == boff)
 	{
-		_implicand.push_back(_body),
+		_implicand.push_back(_body);
 		trim(_implicand);
 		_implicand.pop_back();
 	}

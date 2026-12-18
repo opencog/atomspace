@@ -38,8 +38,8 @@ void ElementOfLink::init(void)
 	size_t nargs = _outgoing.size();
 	if (2 != nargs)
 		throw InvalidParamException(TRACE_INFO,
-			"ElementOfLink expects two arguments, got %s",
-			to_string().c_str());
+			"ElementOfLink expects two arguments, got %zu",
+			nargs);
 }
 
 // ============================================================

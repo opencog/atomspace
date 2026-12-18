@@ -35,7 +35,9 @@ ValuePtr BoolOpLink::execute(AtomSpace* as, bool silent)
 	{
 		if (BOOL_OR_LINK == get_type()) return createBoolValue(false);
 		if (BOOL_AND_LINK == get_type()) return createBoolValue(true);
-		throw InvalidParamException(TRACE_INFO, "BoolNotLink expects an argument");
+		throw InvalidParamException(TRACE_INFO,
+			"%s expects an argument",
+			nameserver().getTypeName(get_type()).c_str());
 	}
 
 	ValuePtr vp = _outgoing[0]->execute(as, silent);
