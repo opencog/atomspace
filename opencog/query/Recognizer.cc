@@ -46,10 +46,14 @@ bool Recognizer::do_search(PatternMatchCallback& pmc, const Handle& top)
 		// Recursively drill down and explore every possible node as
 		// a search starting point. This is needed, as the patterns we
 		// compare against might not be connected.
+		// The term lookup below is loop-invariant; do it once, and
+		// guard it: a missing (top,_root) entry or an empty term seq
+		// used to dereference end().
+		auto pl = _pattern->connected_terms_map.find({top, _root});
+		if (pl != _pattern->connected_terms_map.end() and not pl->second.empty())
+			_starter_term = pl->second[0];
 		for (const Handle& h : top->getOutgoingSet())
 		{
-			auto pl = _pattern->connected_terms_map.find({top, _root});
-			_starter_term = pl->second[0];
 			bool found = do_search(pmc, h);
 			if (found) return true;
 		}

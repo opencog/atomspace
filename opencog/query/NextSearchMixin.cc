@@ -237,7 +237,13 @@ Handle InitiateSearchMixin::get_glob_embedding(const GroundingMap& var_grounding
 	if (clpr == clauses.second) return glob;
 
 	std::pair<Handle, PatternTermPtr> glbt({glob, clpr->second});
-	const auto& ptms = _pattern->connected_terms_map.find(glbt);
+	auto ptms = _pattern->connected_terms_map.find(glbt);
+	if (ptms == _pattern->connected_terms_map.end() or ptms->second.empty())
+	{
+		// No connectivity information for this (glob, clause) pair;
+		// per the doc comment above, fall back to the glob itself.
+		return glob;
+	}
 	const PatternTermPtr& ptm = ptms->second[0];
 
 	// Here, ptm is the glob itself. It will almost surely
@@ -293,8 +299,9 @@ bool InitiateSearchMixin::get_next_thinnest_clause(const GroundingMap& var_groun
 			if (GLOB_NODE == v->get_type())
 			{
 				Handle embed = get_glob_embedding(var_grounding, v);
-				const Handle& tg = var_grounding.find(embed)->second;
-				std::size_t incoming_set_size = tg->getIncomingSetSize();
+				auto eg = var_grounding.find(embed);
+				if (eg == var_grounding.end()) continue;
+				std::size_t incoming_set_size = eg->second->getIncomingSetSize();
 				thick_vars.insert(std::make_pair(incoming_set_size, embed));
 			}
 			else
