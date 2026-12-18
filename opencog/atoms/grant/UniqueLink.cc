@@ -170,7 +170,7 @@ Handle UniqueLink::get_unique(const Handle& alias, Type type,
 	throw InvalidParamException(TRACE_INFO,
 	   "Cannot find definition for %s in %s",
 	   alias->to_string().c_str(),
-	   as->to_string("").c_str());
+	   as->to_short_string("").c_str());
 }
 
 DEFINE_LINK_FACTORY(UniqueLink, UNIQUE_LINK)
