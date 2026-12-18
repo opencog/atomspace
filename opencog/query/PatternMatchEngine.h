@@ -79,6 +79,15 @@ private:
 	// Map of clauses to their current groundings
 	GroundingMap clause_grounding;
 
+	// All writes to var_grounding go through this one helper, so that
+	// grounding-map manipulation is isolated in a single place.  This is
+	// the chokepoint that a delta-based solution save/restore would hook
+	// into, instead of copying the whole map on every push/pop.
+	inline void set_grounding(const Handle& key, const Handle& value)
+	{
+		var_grounding[key] = value;
+	}
+
 	// Insert association between pattern ptm and its grounding hg into
 	// var_grounding.
 	//
