@@ -40,7 +40,7 @@ void SatisfactionLink::init(void)
 	}
 }
 
-SatisfactionLink::SatisfactionLink(const HandleSeq&& hseq, Type t)
+SatisfactionLink::SatisfactionLink(HandleSeq&& hseq, Type t)
 	: PatternLink(std::move(hseq), t)
 {
 	init();

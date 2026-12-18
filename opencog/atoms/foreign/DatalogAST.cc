@@ -37,13 +37,13 @@ void DatalogAST::init()
 	}
 }
 
-DatalogAST::DatalogAST(const HandleSeq&& oset, Type t)
+DatalogAST::DatalogAST(HandleSeq&& oset, Type t)
 	: ForeignAST(std::move(oset), t)
 {
 	init();
 }
 
-DatalogAST::DatalogAST(const HandleSeq&& oset, const std::string&& sexpr)
+DatalogAST::DatalogAST(HandleSeq&& oset, std::string&& sexpr)
 	: ForeignAST(std::move(oset), DATALOG_AST)
 {
 	init();

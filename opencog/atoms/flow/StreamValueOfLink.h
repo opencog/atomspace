@@ -38,7 +38,7 @@ namespace opencog
 class StreamValueOfLink : public ValueOfLink
 {
 public:
-	StreamValueOfLink(const HandleSeq&&, Type=STREAM_VALUE_OF_LINK);
+	StreamValueOfLink(HandleSeq&&, Type=STREAM_VALUE_OF_LINK);
 
 	StreamValueOfLink(const StreamValueOfLink&) = delete;
 	StreamValueOfLink& operator=(const StreamValueOfLink&) = delete;

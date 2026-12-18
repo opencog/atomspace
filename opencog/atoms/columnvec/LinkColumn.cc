@@ -27,7 +27,7 @@
 
 using namespace opencog;
 
-LinkColumn::LinkColumn(const HandleSeq&& oset, Type t)
+LinkColumn::LinkColumn(HandleSeq&& oset, Type t)
 	: Link(std::move(oset), t)
 {
 	if (not nameserver().isA(t, LINK_COLUMN))

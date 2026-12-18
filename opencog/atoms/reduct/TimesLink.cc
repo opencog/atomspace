@@ -16,7 +16,7 @@ using namespace opencog;
 
 Handle TimesLink::one;
 
-TimesLink::TimesLink(const HandleSeq&& oset, Type t)
+TimesLink::TimesLink(HandleSeq&& oset, Type t)
     : ArithmeticLink(std::move(oset), t)
 {
 	init();

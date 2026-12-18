@@ -46,7 +46,7 @@ protected:
 
 public:
 	SexprAST(Type);
-	SexprAST(const HandleSeq&&, Type = SEXPR_AST);
+	SexprAST(HandleSeq&&, Type = SEXPR_AST);
 	SexprAST(const SexprAST&) = delete;
 	SexprAST& operator=(const SexprAST&) = delete;
 

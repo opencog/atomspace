@@ -45,7 +45,7 @@ class DeleteLink : public Link
 protected:
 	void setAtomSpace(AtomSpace *);
 public:
-	DeleteLink(const HandleSeq&&, Type=DELETE_LINK);
+	DeleteLink(HandleSeq&&, Type=DELETE_LINK);
 
 	DeleteLink(const DeleteLink&) = delete;
 	DeleteLink& operator=(const DeleteLink&) = delete;

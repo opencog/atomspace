@@ -29,7 +29,7 @@
 
 using namespace opencog;
 
-FloatColumn::FloatColumn(const HandleSeq&& oset, Type t)
+FloatColumn::FloatColumn(HandleSeq&& oset, Type t)
 	: Link(std::move(oset), t)
 {
 	if (not nameserver().isA(t, FLOAT_COLUMN))

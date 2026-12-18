@@ -26,7 +26,7 @@
 
 using namespace opencog;
 
-ConclusionOfLink::ConclusionOfLink(const HandleSeq&& oset, Type t)
+ConclusionOfLink::ConclusionOfLink(HandleSeq&& oset, Type t)
 	: VardeclOfLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, CONCLUSION_OF_LINK))

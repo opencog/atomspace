@@ -25,7 +25,7 @@
 
 using namespace opencog;
 
-SetValueLink::SetValueLink(const HandleSeq&& oset, Type t)
+SetValueLink::SetValueLink(HandleSeq&& oset, Type t)
 	: FunctionLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, SET_VALUE_LINK))

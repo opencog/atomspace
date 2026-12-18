@@ -32,7 +32,7 @@
 
 using namespace opencog;
 
-SleepLink::SleepLink(const HandleSeq&& oset, Type t)
+SleepLink::SleepLink(HandleSeq&& oset, Type t)
 	: FunctionLink(std::move(oset), t)
 {
 	// Type must be as expected
@@ -43,11 +43,11 @@ SleepLink::SleepLink(const HandleSeq&& oset, Type t)
 			"Expecting an SleepLink, got %s", tname.c_str());
 	}
 
-	if (1 != oset.size())
+	if (1 != size())
 		throw SyntaxException(TRACE_INFO,
 			"SleepLink expects only one argument");
 
-	Type tf = oset[0]->get_type();
+	Type tf = _outgoing[0]->get_type();
 	if (NUMBER_NODE != tf and nameserver().isA(tf, FUNCTION_LINK))
 		throw SyntaxException(TRACE_INFO,
 			"Expecting a NumberNode or something that returns a NumberNode");

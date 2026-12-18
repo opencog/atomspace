@@ -56,7 +56,7 @@ void PresentLink::init(void)
 	_outgoing.swap(uniq);
 }
 
-PresentLink::PresentLink(const HandleSeq&& oset, Type t)
+PresentLink::PresentLink(HandleSeq&& oset, Type t)
 	: EvaluatableLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, PRESENT_LINK))

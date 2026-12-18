@@ -40,9 +40,9 @@ protected:
 	bool _recursing;
 
 public:
-	DefinedProcedureNode(Type, const std::string&&);
+	DefinedProcedureNode(Type, std::string&&);
 public:
-	DefinedProcedureNode(const std::string&&);
+	DefinedProcedureNode(std::string&&);
 	DefinedProcedureNode(const DefinedProcedureNode&) = delete;
 	DefinedProcedureNode& operator=(const DefinedProcedureNode&) = delete;
 

@@ -15,7 +15,7 @@
 
 using namespace opencog;
 
-AccumulateLink::AccumulateLink(const HandleSeq&& oset, Type t)
+AccumulateLink::AccumulateLink(HandleSeq&& oset, Type t)
     : NumericFunctionLink(std::move(oset), t)
 {
 	init();

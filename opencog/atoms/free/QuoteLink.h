@@ -51,7 +51,7 @@ namespace opencog
 class QuoteLink : public Link
 {
 public:
-	QuoteLink(const HandleSeq&&, Type=QUOTE_LINK);
+	QuoteLink(HandleSeq&&, Type=QUOTE_LINK);
 	QuoteLink(const QuoteLink&) = delete;
 	QuoteLink& operator=(const QuoteLink&) = delete;
 

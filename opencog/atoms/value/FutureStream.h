@@ -51,7 +51,7 @@ protected:
 
 public:
 	FutureStream(const Handle&);
-	FutureStream(const HandleSeq&&);
+	FutureStream(HandleSeq&&);
 	FutureStream(const ValueSeq&);
 	virtual ~FutureStream() override;
 

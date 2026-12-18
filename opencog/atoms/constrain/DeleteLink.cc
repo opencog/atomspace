@@ -94,7 +94,7 @@ ValuePtr DeleteLink::execute(AtomSpace * as, bool silent)
 	return createVoidValue();
 }
 
-DeleteLink::DeleteLink(const HandleSeq&& oset, Type type)
+DeleteLink::DeleteLink(HandleSeq&& oset, Type type)
 	: Link(std::move(oset), type)
 {
 }

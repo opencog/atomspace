@@ -30,7 +30,7 @@
 
 using namespace opencog;
 
-CollectionOfLink::CollectionOfLink(const HandleSeq&& oset, Type t)
+CollectionOfLink::CollectionOfLink(HandleSeq&& oset, Type t)
 	: FunctionLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, COLLECTION_OF_LINK))

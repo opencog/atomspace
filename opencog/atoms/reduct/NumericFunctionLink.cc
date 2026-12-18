@@ -31,7 +31,7 @@
 
 using namespace opencog;
 
-NumericFunctionLink::NumericFunctionLink(const HandleSeq&& oset, Type t)
+NumericFunctionLink::NumericFunctionLink(HandleSeq&& oset, Type t)
     : FunctionLink(std::move(oset), t)
 {
 	init();

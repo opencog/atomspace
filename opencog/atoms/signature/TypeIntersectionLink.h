@@ -48,7 +48,7 @@ protected:
 	void init(bool);
 	void analyze(Handle, bool&);
 public:
-	TypeIntersectionLink(const HandleSeq&&, Type=TYPE_INTERSECTION_LINK, bool=false);
+	TypeIntersectionLink(HandleSeq&&, Type=TYPE_INTERSECTION_LINK, bool=false);
 
 	TypeIntersectionLink(const TypeIntersectionLink&) = delete;
 	TypeIntersectionLink& operator=(const TypeIntersectionLink&) = delete;

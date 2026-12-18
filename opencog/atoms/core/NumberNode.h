@@ -71,10 +71,10 @@ protected:
 
 public:
 	// Please to NOT use this constructor!
-	NumberNode(Type, const std::string&&);
+	NumberNode(Type, std::string&&);
 
 public:
-	NumberNode(const std::string&&);
+	NumberNode(std::string&&);
 	NumberNode(const std::vector<double>&);
 	NumberNode(std::vector<double>&&);
 	NumberNode(const FloatValuePtr&);

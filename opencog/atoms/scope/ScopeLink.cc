@@ -83,7 +83,7 @@ bool ScopeLink::skip_init(Type t)
 	return false;
 }
 
-ScopeLink::ScopeLink(const HandleSeq&& oset, Type t)
+ScopeLink::ScopeLink(HandleSeq&& oset, Type t)
 	: Link(std::move(oset), t), _vardecl(nullptr)
 {
 	if (skip_init(t)) return;

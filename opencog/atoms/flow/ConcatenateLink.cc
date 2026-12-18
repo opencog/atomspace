@@ -29,7 +29,7 @@
 
 using namespace opencog;
 
-ConcatenateLink::ConcatenateLink(const HandleSeq&& oset, Type t)
+ConcatenateLink::ConcatenateLink(HandleSeq&& oset, Type t)
 	: CollectionOfLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, CONCATENATE_LINK))

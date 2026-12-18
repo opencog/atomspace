@@ -27,7 +27,7 @@
 
 using namespace opencog;
 
-AlphaEqualLink::AlphaEqualLink(const HandleSeq&& oset, Type t)
+AlphaEqualLink::AlphaEqualLink(HandleSeq&& oset, Type t)
     : EvaluatableLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, ALPHA_EQUAL_LINK))

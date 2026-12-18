@@ -60,7 +60,7 @@ namespace opencog
 class AbsentLink : public PresentLink
 {
 public:
-	AbsentLink(const HandleSeq&&, Type=ABSENT_LINK);
+	AbsentLink(HandleSeq&&, Type=ABSENT_LINK);
 
 	AbsentLink(const AbsentLink &) = delete;
 	AbsentLink& operator=(const AbsentLink &) = delete;

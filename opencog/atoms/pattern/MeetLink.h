@@ -37,7 +37,7 @@ protected:
 	virtual ContainerValuePtr do_execute(AtomSpace*, bool silent);
 
 public:
-	MeetLink(const HandleSeq&&, Type=MEET_LINK);
+	MeetLink(HandleSeq&&, Type=MEET_LINK);
 
 	MeetLink(const MeetLink&) = delete;
 	MeetLink operator=(const MeetLink&) = delete;

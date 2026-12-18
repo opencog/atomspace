@@ -23,10 +23,10 @@ using namespace opencog;
 
 /// TriggerLink
 
-TriggerLink::TriggerLink(const HandleSeq&& oset, Type t)
+TriggerLink::TriggerLink(HandleSeq&& oset, Type t)
     : Link(std::move(oset), t)
 {
-	if (0 == oset.size())
+	if (0 == size())
 		throw SyntaxException(TRACE_INFO,
 			"TriggerLink expects at least one Atom!");
 }

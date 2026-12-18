@@ -27,7 +27,7 @@
 
 using namespace opencog;
 
-SizeOfLink::SizeOfLink(const HandleSeq&& oset, Type t)
+SizeOfLink::SizeOfLink(HandleSeq&& oset, Type t)
 	: FunctionLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, SIZE_OF_LINK))

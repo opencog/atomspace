@@ -51,7 +51,7 @@ class DefineLink : public UniqueLink
 protected:
 	void init(void);
 public:
-	DefineLink(const HandleSeq&&, Type=DEFINE_LINK);
+	DefineLink(HandleSeq&&, Type=DEFINE_LINK);
 
 	DefineLink(const DefineLink&) = delete;
 	DefineLink& operator=(const DefineLink&) = delete;

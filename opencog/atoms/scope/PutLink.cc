@@ -30,7 +30,7 @@
 
 using namespace opencog;
 
-PutLink::PutLink(const HandleSeq&& oset, Type t)
+PutLink::PutLink(HandleSeq&& oset, Type t)
     : PrenexLink(std::move(oset), t)
 {
 	init();

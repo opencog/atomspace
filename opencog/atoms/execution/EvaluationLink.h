@@ -34,7 +34,7 @@ class AtomSpace;
 class EvaluationLink : public FreeLink
 {
 public:
-	EvaluationLink(const HandleSeq&&, Type=EVALUATION_LINK);
+	EvaluationLink(HandleSeq&&, Type=EVALUATION_LINK);
 	EvaluationLink(const EvaluationLink&) = delete;
 	EvaluationLink& operator=(const EvaluationLink&) = delete;
 

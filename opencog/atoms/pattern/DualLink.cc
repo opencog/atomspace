@@ -68,7 +68,7 @@ void DualLink::init(void)
 	clauses_get_variables(_pat.pmandatory);
 }
 
-DualLink::DualLink(const HandleSeq&& hseq, Type t)
+DualLink::DualLink(HandleSeq&& hseq, Type t)
 	: PatternLink(std::move(hseq), t)
 {
 	init();

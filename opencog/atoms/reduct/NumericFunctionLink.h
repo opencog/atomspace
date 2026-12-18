@@ -50,7 +50,7 @@ protected:
 		double (*)(double, double), ValueSeq&);
 
 public:
-	NumericFunctionLink(const HandleSeq&&, Type);
+	NumericFunctionLink(HandleSeq&&, Type);
 
 	NumericFunctionLink(const NumericFunctionLink&) = delete;
 	NumericFunctionLink& operator=(const NumericFunctionLink&) = delete;

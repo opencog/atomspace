@@ -32,7 +32,7 @@
 
 using namespace opencog;
 
-EvaluationLink::EvaluationLink(const HandleSeq&& oset, Type t)
+EvaluationLink::EvaluationLink(HandleSeq&& oset, Type t)
     : FreeLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, EVALUATION_LINK))

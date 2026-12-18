@@ -58,7 +58,7 @@ protected:
 	ValuePtr do_execute(AtomSpace*, bool);
 
 public:
-	ValueOfLink(const HandleSeq&&, Type=VALUE_OF_LINK);
+	ValueOfLink(HandleSeq&&, Type=VALUE_OF_LINK);
 
 	ValueOfLink(const ValueOfLink&) = delete;
 	ValueOfLink& operator=(const ValueOfLink&) = delete;

@@ -41,7 +41,7 @@ protected:
 	Handle _premise;
 
 public:
-	PremiseOfLink(const HandleSeq&&, Type=PREMISE_OF_LINK);
+	PremiseOfLink(HandleSeq&&, Type=PREMISE_OF_LINK);
 
 	PremiseOfLink(const PremiseOfLink&) = delete;
 	PremiseOfLink& operator=(const PremiseOfLink&) = delete;

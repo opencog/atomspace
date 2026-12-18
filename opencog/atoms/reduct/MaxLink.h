@@ -27,7 +27,7 @@ protected:
 	void init(void);
 
 public:
-	MaxLink(const HandleSeq&&, Type=MAX_LINK);
+	MaxLink(HandleSeq&&, Type=MAX_LINK);
 
 	MaxLink(const MaxLink&) = delete;
 	MaxLink& operator=(const MaxLink&) = delete;

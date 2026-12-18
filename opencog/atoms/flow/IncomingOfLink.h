@@ -47,7 +47,7 @@ namespace opencog
 class IncomingOfLink : public FunctionLink
 {
 public:
-	IncomingOfLink(const HandleSeq&&, Type = INCOMING_OF_LINK);
+	IncomingOfLink(HandleSeq&&, Type = INCOMING_OF_LINK);
 	IncomingOfLink(const IncomingOfLink&) = delete;
 	IncomingOfLink& operator=(const IncomingOfLink&) = delete;
 

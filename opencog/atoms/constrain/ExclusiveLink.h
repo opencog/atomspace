@@ -46,7 +46,7 @@ protected:
 	virtual void setAtomSpace(AtomSpace*);
 
 public:
-	ExclusiveLink(const HandleSeq&&, Type=EXCLUSIVE_LINK);
+	ExclusiveLink(HandleSeq&&, Type=EXCLUSIVE_LINK);
 	ExclusiveLink(const ExclusiveLink&) = delete;
 	ExclusiveLink& operator=(const ExclusiveLink&) = delete;
 

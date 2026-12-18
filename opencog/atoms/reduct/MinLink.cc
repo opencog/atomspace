@@ -15,7 +15,7 @@
 
 using namespace opencog;
 
-MinLink::MinLink(const HandleSeq&& oset, Type t)
+MinLink::MinLink(HandleSeq&& oset, Type t)
     : NumericFunctionLink(std::move(oset), t)
 {
 	init();

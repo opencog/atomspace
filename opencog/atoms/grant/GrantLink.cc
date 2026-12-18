@@ -40,7 +40,7 @@ void GrantLink::init(void)
 	UniqueLink::init();
 }
 
-GrantLink::GrantLink(const HandleSeq&& oset, Type t)
+GrantLink::GrantLink(HandleSeq&& oset, Type t)
 	: UniqueLink(std::move(oset), t)
 {
 	init();

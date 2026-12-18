@@ -40,7 +40,7 @@ protected:
 	void init();
 
 public:
-	ImpulseLink(const HandleSeq&&, Type=IMPULSE_LINK);
+	ImpulseLink(HandleSeq&&, Type=IMPULSE_LINK);
 
 	ImpulseLink(const ImpulseLink&) = delete;
 	ImpulseLink& operator=(const ImpulseLink&) = delete;

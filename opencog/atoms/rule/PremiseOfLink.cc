@@ -26,7 +26,7 @@
 
 using namespace opencog;
 
-PremiseOfLink::PremiseOfLink(const HandleSeq&& oset, Type t)
+PremiseOfLink::PremiseOfLink(HandleSeq&& oset, Type t)
 	: VardeclOfLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, PREMISE_OF_LINK))

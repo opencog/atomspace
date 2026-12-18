@@ -100,7 +100,7 @@ FilterLink::FilterLink(Type t, const Handle& body)
 	init();
 }
 
-FilterLink::FilterLink(const HandleSeq&& oset, Type t)
+FilterLink::FilterLink(HandleSeq&& oset, Type t)
 	: FunctionLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, FILTER_LINK))

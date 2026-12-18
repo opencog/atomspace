@@ -29,7 +29,7 @@
 
 using namespace opencog;
 
-VardeclOfLink::VardeclOfLink(const HandleSeq&& oset, Type t)
+VardeclOfLink::VardeclOfLink(HandleSeq&& oset, Type t)
 	: Link(std::move(oset), t)
 {
 	if (not nameserver().isA(t, VARDECL_OF_LINK))

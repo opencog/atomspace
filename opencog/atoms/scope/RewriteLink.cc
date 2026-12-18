@@ -55,7 +55,7 @@ RewriteLink::RewriteLink(const Handle& vars, const Handle& body)
 	init();
 }
 
-RewriteLink::RewriteLink(const HandleSeq&& oset, Type t)
+RewriteLink::RewriteLink(HandleSeq&& oset, Type t)
 	: GuardLink(std::move(oset), t), _silent(false)
 {
 	if (skip_init(t)) return;

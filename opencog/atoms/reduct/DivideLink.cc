@@ -13,7 +13,7 @@
 
 using namespace opencog;
 
-DivideLink::DivideLink(const HandleSeq&& oset, Type t)
+DivideLink::DivideLink(HandleSeq&& oset, Type t)
     : TimesLink(std::move(oset), t)
 {
 	init();

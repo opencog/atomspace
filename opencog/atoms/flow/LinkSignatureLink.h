@@ -56,7 +56,7 @@ protected:
 	ValuePtr do_construct(const ValueSeq&&) const;
 
 public:
-	LinkSignatureLink(const HandleSeq&&, Type = LINK_SIGNATURE_LINK);
+	LinkSignatureLink(HandleSeq&&, Type = LINK_SIGNATURE_LINK);
 	LinkSignatureLink(const LinkSignatureLink&) = delete;
 	LinkSignatureLink& operator=(const LinkSignatureLink&) = delete;
 

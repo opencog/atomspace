@@ -33,9 +33,9 @@ class AtomSpace;
 class NameNode : public Node
 {
 public:
-	NameNode(Type, const std::string&&);
+	NameNode(Type, std::string&&);
 public:
-	NameNode(const std::string&&);
+	NameNode(std::string&&);
 	NameNode(const NameNode&) = delete;
 	NameNode& operator=(const NameNode&) = delete;
 

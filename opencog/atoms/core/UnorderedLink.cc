@@ -26,7 +26,7 @@
 
 using namespace opencog;
 
-UnorderedLink::UnorderedLink(const HandleSeq&& oset, Type t)
+UnorderedLink::UnorderedLink(HandleSeq&& oset, Type t)
 	: Link(std::move(oset), t)
 {
 	if (not nameserver().isA(t, UNORDERED_LINK))

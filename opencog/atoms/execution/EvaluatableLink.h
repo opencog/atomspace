@@ -39,7 +39,7 @@ class EvaluatableLink : public Link
 {
 	bool _unordered;
 public:
-	EvaluatableLink(const HandleSeq&&, Type=EVALUATABLE_LINK);
+	EvaluatableLink(HandleSeq&&, Type=EVALUATABLE_LINK);
 
 	EvaluatableLink(const EvaluatableLink&) = delete;
 	EvaluatableLink& operator=(const EvaluatableLink&) = delete;

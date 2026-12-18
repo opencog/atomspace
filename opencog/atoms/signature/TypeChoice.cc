@@ -116,7 +116,7 @@ void TypeChoice::init(bool glob)
 	post_analyze(glob);
 }
 
-TypeChoice::TypeChoice(const HandleSeq&& oset, Type t, bool glob)
+TypeChoice::TypeChoice(HandleSeq&& oset, Type t, bool glob)
 	: Link(std::move(oset), t)
 {
 	// Derived classes initialize in a different way.

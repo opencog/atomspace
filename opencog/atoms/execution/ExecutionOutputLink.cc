@@ -55,19 +55,19 @@ void ExecutionOutputLink::check_schema(const Handle& schema) const
 	}
 }
 
-ExecutionOutputLink::ExecutionOutputLink(const HandleSeq&& oset, Type t)
+ExecutionOutputLink::ExecutionOutputLink(HandleSeq&& oset, Type t)
 	: FunctionLink(std::move(oset), t)
 {
 	if (!nameserver().isA(t, EXECUTION_OUTPUT_LINK))
 		throw SyntaxException(TRACE_INFO,
 		                      "Not an ExecutionOutputLink!");
 
-	if (2 != oset.size())
+	if (2 != size())
 		throw SyntaxException(TRACE_INFO,
 		       "ExecutionOutputLink must have schema and args! Got arity=%d",
-		        oset.size());
+		        size());
 
-	check_schema(oset[0]);
+	check_schema(_outgoing[0]);
 }
 
 ExecutionOutputLink::ExecutionOutputLink(const Handle& schema,

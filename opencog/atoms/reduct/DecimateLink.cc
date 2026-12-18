@@ -17,7 +17,7 @@
 
 using namespace opencog;
 
-DecimateLink::DecimateLink(const HandleSeq&& oset, Type t)
+DecimateLink::DecimateLink(HandleSeq&& oset, Type t)
     : Link(std::move(oset), t)
 {
 	init();

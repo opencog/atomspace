@@ -509,7 +509,7 @@ PatternLink::PatternLink(const Handle& vars, const Handle& body)
 	init();
 }
 
-PatternLink::PatternLink(const HandleSeq&& hseq, Type t)
+PatternLink::PatternLink(HandleSeq&& hseq, Type t)
 	: RuleLink(std::move(hseq), t)
 {
 	// Type must be as expected

@@ -56,7 +56,7 @@ void TypedAtomLink::init()
 	UniqueLink::init();
 }
 
-TypedAtomLink::TypedAtomLink(const HandleSeq&& oset, Type t)
+TypedAtomLink::TypedAtomLink(HandleSeq&& oset, Type t)
 	: UniqueLink(std::move(oset), t)
 {
 	init();

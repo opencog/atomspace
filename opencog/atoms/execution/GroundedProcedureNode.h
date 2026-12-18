@@ -38,7 +38,7 @@ class AtomSpace;
 class GroundedProcedureNode : public Node
 {
 public:
-	GroundedProcedureNode(Type t, const std::string&& s)
+	GroundedProcedureNode(Type t, std::string&& s)
 		: Node(t, std::move(s)) {}
 	GroundedProcedureNode(const GroundedProcedureNode&) = delete;
 	GroundedProcedureNode& operator=(const GroundedProcedureNode&) = delete;

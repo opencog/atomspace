@@ -30,7 +30,7 @@
 
 using namespace opencog;
 
-GuardLink::GuardLink(const HandleSeq&& oset, Type t)
+GuardLink::GuardLink(HandleSeq&& oset, Type t)
 	: ScopeLink(std::move(oset), t), _recursive_glob(false)
 {
 	if (not nameserver().isA(t, GUARD_LINK))

@@ -47,7 +47,7 @@ namespace opencog
 class SizeOfLink : public FunctionLink
 {
 public:
-	SizeOfLink(const HandleSeq&&, Type = SIZE_OF_LINK);
+	SizeOfLink(HandleSeq&&, Type = SIZE_OF_LINK);
 	SizeOfLink(const SizeOfLink&) = delete;
 	SizeOfLink& operator=(const SizeOfLink&) = delete;
 

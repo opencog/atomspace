@@ -21,7 +21,7 @@
 
 using namespace opencog;
 
-FunctionLink::FunctionLink(const HandleSeq&& oset, Type t)
+FunctionLink::FunctionLink(HandleSeq&& oset, Type t)
     : Link(std::move(oset), t)
 {
 	if (FUNCTION_LINK == t)

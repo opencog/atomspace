@@ -41,7 +41,7 @@ protected:
 	Handle localize(AtomSpace*, bool, const Handle&) const;
 
 public:
-	SetValueLink(const HandleSeq&&, Type=SET_VALUE_LINK);
+	SetValueLink(HandleSeq&&, Type=SET_VALUE_LINK);
 
 	SetValueLink(const SetValueLink&) = delete;
 	SetValueLink& operator=(const SetValueLink&) = delete;

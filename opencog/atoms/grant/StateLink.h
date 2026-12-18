@@ -53,7 +53,7 @@ protected:
 	virtual void setAtomSpace(AtomSpace*);
 	virtual void install(void);
 public:
-	StateLink(const HandleSeq&&, Type=STATE_LINK);
+	StateLink(HandleSeq&&, Type=STATE_LINK);
 	StateLink(const Handle& alias, const Handle& body);
 
 	StateLink(const StateLink&) = delete;

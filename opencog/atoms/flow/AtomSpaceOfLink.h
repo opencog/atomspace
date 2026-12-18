@@ -46,7 +46,7 @@ namespace opencog
 class AtomSpaceOfLink : public FunctionLink
 {
 public:
-	AtomSpaceOfLink(const HandleSeq&&, Type = ATOM_SPACE_OF_LINK);
+	AtomSpaceOfLink(HandleSeq&&, Type = ATOM_SPACE_OF_LINK);
 	AtomSpaceOfLink(const AtomSpaceOfLink&) = delete;
 	AtomSpaceOfLink& operator=(const AtomSpaceOfLink&) = delete;
 

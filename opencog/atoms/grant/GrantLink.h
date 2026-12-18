@@ -50,7 +50,7 @@ protected:
 	virtual void setAtomSpace(AtomSpace*);
 
 public:
-	GrantLink(const HandleSeq&&, Type=GRANT_LINK);
+	GrantLink(HandleSeq&&, Type=GRANT_LINK);
 
 	GrantLink(const Handle& alias, const Handle& body);
 

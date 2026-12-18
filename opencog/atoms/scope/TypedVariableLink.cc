@@ -66,7 +66,7 @@ void TypedVariableLink::init()
 		TYPE_CHOICE, GLOB_NODE == _outgoing[0]->get_type());
 }
 
-TypedVariableLink::TypedVariableLink(const HandleSeq&& oset, Type t)
+TypedVariableLink::TypedVariableLink(HandleSeq&& oset, Type t)
 	: Link(std::move(oset), t)
 {
 	init();

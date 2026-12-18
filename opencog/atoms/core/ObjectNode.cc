@@ -19,7 +19,7 @@
 
 using namespace opencog;
 
-ObjectNode::ObjectNode(Type t, const std::string&& uri) :
+ObjectNode::ObjectNode(Type t, std::string&& uri) :
    Node(t, std::move(uri))
 {
    if (not nameserver().isA(t, OBJECT_NODE))

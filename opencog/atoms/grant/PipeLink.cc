@@ -40,7 +40,7 @@ void PipeLink::init(void)
 	UniqueLink::init();
 }
 
-PipeLink::PipeLink(const HandleSeq&& oset, Type t)
+PipeLink::PipeLink(HandleSeq&& oset, Type t)
 	: UniqueLink(std::move(oset), t)
 {
 	init();

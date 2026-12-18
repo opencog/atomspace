@@ -28,7 +28,7 @@
 
 using namespace opencog;
 
-TimeLink::TimeLink(const HandleSeq&& oset, Type t)
+TimeLink::TimeLink(HandleSeq&& oset, Type t)
 	: FunctionLink(std::move(oset), t)
 {
 	// Type must be as expected
@@ -39,7 +39,7 @@ TimeLink::TimeLink(const HandleSeq&& oset, Type t)
 			"Expecting an TimeLink, got %s", tname.c_str());
 	}
 
-	if (0 < oset.size())
+	if (0 < size())
 		throw SyntaxException(TRACE_INFO,
 			"TimeLink does not expect any arguments");
 }

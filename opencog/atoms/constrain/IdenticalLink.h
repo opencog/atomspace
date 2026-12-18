@@ -45,7 +45,7 @@ protected:
 	virtual void setAtomSpace(AtomSpace*);
 
 public:
-	IdenticalLink(const HandleSeq&&, Type=IDENTICAL_LINK);
+	IdenticalLink(HandleSeq&&, Type=IDENTICAL_LINK);
 	IdenticalLink(const IdenticalLink&) = delete;
 	IdenticalLink& operator=(const IdenticalLink&) = delete;
 

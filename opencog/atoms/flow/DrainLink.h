@@ -44,7 +44,7 @@ namespace opencog
 class DrainLink : public Link
 {
 public:
-	DrainLink(const HandleSeq&&, Type = DRAIN_LINK);
+	DrainLink(HandleSeq&&, Type = DRAIN_LINK);
 	DrainLink(const DrainLink&) = delete;
 	DrainLink& operator=(const DrainLink&) = delete;
 

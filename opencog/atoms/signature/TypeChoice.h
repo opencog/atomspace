@@ -65,7 +65,7 @@ protected:
 
 	ContentHash compute_hash() const;
 public:
-	TypeChoice(const HandleSeq&&, Type=TYPE_CHOICE, bool=false);
+	TypeChoice(HandleSeq&&, Type=TYPE_CHOICE, bool=false);
 
 	TypeChoice(const TypeChoice&) = delete;
 	TypeChoice& operator=(const TypeChoice&) = delete;

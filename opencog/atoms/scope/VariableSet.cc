@@ -38,7 +38,7 @@ void VariableSet::throw_if_not_variable_set(Type t) const
 	}
 }
 
-VariableSet::VariableSet(const HandleSeq&& vardecls, Type t)
+VariableSet::VariableSet(HandleSeq&& vardecls, Type t)
 	: UnorderedLink(std::move(vardecls), t), _variables(_outgoing, false)
 {
 	throw_if_not_variable_set(t);
@@ -53,7 +53,7 @@ VariableSet::VariableSet(const Handle& vardecl)
 		// Otherwise vardecl is either a VariableSet, or a naked or
 		// typed variable.
 		vardecl->get_type() == VARIABLE_SET ?
-		vardecl->getOutgoingSet() : HandleSeq({vardecl}),
+		HandleSeq(vardecl->getOutgoingSet()) : HandleSeq({vardecl}),
 		VARIABLE_SET), _variables(vardecl)
 {
 }

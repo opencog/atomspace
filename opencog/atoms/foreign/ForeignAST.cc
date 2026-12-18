@@ -25,7 +25,7 @@
 
 using namespace opencog;
 
-ForeignAST::ForeignAST(const HandleSeq&& oset, Type t)
+ForeignAST::ForeignAST(HandleSeq&& oset, Type t)
 	: Link(std::move(oset), t)
 {
 	if (not nameserver().isA(t, FOREIGN_AST))

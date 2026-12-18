@@ -29,7 +29,7 @@
 
 using namespace opencog;
 
-IsClosedLink::IsClosedLink(const HandleSeq&& oset, Type t)
+IsClosedLink::IsClosedLink(HandleSeq&& oset, Type t)
     : EvaluatableLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, IS_CLOSED_LINK))

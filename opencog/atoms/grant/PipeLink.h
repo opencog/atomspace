@@ -40,7 +40,7 @@ class PipeLink : public UniqueLink
 protected:
 	void init(void);
 public:
-	PipeLink(const HandleSeq&&, Type=PIPE_LINK);
+	PipeLink(HandleSeq&&, Type=PIPE_LINK);
 
 	PipeLink(const PipeLink&) = delete;
 	PipeLink& operator=(const PipeLink&) = delete;

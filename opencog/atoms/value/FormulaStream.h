@@ -52,7 +52,7 @@ protected:
 
 public:
 	FormulaStream(const Handle&);
-	FormulaStream(const HandleSeq&&);
+	FormulaStream(HandleSeq&&);
 	FormulaStream(const ValueSeq&);
 	virtual ~FormulaStream() {}
 

@@ -28,7 +28,7 @@
 
 using namespace opencog;
 
-ImpulseLink::ImpulseLink(const HandleSeq&& oset, Type t)
+ImpulseLink::ImpulseLink(HandleSeq&& oset, Type t)
     : FunctionLink(std::move(oset), t)
 {
 	init();

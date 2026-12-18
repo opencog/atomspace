@@ -27,7 +27,7 @@
 
 using namespace opencog;
 
-LiteralValueOfLink::LiteralValueOfLink(const HandleSeq&& oset, Type t)
+LiteralValueOfLink::LiteralValueOfLink(HandleSeq&& oset, Type t)
 	: ValueOfLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, LITERAL_VALUE_OF_LINK))

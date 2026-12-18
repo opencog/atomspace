@@ -35,7 +35,7 @@ void SexprAST::init()
 	}
 }
 
-SexprAST::SexprAST(const HandleSeq&& oset, Type t)
+SexprAST::SexprAST(HandleSeq&& oset, Type t)
 	: ForeignAST(std::move(oset), t)
 {
 	init();
@@ -198,7 +198,7 @@ Handle SexprAST::factory(const Handle& base)
 	if (SexprASTCast(base)) return base;
 
 	if (0 < base->get_arity())
-		return HandleCast(createSexprAST(std::move(base->getOutgoingSet())));
+		return HandleCast(createSexprAST(HandleSeq(base->getOutgoingSet())));
 
 	return HandleCast(createSexprAST(std::move(base->get_name())));
 }

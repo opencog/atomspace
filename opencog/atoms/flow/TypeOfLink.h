@@ -47,7 +47,7 @@ namespace opencog
 class TypeOfLink : public FunctionLink
 {
 public:
-	TypeOfLink(const HandleSeq&&, Type = TYPE_OF_LINK);
+	TypeOfLink(HandleSeq&&, Type = TYPE_OF_LINK);
 	TypeOfLink(const TypeOfLink&) = delete;
 	TypeOfLink& operator=(const TypeOfLink&) = delete;
 

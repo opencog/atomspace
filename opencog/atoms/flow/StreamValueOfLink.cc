@@ -29,7 +29,7 @@
 
 using namespace opencog;
 
-StreamValueOfLink::StreamValueOfLink(const HandleSeq&& oset, Type t)
+StreamValueOfLink::StreamValueOfLink(HandleSeq&& oset, Type t)
 	: ValueOfLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, STREAM_VALUE_OF_LINK))

@@ -23,12 +23,12 @@
 
 using namespace opencog;
 
-NameNode::NameNode(const std::string&& str) :
+NameNode::NameNode(std::string&& str) :
 	Node(NAME_NODE, std::move(str))
 {
 }
 
-NameNode::NameNode(Type t, const std::string&& str) :
+NameNode::NameNode(Type t, std::string&& str) :
 	Node(t, std::move(str))
 {
 	if (not is_type(NAME_NODE))

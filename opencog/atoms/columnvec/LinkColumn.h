@@ -53,7 +53,7 @@ protected:
 	ValuePtr do_handle_loop(AtomSpace*, bool, const HandleSeq&);
 
 public:
-	LinkColumn(const HandleSeq&&, Type = LINK_COLUMN);
+	LinkColumn(HandleSeq&&, Type = LINK_COLUMN);
 	LinkColumn(const LinkColumn&) = delete;
 	LinkColumn& operator=(const LinkColumn&) = delete;
 

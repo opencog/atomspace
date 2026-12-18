@@ -30,7 +30,7 @@
 
 using namespace opencog;
 
-TransposeColumn::TransposeColumn(const HandleSeq&& oset, Type t)
+TransposeColumn::TransposeColumn(HandleSeq&& oset, Type t)
 	: Link(std::move(oset), t)
 {
 	if (not nameserver().isA(t, TRANSPOSE_COLUMN))

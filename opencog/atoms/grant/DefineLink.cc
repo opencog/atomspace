@@ -45,7 +45,7 @@ void DefineLink::init(void)
 	UniqueLink::init();
 }
 
-DefineLink::DefineLink(const HandleSeq&& oset, Type t)
+DefineLink::DefineLink(HandleSeq&& oset, Type t)
 	: UniqueLink(std::move(oset), t)
 {
 	init();

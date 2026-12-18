@@ -13,7 +13,7 @@
 
 using namespace opencog;
 
-BoolOpLink::BoolOpLink(const HandleSeq&& oset, Type t)
+BoolOpLink::BoolOpLink(HandleSeq&& oset, Type t)
     : Link(std::move(oset), t)
 {
 	init();

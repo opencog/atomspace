@@ -37,7 +37,7 @@ class AtomSpace;
 class ParallelLink : public UnorderedLink
 {
 public:
-	ParallelLink(const HandleSeq&&, Type=PARALLEL_LINK);
+	ParallelLink(HandleSeq&&, Type=PARALLEL_LINK);
 	ParallelLink(const ParallelLink&) = delete;
 	ParallelLink& operator=(const ParallelLink&) = delete;
 

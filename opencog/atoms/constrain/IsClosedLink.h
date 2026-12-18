@@ -41,7 +41,7 @@ namespace opencog
 class IsClosedLink : public EvaluatableLink
 {
 public:
-	IsClosedLink(const HandleSeq&&, Type=IS_CLOSED_LINK);
+	IsClosedLink(HandleSeq&&, Type=IS_CLOSED_LINK);
 	IsClosedLink(const IsClosedLink&) = delete;
 	IsClosedLink& operator=(const IsClosedLink&) = delete;
 

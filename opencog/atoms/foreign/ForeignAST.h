@@ -39,7 +39,7 @@ protected:
 	virtual ContentHash compute_hash() const;
 
 public:
-	ForeignAST(const HandleSeq&&, Type = FOREIGN_AST);
+	ForeignAST(HandleSeq&&, Type = FOREIGN_AST);
 	ForeignAST(Type);
 	ForeignAST(Type, const std::string&);
 	ForeignAST(const ForeignAST&) = delete;

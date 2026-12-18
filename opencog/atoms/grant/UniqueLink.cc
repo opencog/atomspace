@@ -44,7 +44,7 @@ void UniqueLink::init()
 	FreeLink::init();
 }
 
-UniqueLink::UniqueLink(const HandleSeq&& oset, Type type)
+UniqueLink::UniqueLink(HandleSeq&& oset, Type type)
 	: FreeLink(std::move(oset), type)
 {
 	// Derived types have their own initialization
