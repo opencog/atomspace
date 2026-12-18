@@ -121,6 +121,11 @@ class TypeIndex
 		mutable std::vector<AtomSet> _idx;
 
 		static constexpr int TYPE_RESERVE_SIZE = 256;
+
+		// The pool is used to implement lock striping; each bucket
+		// gets it's own lock, and thus multiple inserts/deletes can
+		// run largely in parallel, whenever the operations are
+		// performed on atoms hash to different buckets.
 		static constexpr int POOL_SIZE = 8;
 		static constexpr int VEC_SIZE = TYPE_RESERVE_SIZE * POOL_SIZE;
 		int get_bucket_start(Type t) const
