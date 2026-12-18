@@ -70,8 +70,6 @@ Set set_intersection(const Set& s1, const Set& s2)
 TermMatchMixin::TermMatchMixin(AtomSpace* as) :
 	_nameserver(nameserver())
 {
-	_temp_aspace = createAtomSpace(AtomSpaceCast(as));
-
 	_connectives.insert(SEQUENTIAL_AND_LINK);
 	_connectives.insert(SEQUENTIAL_OR_LINK);
 	_connectives.insert(AND_LINK);
@@ -87,6 +85,14 @@ TermMatchMixin::~TermMatchMixin()
 {
 	// The temp atomspace will be automatically released
 	// when the shared_ptr goes out of scope.
+}
+
+AtomSpace* TermMatchMixin::get_temp_aspace(void)
+{
+	if (nullptr == _temp_aspace)
+		_temp_aspace = createAtomSpace(AtomSpaceCast(_as));
+
+	return _temp_aspace.get();
 }
 
 /* ======================================================== */
@@ -409,8 +415,9 @@ bool TermMatchMixin::clause_match(const Handle& ptrn,
 		// further grounding. This actually seems reasonable. The second
 		// assumption is that the EvaluationLink is actually evaluatable,
 		// which seems reasonable.
-		_temp_aspace->clear();
-		bool crispy = grnd->bevaluate(_temp_aspace.get());
+		AtomSpace* tas = get_temp_aspace();
+		tas->clear();
+		bool crispy = grnd->bevaluate(tas);
 
 		DO_LOG({LAZY_LOG_FINE << "Clause_match evaluation yielded: "
 		                      << crispy << std::endl;})
@@ -512,9 +519,10 @@ bool TermMatchMixin::eval_term(const Handle& virt,
 	DO_LOG({LAZY_LOG_FINE << "Grounded by gvirt=" << std::endl
 	              << gvirt->to_short_string() << std::endl;})
 
-	_temp_aspace->clear();
+	AtomSpace* tas = get_temp_aspace();
+	tas->clear();
 
-	bool crispy = gvirt->bevaluate(_temp_aspace.get(), true);
+	bool crispy = gvirt->bevaluate(tas, true);
 	DO_LOG({LAZY_LOG_FINE << "Eval_term evaluation yielded crisp-tv="
 	                      << crispy << std::endl;})
 	return crispy;
