@@ -633,7 +633,23 @@ HandleSet JoinLink::constrain(AtomSpace* as, bool silent,
 			// If the top clauses have other variables in them :-/
 			if (_need_top_map)
 			{
-				const HandleSeq& gnds(trav.top_map.at(h));
+				// Containers reached via the anonymous
+				// principal_filter / find_top paths have no
+				// top_map entry, and some entries are shorter
+				// than _vsize; top_map.at(h) would throw
+				// out_of_range and gnds[i] would be indexed
+				// unchecked (BUG-29). Without a complete
+				// grounding record the top clause cannot be
+				// evaluated for this container; reject it
+				// rather than crashing or plugging an
+				// incomplete binding set.
+				auto tmi = trav.top_map.find(h);
+				if (tmi == trav.top_map.end() or tmi->second.size() < _vsize)
+				{
+					rejects.insert(h);
+					break;
+				}
+				const HandleSeq& gnds(tmi->second);
 				for (size_t i=0; i<_vsize; i++)
 					plugs.insert({_variables.varseq[i], gnds[i]});
 			}
