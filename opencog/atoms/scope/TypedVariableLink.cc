@@ -96,6 +96,14 @@ const GlobInterval TypedVariableLink::default_interval() const
 /// type specifications get exactly the same hash.  To achieve this,
 /// the normalized type specifications are used, rather than the raw
 /// user-specified types. (The static analysis is "normalizing").
+///
+/// NOTE: "equivalent" here covers the type specification,
+/// not the variable name: the variable's own hash (which includes
+/// its name) is mixed in below, so alpha-equivalent TypedVariable-
+/// Links -- same types, different names -- hash differently. That
+/// is deliberate: the AtomSpace uses the hash for deduplication,
+/// and alpha-equivalent variable declarations must stay distinct
+/// atoms. See the note on is_equal() below.
 
 ContentHash TypedVariableLink::compute_hash() const
 {
@@ -122,6 +130,18 @@ ContentHash TypedVariableLink::compute_hash() const
 /// The compare is a semantic compare, not a syntactic compare. That
 /// is, the actual type restrictions are compared, and NOT the Atom
 /// used to specify the restriction.
+///
+/// NOTE: this semantic compare is NOT reachable through
+/// operator==() for differently-named variables: operator== checks
+/// the content hash first, and compute_hash() hashes the variable
+/// (including its name), so alpha-equivalent TypedVariableLinks
+/// have different hashes and operator== returns false before
+/// is_equal() is consulted. That is deliberate: in the AtomSpace,
+/// operator== is the atom-identity relation used for deduplication,
+/// and alpha-equivalent variable declarations must remain distinct
+/// atoms -- merging them would confuse the pattern matcher, which
+/// distinguishes variables by name. is_equal() is the semantic
+/// comparison, used directly by the engine (Variables, AlphaEqualLink).
 ///
 bool TypedVariableLink::is_equal(const TypedVariableLink& other) const
 {
