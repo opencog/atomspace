@@ -9,6 +9,7 @@
 #include <opencog/atoms/core/FunctionLink.h>
 #include <opencog/atoms/core/NumberNode.h>
 #include <opencog/guile/SchemeEval.h>
+#include <opencog/atoms/value/FlatStream.h>
 #include <opencog/atoms/value/RandomStream.h>
 #include <opencog/atomspace/AtomSpace.h>
 #include <opencog/util/Logger.h>
@@ -16,6 +17,20 @@
 #include <cxxtest/TestSuite.h>
 
 using namespace opencog;
+
+// A FlatStream whose source is an empty, non-container LinkValue.
+// FlatStream's public constructors never produce this configuration
+// (init() only assigns container sources), so this test subclass sets
+// _source directly. It checks that update() terminates on an empty
+// sample instead of recursing forever (BUG-20).
+class EmptySourceFlatStream : public FlatStream
+{
+public:
+	EmptySourceFlatStream() : FlatStream(FLAT_STREAM)
+	{
+		_source = createLinkValue(ValueSeq{});
+	}
+};
 
 #define al _asp->add_link
 #define an _asp->add_node
@@ -48,6 +63,8 @@ public:
 	void test_chaining();
 
 	void test_guile();
+
+	void test_flatstream_empty_source();
 };
 
 StreamUTest::StreamUTest(void)
@@ -493,6 +510,27 @@ void StreamUTest::test_guile()
 		TS_ASSERT_LESS_THAN(11.99999, vals[i]);
 		TS_ASSERT_LESS_THAN(vals[i], 14.000001);
 	}
+
+	logger().debug("END TEST: %s", __FUNCTION__);
+}
+
+// ====================================================================
+// BUG-20: a FlatStream over an empty, non-container source must
+// deliver the end-of-stream marker (an empty value): the empty
+// sample produces an empty collection, and updating from an empty
+// collection would otherwise re-enter the non-container path and
+// recurse forever.
+void StreamUTest::test_flatstream_empty_source(void)
+{
+	logger().debug("BEGIN TEST: %s", __FUNCTION__);
+
+	EmptySourceFlatStream fs;
+	const ValueSeq& vs = fs.value();
+	TS_ASSERT_EQUALS(vs.size(), 0);
+
+	// Repeated access must stay terminated, not crash or recurse.
+	const ValueSeq& vs2 = fs.value();
+	TS_ASSERT_EQUALS(vs2.size(), 0);
 
 	logger().debug("END TEST: %s", __FUNCTION__);
 }
