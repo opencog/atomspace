@@ -69,28 +69,41 @@ bool ContainerValue::operator==(const Value& other) const
 
 // ==============================================================
 
-/// Provide override ordering for non-closed containers.
-/// As currently implemented, this is not a stable ordering;
-/// it will change when the container closes. This seems like
-/// maybe a bad idea; on the other hand, we do want to get the
-/// contentional lexicographic compare when they are closed.
-/// So this is a confused mashup. Punt on a final decision to
-/// some future date, when this becomes more clear.
+/// Ordering for containers: kind-first.
 ///
-/// Why is this a concern? Well, UnisetValues can contain *other*
-/// (open) UnisetValues, and if we don't get this right, they get
-/// deduplicated by accident.
+/// An open container's content is still changing, so open containers
+/// order by address among themselves; closed containers order by
+/// content (type name, size, lexicographic children).
+///
+/// The two kinds must never be mixed via raw addresses: that is not
+/// a strict weak ordering -- a three-cycle is constructible (open <
+/// closed by address, closed < closed by content, closed < open by
+/// address) -- and std::set/concurrent_set over such a comparator
+/// corrupts (BUG-10). A non-container value counts as "closed" for
+/// the kind test, so an open container sorts after every closed
+/// container and every non-container; closed containers and
+/// non-containers keep ordering among themselves by type name and
+/// content.
+///
+/// Note this is still not a stable ordering for open containers:
+/// their address order can change between runs. That is inherent to
+/// ordering values whose content is not yet fixed.
 bool ContainerValue::operator<(const Value& other) const
 {
 	if (this == &other) return false;
 
-	if (not is_closed()) return this < &other;
+	const bool my_closed = is_closed();
+	bool other_closed = true;
+	if (other.is_type(CONTAINER_VALUE))
+		other_closed = ((const ContainerValue*) &other)->is_closed();
 
-	if (other.is_type(CONTAINER_VALUE) and
-	    not ((const ContainerValue*) &other)->is_closed())
-		return this < &other;
+	if (my_closed != other_closed)
+		return my_closed;   // closed < open
 
-	return LinkValue::operator<(other);
+	if (not my_closed)
+		return this < (const ContainerValue*) &other; // both open: address
+
+	return LinkValue::operator<(other); // both closed: content
 }
 
 // ==============================================================
