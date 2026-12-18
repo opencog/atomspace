@@ -126,6 +126,22 @@ bool ConstraintDomain::bind(const Handle& var, const Handle& value)
 	auto it = _domains.find(var);
 	if (it == _domains.end())
 	{
+		// Variable not tracked. Propagate to the neighbors FIRST:
+		// a neighbor already bound to this value is a conflict, and
+		// tracked neighbors must lose this value from their domains.
+		// Recording an untracked bind without propagating would let
+		// two variables of one ExclusiveLink end up bound to the
+		// same value.
+		auto neighbors_it = _neighbors.find(var);
+		if (neighbors_it != _neighbors.end())
+		{
+			for (const Handle& neighbor : neighbors_it->second)
+			{
+				if (!eliminate(neighbor, value))
+					return false;
+			}
+		}
+
 		// Variable not tracked - just record single-value domain
 		_domains[var] = {value};
 		_bound_vars.insert(var);
@@ -162,9 +178,13 @@ bool ConstraintDomain::eliminate(const Handle& var, const Handle& value)
 	auto it = _domains.find(var);
 	if (it == _domains.end()) return true;  // Not tracking this var
 
-	// If already bound to something else, we're fine
+	// If already bound, eliminating the bound value is a conflict;
+	// eliminating anything else is a no-op, since the domain of a
+	// bound variable is the single bound value. Accepting any
+	// elimination of a bound variable silently would let a neighbor
+	// bound to exactly this value escape the conflict check.
 	if (_bound_vars.find(var) != _bound_vars.end())
-		return true;
+		return it->second.find(value) == it->second.end();
 
 	// Remove value from domain
 	it->second.erase(value);

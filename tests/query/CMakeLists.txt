@@ -16,6 +16,7 @@ LINK_DIRECTORIES (
 
 ADD_CXXTEST(PatternUTest)
 ADD_CXXTEST(StackUTest)
+ADD_CXXTEST(ConstraintDomainUTest)
 ADD_CXXTEST(BigPatternUTest)
 ADD_CXXTEST(BiggerPatternUTest)
 ADD_CXXTEST(LoopPatternUTest)

@@ -3541,8 +3541,15 @@ bool PatternMatchEngine::propagate_exclusive(
 	const Handle& value)
 {
 	if (not _use_constraint_domain) return true;
-	if (not _constraint_domain.has_domain(var)) return true;
 
+	// NOTE: do not skip variables that have no computed domain.
+	// bind() records an untracked variable and propagates the
+	// binding to its neighbors, so a neighbor that is already
+	// bound to this value is detected as a conflict. Skipping
+	// untracked variables here would let two variables of one
+	// ExclusiveLink bind the same value whenever one of them has
+	// no computed domain (e.g. an empty domain intersection, or
+	// no constraining term).
 	return _constraint_domain.bind(var, value);
 }
 

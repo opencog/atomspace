@@ -1,0 +1,164 @@
+/*
+ * tests/query/ConstraintDomainUTest.cxxtest
+ *
+ * Copyright (C) 2026 OpenCog Foundation
+ * All Rights Reserved
+ *
+ * Direct unit tests for ConstraintDomain constraint propagation.
+ *
+ * These cover BUG-04 from the atomspace-too bug checklist: an
+ * ExclusiveLink between two variables, one of which has no computed
+ * domain (untracked), must not be violated. bind() on an untracked
+ * variable propagates to its neighbors, and eliminate() rejects an
+ * elimination of a bound variable when the bound value is exactly
+ * the one being eliminated.
+ */
+
+#include <opencog/atomspace/AtomSpace.h>
+#include <opencog/atoms/base/Node.h>
+#include <opencog/query/ConstraintDomain.h>
+#include <opencog/util/Logger.h>
+
+using namespace opencog;
+
+class ConstraintDomainUTest : public CxxTest::TestSuite
+{
+	private:
+		Handle a, b, c;
+		Handle v1, v2, v3;
+
+	public:
+
+		ConstraintDomainUTest(void)
+		{
+			logger().set_level(Logger::NONE);
+			a = createNode(VARIABLE_NODE, "$a");
+			b = createNode(VARIABLE_NODE, "$b");
+			c = createNode(VARIABLE_NODE, "$c");
+			v1 = createNode(CONCEPT_NODE, "v1");
+			v2 = createNode(CONCEPT_NODE, "v2");
+			v3 = createNode(CONCEPT_NODE, "v3");
+		}
+
+		void setUp(void) {}
+		void tearDown(void) {}
+
+		// Sanity: the basic tracked-variable propagation still works.
+		void test_tracked_bind_elimination(void)
+		{
+			ConstraintDomain cd;
+			cd.add_constraint(HandleSeq{a, b});
+			cd.init_domain(a, HandleSet{v1, v2});
+			cd.init_domain(b, HandleSet{v1, v2});
+
+			// Binding $a=v1 removes v1 from $b's domain.
+			TS_ASSERT(cd.bind(a, v1));
+			TS_ASSERT_EQUALS(cd.domain_size(b), (size_t)1);
+			TS_ASSERT(cd.get_domain(b).find(v2) != cd.get_domain(b).end());
+
+			// $b must refuse v1: binding $a=v1 removed it from
+			// $b's domain.
+			TS_ASSERT(not cd.bind(b, v1));
+
+			// $b can take v2.
+			TS_ASSERT(cd.bind(b, v2));
+			TS_ASSERT(cd.is_bound(b));
+			TS_ASSERT(cd.get_binding(b) == v2);
+		}
+
+		// BUG-04 core: a tracked variable bound to a value blocks an
+		// untracked neighbor from taking the same value.
+		void test_untracked_bind_conflict_with_tracked(void)
+		{
+			ConstraintDomain cd;
+			cd.add_constraint(HandleSeq{a, b});
+			cd.init_domain(a, HandleSet{v1, v2});
+			// $b is deliberately NOT initialized: untracked.
+
+			TS_ASSERT(cd.bind(a, v1));
+
+			// The untracked $b must refuse the value $a is bound to:
+			// recording $b=v1 would violate the ExclusiveLink.
+			TS_ASSERT(not cd.bind(b, v1));
+
+			// A different value is fine.
+			TS_ASSERT(cd.bind(b, v2));
+			TS_ASSERT(cd.is_bound(b));
+			TS_ASSERT(cd.get_binding(b) == v2);
+		}
+
+		// BUG-04 core, other order: both untracked; the first bind is
+		// recorded, so the second bind sees the conflict.
+		void test_untracked_bind_conflict_both_untracked(void)
+		{
+			ConstraintDomain cd;
+			cd.add_constraint(HandleSeq{a, b});
+			// Neither variable has a domain.
+
+			TS_ASSERT(cd.bind(a, v1));
+			TS_ASSERT(cd.is_bound(a));
+
+			// $b must refuse: binding both variables to v1 inside
+			// one ExclusiveLink would violate it.
+			TS_ASSERT(not cd.bind(b, v1));
+
+			TS_ASSERT(cd.bind(b, v2));
+		}
+
+		// eliminate() on a bound variable: conflict only if it is bound
+		// to exactly the eliminated value.
+		void test_eliminate_bound_var(void)
+		{
+			ConstraintDomain cd;
+			cd.add_constraint(HandleSeq{a, b});
+			cd.init_domain(a, HandleSet{v1, v2});
+			cd.init_domain(b, HandleSet{v1, v2});
+
+			TS_ASSERT(cd.bind(a, v1));
+
+			// Eliminating the bound value itself is a conflict:
+			// the bound domain is exactly this value.
+			TS_ASSERT(not cd.eliminate(a, v1));
+
+			// Eliminating anything else is a no-op, still fine.
+			TS_ASSERT(cd.eliminate(a, v2));
+			TS_ASSERT(cd.get_binding(a) == v1);
+		}
+
+		// Three untracked variables in one constraint: every pair that
+		// binds to the same value is caught.
+		void test_three_untracked(void)
+		{
+			ConstraintDomain cd;
+			cd.add_constraint(HandleSeq{a, b, c});
+
+			TS_ASSERT(cd.bind(a, v1));
+			TS_ASSERT(not cd.bind(b, v1));
+			TS_ASSERT(cd.bind(b, v2));
+			TS_ASSERT(not cd.bind(c, v1));
+			TS_ASSERT(not cd.bind(c, v2));
+			TS_ASSERT(cd.bind(c, v3));
+		}
+
+		// State save/restore still rolls bindings back (the engine
+		// backtracks through push_state/pop_state).
+		void test_push_pop_rollback(void)
+		{
+			ConstraintDomain cd;
+			cd.add_constraint(HandleSeq{a, b});
+			cd.init_domain(a, HandleSet{v1, v2});
+			cd.init_domain(b, HandleSet{v1, v2});
+
+			cd.push_state();
+			TS_ASSERT(cd.bind(a, v1));
+			TS_ASSERT(cd.domain_size(b) == (size_t)1);
+			cd.pop_state();
+
+			// Domains restored: $b can take v1 again.
+			TS_ASSERT(cd.domain_size(b) == (size_t)2);
+			TS_ASSERT(not cd.is_bound(a));
+
+			// So the bind of $b=v1 succeeds.
+			TS_ASSERT(cd.bind(b, v1));
+		}
+};
