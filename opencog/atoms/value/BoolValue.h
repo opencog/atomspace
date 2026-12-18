@@ -47,11 +47,11 @@ class BoolValue
 {
 protected:
 	mutable std::vector<uint64_t> _packed_bits;
-	mutable size_t _bit_count;
+	mutable size_t _bit_count = 0;
 
 	virtual void update() const {}
 
-	BoolValue(Type t) : Value(t), _bit_count(0) {}
+	BoolValue(Type t) : Value(t) {}
 
 	void set_bit(size_t index, bool value) const;
 	void pack_vector(const std::vector<bool>&);
