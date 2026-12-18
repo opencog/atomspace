@@ -1,0 +1,66 @@
+/*
+ * tests/atoms/grant/DefinedProcedureRecursionUTest.cxxtest
+ *
+ * Copyright (C) 2026 OpenCog Foundation
+ * All Rights Reserved
+ *
+ * BUG-09 regression test: DefinedProcedureNode's _recursing flag.
+ *
+ * The flag must be cleared on every exit path, including exceptions:
+ * a throwing defn->execute() that leaves it set would make the NEXT
+ * execute() of the same atom wrongly return nullptr instead of
+ * running the definition again; and a recursive re-entry that
+ * cleared the flag underneath the running call would make the
+ * "while (not _recursing)" execution loop spin. The re-entry guard
+ * therefore does not touch the flag, and the execution is a single
+ * pass under an RAII reset.
+ */
+
+#include <opencog/atomspace/AtomSpace.h>
+#include <opencog/atoms/base/Node.h>
+#include <opencog/atoms/base/Link.h>
+#include <opencog/atoms/grant/DefineLink.h>
+#include <opencog/util/Logger.h>
+
+using namespace opencog;
+
+class DefinedProcedureRecursionUTest : public CxxTest::TestSuite
+{
+	private:
+		AtomSpacePtr as;
+
+	public:
+
+		DefinedProcedureRecursionUTest(void)
+		{
+			logger().set_level(Logger::NONE);
+			as = createAtomSpace();
+		}
+
+		void setUp(void) {}
+		void tearDown(void) {}
+
+		void test_exception_clears_flag(void);
+};
+
+void DefinedProcedureRecursionUTest::test_exception_clears_flag(void)
+{
+	// A DefinedProcedureNode whose definition throws when executed:
+	// an EvaluationLink over a grounded predicate with a function
+	// name that does not exist.
+	Handle dp = as->add_node(DEFINED_PREDICATE_NODE, "dp-throw-bug09");
+	Handle bad = as->add_node(GROUNDED_PREDICATE_NODE,
+	        "scm: no-such-function-bug09");
+	Handle thrower = as->add_link(EVALUATION_LINK, bad,
+	        as->add_link(LIST_LINK, as->add_node(CONCEPT_NODE, "x")));
+	as->add_link(DEFINE_LINK, dp, thrower);
+
+	// First execute: the grounded call throws.
+	TS_ASSERT_THROWS_ANYTHING(dp->execute(as.get(), false));
+
+	// The throwing exit must clear the flag: if it stayed set, the
+	// second execute() would take the re-entry branch and wrongly
+	// return nullptr without throwing. Cleared on every exit path,
+	// the second call runs the definition again and throws again.
+	TS_ASSERT_THROWS_ANYTHING(dp->execute(as.get(), false));
+}
