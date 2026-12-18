@@ -824,9 +824,12 @@ bool InitiateSearchMixin::setup_deep_type_search(const PatternTermSeq& clauses)
 
 		// Subtract one from the depth -- this uwraps the top-most
 		// SignatureLink, which can't ever provide a valid match.
+		// Guard against depth 0: pr.second is unsigned, so a
+		// deep-type constant found at depth 0 would wrap to
+		// UINT_MAX and send all_starts() to unlimited depth.
 		HandleSet start_set;
 		for (const auto& pr: starts)
-			all_starts(pr.first, pr.second-1, start_set);
+			all_starts(pr.first, pr.second > 0 ? pr.second - 1 : 0, start_set);
 
 		HandleSeq start_list;
 		for (const Handle& hs : start_set) start_list.emplace_back(hs);
