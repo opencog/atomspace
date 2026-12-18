@@ -154,6 +154,18 @@ ValuePtr UnisetValue::remove(void)
 	return createVoidValue();
 }
 
+ValuePtr UnisetValue::try_remove(void)
+{
+	// Non-blocking take from the set. Works on open and closed sets
+	// alike; returns nullptr when the set is empty, instead of
+	// blocking like remove() does.
+	ValuePtr vp;
+	if (_set.try_get(vp))
+		return vp;
+
+	return nullptr;
+}
+
 /// Return one item from the set, without removing it.
 /// Returns nullptr if the set is empty.
 ValuePtr UnisetValue::peek(void) const
@@ -295,7 +307,22 @@ void UnisetValue::drain(void)
 		}
 #endif
 
-		ValuePtr vp = cvp->remove();
+		// A blocking remove() can hang the drainer: if another consumer
+		// takes the item between the size() check above and the removal,
+		// remove() blocks waiting for an item that may never arrive.
+		// Use the non-blocking take while the source is open; a closed
+		// container never blocks in remove(), it delivers a VoidValue
+		// end-of-stream marker once it is empty.
+		ValuePtr vp;
+		if (cvp->is_closed())
+		{
+			vp = cvp->remove();
+		}
+		else
+		{
+			vp = cvp->try_remove();
+			if (nullptr == vp) break; // Nothing available right now.
+		}
 
 		// Zero-sized sequences (e.g. VoidValue) indicate end-of-stream.
 		if (0 == vp->size())

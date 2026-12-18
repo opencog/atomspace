@@ -57,6 +57,7 @@ public:
 	virtual void add(const ValuePtr&);
 	virtual void add(ValuePtr&&);
 	virtual ValuePtr remove(void);
+	virtual ValuePtr try_remove(void);
 	virtual size_t size(void) const;
 	virtual void clear(void);
 };
