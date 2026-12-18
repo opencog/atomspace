@@ -60,6 +60,7 @@ public:
 	void test_local_schema();
 	void test_local_schema_no_sep();
 	void test_local_predicate();
+	void test_local_func_no_lib_handle();
 };
 
 void GroundedSchemaLocalUTest::tearDown()
@@ -153,6 +154,25 @@ void GroundedSchemaLocalUTest::test_local_predicate()
 
 	TS_ASSERT(*expected1 == *result1);
 	TS_ASSERT(*expected2 == *result2);
+
+	logger().debug("END TEST: %s", __FUNCTION__);
+}
+
+void GroundedSchemaLocalUTest::test_local_func_no_lib_handle()
+{
+	logger().debug("BEGIN TEST: %s", __FUNCTION__);
+
+	// BUG-25: setLocalSchema() registers functions under the empty
+	// library name, with no dlopen'd library handle behind it. Asking
+	// for a function that is not locally registered must not take the
+	// NULL handle into dlsym(NULL, ...), which is undefined behavior;
+	// throw a clean error instead.
+	setLocalSchema("safe_car", safe_car);
+
+	TS_ASSERT_THROWS_ANYTHING(LibraryManager::getFunc("", "no_such_func"));
+
+	// The locally registered function must still be served.
+	TS_ASSERT(nullptr != LibraryManager::getFunc("", "safe_car"));
 
 	logger().debug("END TEST: %s", __FUNCTION__);
 }
