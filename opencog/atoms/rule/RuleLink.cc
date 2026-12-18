@@ -117,7 +117,7 @@ static Handle maybe_exec(const Handle& h, Variables& redvars)
 	if (h->is_executable())
 	{
 		ValuePtr vp = h->execute();
-		if (vp->is_atom())
+		if (vp and vp->is_atom())
 			hred = HandleCast(vp);
 	}
 

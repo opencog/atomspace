@@ -148,7 +148,7 @@ Handle Replacement::substitute_scoped(Handle term,
 			{
 				// AtomSpace* as = term->getAtomSpace();
 				ValuePtr evp = sub->execute();
-				if (evp->is_atom())
+				if (evp and evp->is_atom())
 					sub = HandleCast(evp);
 			}
 		}

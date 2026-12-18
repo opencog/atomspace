@@ -52,6 +52,11 @@ ValuePtr FloatColumn::do_handle_loop(AtomSpace* as, bool silent,
 	{
 		ValuePtr vp(h->execute(as, silent));
 
+		if (nullptr == vp)
+			throw RuntimeException(TRACE_INFO,
+				"Expecting exactly one number per item, got no value "
+				"for %s\n", h->to_short_string().c_str());
+
 		// Expecting exactly one float per item. That's because
 		// I don't know what it means if there is more than one,
 		// flattening seems like the wrong thing to do.

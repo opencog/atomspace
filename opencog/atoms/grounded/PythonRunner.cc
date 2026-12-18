@@ -58,6 +58,10 @@ ValuePtr PythonRunner::execute(AtomSpace* scratch,
 	if (asargs->is_executable())
 	{
 		ValuePtr vp(asargs->execute(scratch));
+		if (nullptr == vp)
+			throw SyntaxException(TRACE_INFO,
+				"PythonRunner: execute returned no value for %s",
+				asargs->to_short_string().c_str());
 		if (not vp->is_atom())
 			throw SyntaxException(TRACE_INFO,
 				"PythonRunner: Expecting Handle; got %s after execing %s",
