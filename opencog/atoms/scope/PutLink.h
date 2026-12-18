@@ -79,7 +79,7 @@ protected:
 	void init(void);
 	void static_typecheck_arguments(void);
 
-	Handle do_reduce(void) const;
+	Handle do_reduce(bool silent) const;
 
 public:
 	PutLink(HandleSeq&&, Type=PUT_LINK);

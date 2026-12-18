@@ -354,7 +354,7 @@ static inline Handle expand(const Handle& arg, bool silent)
  *
  * Note that the resulting tree is NOT placed into any atomspace!
  */
-Handle PutLink::do_reduce(void) const
+Handle PutLink::do_reduce(bool silent) const
 {
 	Handle bods(_body);
 	Variables vars(_variables);
@@ -397,8 +397,7 @@ Handle PutLink::do_reduce(void) const
 	if (PUT_LINK == btype)
 	{
 		PutLinkPtr nested_put = PutLinkCast(bods);
-		nested_put->make_silent(_silent);
-		bods = nested_put->do_reduce();
+		bods = nested_put->do_reduce(silent);
 		btype = bods->get_type();
 		try {
 			subs = createPutLink(HandleSeq({bods, args}));
@@ -442,7 +441,7 @@ Handle PutLink::do_reduce(void) const
 			HandleSeq oset(bods->getOutgoingSet());
 			HandleSeq argl(LinkValueCast(vargs)->to_handle_seq());
 			for (const Handle& arg : argl)
-				oset.emplace_back(expand(arg, _silent));
+				oset.emplace_back(expand(arg, silent));
 			return createLink(std::move(oset), btype);
 		}
 
@@ -450,7 +449,7 @@ Handle PutLink::do_reduce(void) const
 		{
 			HandleSeq oset(bods->getOutgoingSet());
 			for (const Handle& arg : args->getOutgoingSet())
-				oset.emplace_back(expand(arg, _silent));
+				oset.emplace_back(expand(arg, silent));
 			return createLink(std::move(oset), btype);
 		}
 
@@ -469,13 +468,13 @@ Handle PutLink::do_reduce(void) const
 			{
 				HandleSeq oset(bods->getOutgoingSet());
 				for (const Handle& arg : h->getOutgoingSet())
-					oset.emplace_back(expand(arg, _silent));
+					oset.emplace_back(expand(arg, silent));
 				bset.emplace_back(createLink(std::move(oset), btype));
 			}
 			else
 			{
 				HandleSeq oset(bods->getOutgoingSet());
-				oset.emplace_back(expand(h, _silent));
+				oset.emplace_back(expand(h, silent));
 				bset.emplace_back(createLink(std::move(oset), btype));
 			}
 		}
@@ -521,7 +520,7 @@ Handle PutLink::do_reduce(void) const
 
 		HandleSeq oset;
 		for (const Handle& h: argl)
-			oset.push_back(expand(h, _silent));
+			oset.push_back(expand(h, silent));
 		return reddy(subs, oset);
 	}
 
@@ -531,7 +530,7 @@ Handle PutLink::do_reduce(void) const
 	{
 		HandleSeq oset;
 		for (const Handle& h: args->getOutgoingSet())
-			oset.push_back(expand(h, _silent));
+			oset.push_back(expand(h, silent));
 		return reddy(subs, oset);
 	}
 
@@ -547,7 +546,7 @@ Handle PutLink::do_reduce(void) const
 	// These MUST be given to us as a SetLink.
 	if (SET_LINK != vtype)
 	{
-		if (_silent)
+		if (silent)
 			throw TypeCheckException();
 
 		throw RuntimeException(TRACE_INFO,
@@ -582,9 +581,7 @@ static inline Handle do_exec(AtomSpace* as, bool silent, const Handle& h)
 
 ValuePtr PutLink::execute(AtomSpace* as, bool silent)
 {
-	_silent = silent;
-
-	Handle h(do_reduce());
+	Handle h(do_reduce(silent));
 	Type t = h->get_type();
 
 	if ((SET_LINK == t) or (LIST_LINK == t))
