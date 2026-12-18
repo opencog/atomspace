@@ -1,0 +1,104 @@
+/*
+ * tests/atoms/evaluation/EvaluationArityCycleUTest.cxxtest
+ *
+ * Copyright (C) 2026 OpenCog Foundation
+ * All Rights Reserved
+ *
+ * BUG-08 regression tests for EvaluationLink:
+ * 1. Arity: bevaluate() reads outgoing[0] and outgoing[1]
+ *    unconditionally; a short outgoing set would throw a raw
+ *    std::out_of_range, so bevaluate() raises a SyntaxException
+ *    instead (arity-1 EvaluationLinks remain legal to construct --
+ *    the pattern matcher uses bare (Evaluation predicate) clauses
+ *    inside lambdas).
+ * 2. Cyclic definition chains: the DefinedPredicateNode unrolling
+ *    loop in bevaluate() must detect a self-referential definition
+ *    and raise a RuntimeException; without detection the chain
+ *    would spin forever.
+ * 3. Non-cyclic chains still resolve (the seen-set does not false-
+ *    positive); evaluation then fails as "Not evaluatable" with a
+ *    SyntaxException -- a different type from the cycle error.
+ */
+
+#include <opencog/atomspace/AtomSpace.h>
+#include <opencog/atoms/base/Node.h>
+#include <opencog/atoms/base/Link.h>
+#include <opencog/atoms/execution/EvaluationLink.h>
+#include <opencog/atoms/grant/DefineLink.h>
+#include <opencog/util/Logger.h>
+#include <opencog/util/exceptions.h>
+
+using namespace opencog;
+
+class EvaluationArityCycleUTest : public CxxTest::TestSuite
+{
+	private:
+		AtomSpacePtr as;
+
+	public:
+
+		EvaluationArityCycleUTest(void)
+		{
+			logger().set_level(Logger::NONE);
+			as = createAtomSpace();
+		}
+
+		void setUp(void) {}
+		void tearDown(void) {}
+
+		void test_arity(void);
+		void test_cyclic_definition(void);
+		void test_noncyclic_definition(void);
+};
+
+void EvaluationArityCycleUTest::test_arity(void)
+{
+	Handle pred = as->add_node(PREDICATE_NODE, "some-pred");
+	Handle argl = as->add_link(LIST_LINK, as->add_node(CONCEPT_NODE, "a"));
+
+	// Arity-1 and arity-0 EvaluationLinks still construct: the
+	// pattern matcher uses bare (Evaluation predicate) clauses
+	// inside lambdas (see ConstantClausesUTest). But evaluating one
+	// would throw a raw std::out_of_range from .at(1), so it must
+	// raise a SyntaxException instead.
+	Handle ev1 = as->add_link(EVALUATION_LINK, pred);
+	TS_ASSERT(ev1);
+	TS_ASSERT_THROWS(ev1->bevaluate(as.get()), SyntaxException);
+
+	Handle ev0 = as->add_link(EVALUATION_LINK);
+	TS_ASSERT(ev0);
+	TS_ASSERT_THROWS(ev0->bevaluate(as.get()), SyntaxException);
+
+	// The canonical form constructs and is arity-wise fine.
+	Handle ev = as->add_link(EVALUATION_LINK, pred, argl);
+	TS_ASSERT(ev);
+	TS_ASSERT_EQUALS(ev->get_arity(), (size_t)2);
+}
+
+void EvaluationArityCycleUTest::test_cyclic_definition(void)
+{
+	Handle a = as->add_node(DEFINED_PREDICATE_NODE, "cyc-pred");
+	as->add_link(DEFINE_LINK, a, a);   // self-referential definition
+	Handle argl = as->add_link(LIST_LINK,
+	        as->add_node(CONCEPT_NODE, "x"));
+	Handle ev = as->add_link(EVALUATION_LINK, a, argl);
+
+	// A cyclic definition chain must raise a clean exception;
+	// without detection it would spin forever.
+	TS_ASSERT_THROWS(ev->bevaluate(as.get()), RuntimeException);
+}
+
+void EvaluationArityCycleUTest::test_noncyclic_definition(void)
+{
+	Handle r = as->add_node(DEFINED_PREDICATE_NODE, "real-pred");
+	Handle target = as->add_node(CONCEPT_NODE, "target");
+	as->add_link(DEFINE_LINK, r, target);
+	Handle argl = as->add_link(LIST_LINK,
+	        as->add_node(CONCEPT_NODE, "x"));
+	Handle ev = as->add_link(EVALUATION_LINK, r, argl);
+
+	// The chain resolves without a cycle error; evaluation then fails
+	// with "Not evaluatable" -- a SyntaxException, distinct from the
+	// cycle's RuntimeException.
+	TS_ASSERT_THROWS(ev->bevaluate(as.get()), SyntaxException);
+}
