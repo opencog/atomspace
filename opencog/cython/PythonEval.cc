@@ -249,7 +249,7 @@ std::string PythonEval::execute_string(const char* command)
     }
 
     // Flush Python's sys.stdout internal buffer.
-    PyObject *f = PySys_GetObject((char *) "stdout");
+    PyObject *f = PySys_GetObject("stdout");
     if (f) {
         // fsync() only flushes file system buffers; not Python's
         // internal buffer. So this naive fsync doesn't work.
