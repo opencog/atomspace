@@ -395,9 +395,15 @@ ValuePtr FilterLink::execute(AtomSpace* as, bool silent)
 	if (_recursive_exec)
 		return get_handle();
 
+	// Clear the flag on every exit path, including exceptions: a
+	// throwing do_execute() would otherwise leave it set, and this
+	// FilterLink would return itself forever afterwards.
+	struct RecursiveExecFlagReset {
+		bool& flag;
+		~RecursiveExecFlagReset() { flag = false; }
+	} flag_reset{_recursive_exec};
 	_recursive_exec = true;
 	ValuePtr vp(do_execute(as, silent));
-	_recursive_exec = false;
 	return vp;
 }
 

@@ -71,7 +71,11 @@ ValuePtr DefinedProcedureNode::execute(AtomSpace* as,
 	// this is nil, and so we punt.
 	if (_recursing)
 	{
-		_recursing = false;
+		// Recursive re-entry: stop the recursion here. Do NOT clear
+		// the flag -- it belongs to the running outer invocation;
+		// clearing it underneath the outer call would make the
+		// execution loop spin (its `not _recursing` condition
+		// becomes true again after every re-entry).
 		return nullptr;
 	}
 
@@ -85,13 +89,18 @@ ValuePtr DefinedProcedureNode::execute(AtomSpace* as,
 
 	if (not defn->is_executable()) return defn;
 
-	ValuePtr val;
-	while (not _recursing)
-	{
-		_recursing = true;
-		val = defn->execute();
-	}
-	_recursing = false;
+	// Execute the definition once, clearing the flag on every exit
+	// path, including exceptions. A throwing defn->execute() that
+	// leaves the flag set would make the NEXT execute() of this atom
+	// wrongly return nullptr; and a recursive re-entry that cleared
+	// the flag underneath the running call would make an execution
+	// loop spin. One pass under an RAII reset covers both.
+	struct RecursionFlagReset {
+		bool& flag;
+		~RecursionFlagReset() { flag = false; }
+	} flag_reset{_recursing};
+	_recursing = true;
+	ValuePtr val(defn->execute());
 	return val;
 }
 

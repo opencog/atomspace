@@ -66,6 +66,7 @@ public:
     void test_defined_schema(void);
     void test_rule_link(void);
     void test_sign_node(void);
+    void test_recursive_exec_flag(void);
 };
 
 void FilterLinkUTest::tearDown(void)
@@ -440,6 +441,34 @@ void FilterLinkUTest::test_sign_node(void)
     printf("sign-xpct %s\n\n", sign_expect->to_short_string().c_str());
 
     TS_ASSERT(sign_filter == sign_expect);
+
+    logger().debug("END TEST: %s", __FUNCTION__);
+}
+
+/*
+ * BUG-09 regression: a throwing do_execute() must not leave
+ * _recursive_exec set -- the FilterLink would then return itself forever
+ * afterwards. The flag is now cleared on every exit path.
+ */
+void FilterLinkUTest::test_recursive_exec_flag(void)
+{
+    logger().debug("BEGIN TEST: %s", __FUNCTION__);
+
+    Handle bad = as->add_node(GROUNDED_PREDICATE_NODE,
+        "scm: no-such-function-bug09");
+    Handle thrower = as->add_link(EVALUATION_LINK, bad,
+        as->add_link(LIST_LINK, as->add_node(CONCEPT_NODE, "x")));
+    Handle fl = as->add_link(FILTER_LINK,
+        as->add_node(CONCEPT_NODE, "pattern"), thrower);
+
+    // First execute: the filtered term throws.
+    TS_ASSERT_THROWS_ANYTHING(fl->execute(as.get(), false));
+
+    // The throwing exit must clear the flag: if it stayed set, the
+    // second execute() would take the recursive branch and return
+    // the FilterLink itself without throwing. Cleared on every exit
+    // path, it throws again.
+    TS_ASSERT_THROWS_ANYTHING(fl->execute(as.get(), false));
 
     logger().debug("END TEST: %s", __FUNCTION__);
 }
