@@ -24,6 +24,7 @@
 #include <opencog/atoms/value/Float32Value.h>
 #include <opencog/atoms/value/ValueFactory.h>
 
+#include <bit>
 #include <functional>
 
 using namespace opencog;
@@ -62,18 +63,22 @@ bool Float32Value::operator==(const Value& other) const
 		// ordered. For technical explanation, see
 		// http://www.cygnus-software.com/papers/comparingfloats/Comparing%20floating%20point%20numbers.htm
 
-		// For 32-bit floats, we use int32_t instead of int64_t
-		int32_t self = *(int32_t*) &(_value[i]);
-		int32_t other= *(int32_t*) &(fov->_value[i]);
-		int32_t lili = self - other;
-		if (0L > lili) lili = -lili;
-		uint32_t lulu = (uint32_t) lili;
+		// For 32-bit floats: std::bit_cast (C++20) reinterprets as
+		// uint32_t -- no strict-aliasing violation -- and the
+		// difference is unsigned, so there is no signed overflow
+		// when the operands straddle the sign boundary; they come
+		// out far above the threshold below instead, because the
+		// unsigned difference wraps at 2^32.
+		uint32_t self_bits = std::bit_cast<uint32_t>(_value[i]);
+		uint32_t other_bits = std::bit_cast<uint32_t>(fov->_value[i]);
+		uint32_t lili = (self_bits > other_bits) ? (self_bits - other_bits)
+		                                          : (other_bits - self_bits);
 
 		// For 32-bit floats, we use a smaller ULPS threshold
 		// Since we have less precision, we need fewer ULPS
 		// 12 ULPS is approximately one part in 1e-6
 #define MAX_ULPS_32 12UL
-		if (MAX_ULPS_32 < lulu) return false;
+		if (MAX_ULPS_32 < lili) return false;
 	}
 	return true;
 }
