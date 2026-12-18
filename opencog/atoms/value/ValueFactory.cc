@@ -31,6 +31,9 @@ std::string ValueServer::demangle(std::type_index ti)
 {
 	int status(0);
 	char *dname = abi::__cxa_demangle(ti.name(), nullptr, nullptr, &status);
+	// __cxa_demangle can fail and return nullptr; constructing a
+	// std::string from it would be UB. Fall back to the mangled name.
+	if (nullptr == dname) return ti.name();
 	std::string rv(dname);
 	free(dname);
 	return rv;
