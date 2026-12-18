@@ -23,6 +23,10 @@
 #include <opencog/guile/SchemeEval.h>
 #include <opencog/atomspace/AtomSpace.h>
 #include <opencog/atoms/core/NumberNode.h>
+#include <opencog/atoms/reduct/MaxLink.h>
+#include <opencog/atoms/reduct/MinLink.h>
+#include <opencog/atoms/flow/ValueOfLink.h>
+#include <opencog/atoms/value/FloatValue.h>
 #include <opencog/util/Logger.h>
 
 using namespace opencog;
@@ -56,6 +60,7 @@ public:
 	void test_minmax(void);
 	void test_infnan(void);
 	void test_reduct(void);
+	void test_mixed_types(void);
 };
 
 void MinMaxUTest::tearDown(void)
@@ -179,5 +184,58 @@ void MinMaxUTest::test_reduct(void)
 	TS_ASSERT_EQUALS(maxi, emaxi)
 
 	// ---------
+	logger().debug("END TEST: %s", __FUNCTION__);
+}
+
+/*
+ * Regression: mixed Number/FloatValue arguments must lower
+ * the result type, as the other reducts do (PlusLink: "Number+Number
+ * -> Number but FloatValue+Number -> FloatValue"). A NumberNode
+ * argument must not keep the result type at Number when a
+ * FloatValue is present, or mixed input reduces to a NumberNode.
+ *
+ * Note: the scheme-level type validator (NUMERIC_INPUT_SIG) rejects
+ * ValueOf arguments at construction, and a FloatValue cannot sit
+ * directly in an outgoing set; the reachable mixed-type path is an
+ * executable argument whose execution yields a FloatValue (e.g.
+ * ExecutionOutput). The reduce logic itself is unit-tested here by
+ * constructing the links directly (bypassing the factory).
+ */
+void MinMaxUTest::test_mixed_types(void)
+{
+	logger().debug("BEGIN TEST: %s", __FUNCTION__);
+
+	Handle carrier = as->add_node(CONCEPT_NODE, "bug58-carrier");
+	Handle fkey = as->add_node(PREDICATE_NODE, "bug58-key");
+	carrier->setValue(fkey, createFloatValue(2.5));
+	Handle vof = as->add_link(VALUE_OF_LINK, carrier, fkey);
+	Handle num{createNumberNode(1.0)};
+	Handle num2{createNumberNode(2.0)};
+
+	// Number + FloatValue -> FloatValue, in either order.
+	HandleSeq oset1{num, vof};
+	MaxLinkPtr mx1 = createMaxLink(std::move(oset1), MAX_LINK);
+	ValuePtr r1 = mx1->execute(as.get(), false);
+	TS_ASSERT_EQUALS(r1->get_type(), FLOAT_VALUE);
+	TS_ASSERT_EQUALS(FloatValueCast(r1)->value()[0], 2.5);
+
+	HandleSeq oset2{vof, num};
+	MaxLinkPtr mx2 = createMaxLink(std::move(oset2), MAX_LINK);
+	ValuePtr r2 = mx2->execute(as.get(), false);
+	TS_ASSERT_EQUALS(r2->get_type(), FLOAT_VALUE);
+	TS_ASSERT_EQUALS(FloatValueCast(r2)->value()[0], 2.5);
+
+	HandleSeq oset3{num, vof};
+	MinLinkPtr mn1 = createMinLink(std::move(oset3), MIN_LINK);
+	ValuePtr r3 = mn1->execute(as.get(), false);
+	TS_ASSERT_EQUALS(r3->get_type(), FLOAT_VALUE);
+	TS_ASSERT_EQUALS(FloatValueCast(r3)->value()[0], 1.0);
+
+	// Number + Number stays Number.
+	HandleSeq oset4{num, num2};
+	MaxLinkPtr mx3 = createMaxLink(std::move(oset4), MAX_LINK);
+	ValuePtr r4 = mx3->execute(as.get(), false);
+	TS_ASSERT_EQUALS(r4->get_type(), NUMBER_NODE);
+
 	logger().debug("END TEST: %s", __FUNCTION__);
 }
