@@ -343,18 +343,28 @@ static void bool_not_packed(std::vector<uint64_t>& result, size_t& result_bits,
 	CLEANUP;
 }
 
+// Bits are packed big-endian within a word (see bit_offset() above), so
+// bit index 0 lives at the TOP bit of word 0. The scalar cases in the
+// packed AND/OR below must read that bit; reading bit position 0 instead
+// reads a dead bit (always zero for a 1-bit value), which silently
+// turned a 1-bit true into false.
+static bool packed_bit0(const std::vector<uint64_t>& packed)
+{
+	return (packed[0] >> (BITS_PER_WORD - 1)) & 1;
+}
+
 static void bool_and_packed(std::vector<uint64_t>& result, size_t& result_bits,
                             const std::vector<uint64_t>& packed_a, size_t bits_a,
                             const std::vector<uint64_t>& packed_b, size_t bits_b)
 {
 	// Handle scalar cases
 	if (bits_a == 1) {
-		bool scalar = packed_a[0] & 1;
+		bool scalar = packed_bit0(packed_a);
 		bool_and_packed(result, result_bits, scalar, packed_b, bits_b);
 		return;
 	}
 	if (bits_b == 1) {
-		bool scalar = packed_b[0] & 1;
+		bool scalar = packed_bit0(packed_b);
 		bool_and_packed(result, result_bits, scalar, packed_a, bits_a);
 		return;
 	}
@@ -382,12 +392,12 @@ static void bool_or_packed(std::vector<uint64_t>& result, size_t& result_bits,
 {
 	// Handle scalar cases
 	if (bits_a == 1) {
-		bool scalar = packed_a[0] & 1;
+		bool scalar = packed_bit0(packed_a);
 		bool_or_packed(result, result_bits, scalar, packed_b, bits_b);
 		return;
 	}
 	if (bits_b == 1) {
-		bool scalar = packed_b[0] & 1;
+		bool scalar = packed_bit0(packed_b);
 		bool_or_packed(result, result_bits, scalar, packed_a, bits_a);
 		return;
 	}

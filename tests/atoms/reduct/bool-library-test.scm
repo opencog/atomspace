@@ -116,6 +116,52 @@
 		(cog-execute! (Decimate (BoolNot (BoolValueOf bar kee)) (ValueOf foo string-key)))))
 
 
+; --------
+; 1-bit BoolValue operands exercise the scalar cases of the packed
+; AND/OR. Bit index 0 is stored at the TOP bit of word 0 (see
+; bit_offset()), so these catch any read of the wrong end of the
+; packed word: before the fix, a 1-bit true was read as false.
+
+(define one-true (Predicate "one-true key"))
+(define one-false (Predicate "one-false key"))
+(cog-set-value! foo one-true (BoolValue #t))
+(cog-set-value! foo one-false (BoolValue #f))
+
+(test-assert "and-1bit-true-and-1bit-true"
+	(equal? (BoolValue #t)
+		(cog-execute! (BoolAnd (BoolValueOf foo one-true)
+		                       (BoolValueOf foo one-true)))))
+
+(test-assert "and-1bit-true-and-5bit"
+	(equal? (BoolValue 0 1 0 1 0)
+		(cog-execute! (BoolAnd (BoolValueOf foo one-true)
+		                       (BoolValueOf foo key)))))
+
+(test-assert "and-1bit-false-and-5bit"
+	(equal? (BoolValue 0 0 0 0 0)
+		(cog-execute! (BoolAnd (BoolValueOf foo one-false)
+		                       (BoolValueOf foo key)))))
+
+(test-assert "or-1bit-true-and-5bit"
+	(equal? (BoolValue 1 1 1 1 1)
+		(cog-execute! (BoolOr (BoolValueOf foo one-true)
+		                      (BoolValueOf foo key)))))
+
+(test-assert "or-1bit-false-and-5bit"
+	(equal? (BoolValue 0 1 0 1 0)
+		(cog-execute! (BoolOr (BoolValueOf foo one-false)
+		                      (BoolValueOf foo key)))))
+
+(test-assert "or-1bit-true-and-1bit-false"
+	(equal? (BoolValue #t)
+		(cog-execute! (BoolOr (BoolValueOf foo one-true)
+		                      (BoolValueOf foo one-false)))))
+
+(test-assert "not-1bit"
+	(equal? (BoolValue #f)
+		(cog-execute! (BoolNot (BoolValueOf foo one-true)))))
+
+
 (test-end tname)
 
 (opencog-test-end)
