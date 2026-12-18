@@ -37,7 +37,7 @@ FormulaStream::FormulaStream(const Handle& h) :
 	init();
 }
 
-FormulaStream::FormulaStream(const HandleSeq&& oset) :
+FormulaStream::FormulaStream(HandleSeq&& oset) :
 	FloatValue(FORMULA_STREAM), _formula(std::move(oset))
 {
 	if (0 == _formula.size())
@@ -186,5 +186,5 @@ bool FormulaStream::operator==(const Value& other) const
 
 // Adds factor when library is loaded.
 DEFINE_VALUE_FACTORY(FORMULA_STREAM, createFormulaStream, const Handle&)
-DEFINE_VALUE_FACTORY(FORMULA_STREAM, createFormulaStream, const HandleSeq&&)
+DEFINE_VALUE_FACTORY(FORMULA_STREAM, createFormulaStream, HandleSeq&&)
 DEFINE_VALUE_FACTORY(FORMULA_STREAM, createFormulaStream, const ValueSeq&)

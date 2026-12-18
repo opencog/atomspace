@@ -62,7 +62,7 @@ void JoinLink::init(void)
 	setup_meet();
 }
 
-JoinLink::JoinLink(const HandleSeq&& hseq, Type t)
+JoinLink::JoinLink(HandleSeq&& hseq, Type t)
 	: PrenexLink(std::move(hseq), t)
 {
 	init();

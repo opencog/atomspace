@@ -21,7 +21,7 @@
 
 using namespace opencog;
 
-QuoteLink::QuoteLink(const HandleSeq&& oset, Type t)
+QuoteLink::QuoteLink(HandleSeq&& oset, Type t)
 	: Link(std::move(oset), t)
 {
 	// Type must be as expected

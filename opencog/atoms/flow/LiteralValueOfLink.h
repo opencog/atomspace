@@ -41,7 +41,7 @@ private:
 	void init(void);
 
 public:
-	LiteralValueOfLink(const HandleSeq&&, Type=LITERAL_VALUE_OF_LINK);
+	LiteralValueOfLink(HandleSeq&&, Type=LITERAL_VALUE_OF_LINK);
 
 	LiteralValueOfLink(const LiteralValueOfLink&) = delete;
 	LiteralValueOfLink& operator=(const LiteralValueOfLink&) = delete;

@@ -36,7 +36,7 @@ void StateLink::init()
 	UniqueLink::init();
 }
 
-StateLink::StateLink(const HandleSeq&& oset, Type t)
+StateLink::StateLink(HandleSeq&& oset, Type t)
 	: UniqueLink(std::move(oset), t)
 {
 	init();

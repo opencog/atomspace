@@ -23,7 +23,7 @@
 
 using namespace opencog;
 
-DontExecLink::DontExecLink(const HandleSeq&& oset, Type t)
+DontExecLink::DontExecLink(HandleSeq&& oset, Type t)
 	: Link(std::move(oset), t)
 {
 	// Type must be as expected
@@ -34,7 +34,7 @@ DontExecLink::DontExecLink(const HandleSeq&& oset, Type t)
 			"Expecting an DontExecLink, got %s", tname.c_str());
 	}
 
-	if (1 != oset.size())
+	if (1 != size())
 		throw SyntaxException(TRACE_INFO,
 			"DontExecLink expects only one argument");
 }

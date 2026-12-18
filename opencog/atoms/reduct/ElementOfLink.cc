@@ -17,7 +17,7 @@
 
 using namespace opencog;
 
-ElementOfLink::ElementOfLink(const HandleSeq&& oset, Type t)
+ElementOfLink::ElementOfLink(HandleSeq&& oset, Type t)
     : Link(std::move(oset), t)
 {
 	init();

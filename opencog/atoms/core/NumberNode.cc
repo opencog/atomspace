@@ -110,11 +110,13 @@ static void chk_non_empty(const std::vector<double>& vals)
 // ============================================================
 // Constructors
 
-NumberNode::NumberNode(Type t, const std::string&& s)
-	: Node(t, std::move(s))
+NumberNode::NumberNode(Type t, std::string&& s)
+	: Node(t, std::string()), _value(to_vector(s))
 {
 	// Convert to number and back to string to avoid miscompares.
-	_value = to_vector(s);
+	// Note: Node is constructed with an empty name; the body below
+	// replaces _name with the normalized vector_to_plain() form, so
+	// no copy of the input string is needed.
 	chk_non_empty(_value);
 	_name = vector_to_plain(_value);
 
@@ -122,10 +124,9 @@ NumberNode::NumberNode(Type t, const std::string&& s)
 		"Bad NumberNode constructor!");
 }
 
-NumberNode::NumberNode(const std::string&& s)
-	: Node(NUMBER_NODE, std::move(s))
+NumberNode::NumberNode(std::string&& s)
+	: Node(NUMBER_NODE, std::string()), _value(to_vector(s))
 {
-	_value = to_vector(s);
 	chk_non_empty(_value);
 	_name = vector_to_plain(_value);
 }

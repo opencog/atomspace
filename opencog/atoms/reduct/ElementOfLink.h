@@ -31,7 +31,7 @@ protected:
 
 public:
 	ElementOfLink(const Handle&, const Handle&);
-	ElementOfLink(const HandleSeq&&, Type=ELEMENT_OF_LINK);
+	ElementOfLink(HandleSeq&&, Type=ELEMENT_OF_LINK);
 
 	ElementOfLink(const ElementOfLink&) = delete;
 	ElementOfLink& operator=(const ElementOfLink&) = delete;

@@ -36,7 +36,7 @@
 
 using namespace opencog;
 
-EvaluatableLink::EvaluatableLink(const HandleSeq&& oset, Type t)
+EvaluatableLink::EvaluatableLink(HandleSeq&& oset, Type t)
 	: Link(std::move(oset), t), _unordered(false)
 {
 	if (not nameserver().isA(t, EVALUATABLE_LINK))

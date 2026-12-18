@@ -64,7 +64,7 @@ protected:
 	virtual void setAtomSpace(AtomSpace *);
 
 public:
-	PresentLink(const HandleSeq&&, Type=PRESENT_LINK);
+	PresentLink(HandleSeq&&, Type=PRESENT_LINK);
 
 	PresentLink(const PresentLink &) = delete;
 	PresentLink& operator=(const PresentLink &) = delete;

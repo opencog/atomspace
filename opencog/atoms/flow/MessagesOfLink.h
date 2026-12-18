@@ -49,7 +49,7 @@ namespace opencog
 class MessagesOfLink : public FunctionLink
 {
 public:
-	MessagesOfLink(const HandleSeq&&, Type = MESSAGES_OF_LINK);
+	MessagesOfLink(HandleSeq&&, Type = MESSAGES_OF_LINK);
 	MessagesOfLink(const MessagesOfLink&) = delete;
 	MessagesOfLink& operator=(const MessagesOfLink&) = delete;
 

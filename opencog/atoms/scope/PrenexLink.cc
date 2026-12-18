@@ -50,7 +50,7 @@ PrenexLink::PrenexLink(const Handle& vars, const Handle& body)
 	init();
 }
 
-PrenexLink::PrenexLink(const HandleSeq&& oset, Type t)
+PrenexLink::PrenexLink(HandleSeq&& oset, Type t)
 	: RewriteLink(std::move(oset), t)
 {
 	if (skip_init(t)) return;

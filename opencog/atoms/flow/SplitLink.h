@@ -43,7 +43,7 @@ protected:
 	virtual ValuePtr rewrap_v(AtomSpace*, const ValuePtr&);
 
 public:
-	SplitLink(const HandleSeq&&, Type = SPLIT_LINK);
+	SplitLink(HandleSeq&&, Type = SPLIT_LINK);
 	SplitLink(const SplitLink&) = delete;
 	SplitLink& operator=(const SplitLink&) = delete;
 

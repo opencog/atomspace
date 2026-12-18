@@ -29,7 +29,7 @@
 
 using namespace opencog;
 
-IncrementValueLink::IncrementValueLink(const HandleSeq&& oset, Type t)
+IncrementValueLink::IncrementValueLink(HandleSeq&& oset, Type t)
 	: FunctionLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, INCREMENT_VALUE_LINK))

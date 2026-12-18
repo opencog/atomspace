@@ -27,7 +27,7 @@
 
 using namespace opencog;
 
-IdenticalLink::IdenticalLink(const HandleSeq&& oset, Type t)
+IdenticalLink::IdenticalLink(HandleSeq&& oset, Type t)
     : EvaluatableLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, IDENTICAL_LINK))

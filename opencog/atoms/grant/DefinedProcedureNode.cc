@@ -32,13 +32,13 @@ using namespace opencog;
 /// This enables direct calls, such as
 /// (cog-execute! (DefinedProcedure "foo"))
 
-DefinedProcedureNode::DefinedProcedureNode(const std::string&& str) :
+DefinedProcedureNode::DefinedProcedureNode(std::string&& str) :
 	Node(DEFINED_PROCEDURE_NODE, std::move(str)),
 	_recursing(false)
 {
 }
 
-DefinedProcedureNode::DefinedProcedureNode(Type t, const std::string&& str) :
+DefinedProcedureNode::DefinedProcedureNode(Type t, std::string&& str) :
 	Node(t, std::move(str)),
 	_recursing(false)
 {

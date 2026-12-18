@@ -60,7 +60,7 @@ protected:
 		return hash;
 	}
 
-	ObjectNode(Type, const std::string&&);
+	ObjectNode(Type, std::string&&);
 
 	/**
 	 * Return debug diagnostics and/or performance monitoring stats.
@@ -88,7 +88,7 @@ protected:
 			addMessage(msg);
 	}
 
-	ObjectCRTP(Type t, const std::string&& name) :
+	ObjectCRTP(Type t, std::string&& name) :
 		ObjectNode(t, std::move(name))
 	{
 		do_init();

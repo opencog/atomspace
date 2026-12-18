@@ -70,7 +70,7 @@ using namespace opencog;
 /// and returns only then. This would be generic, for all QueueValue
 /// users... XXX should port QueryLink etc. to this, too!?
 
-ExecuteThreadedLink::ExecuteThreadedLink(const HandleSeq&& oset, Type t)
+ExecuteThreadedLink::ExecuteThreadedLink(HandleSeq&& oset, Type t)
     : Link(std::move(oset), t), _nthreads(-1)
 {
 	if (0 == _outgoing.size())

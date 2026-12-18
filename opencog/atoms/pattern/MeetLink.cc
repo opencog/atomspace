@@ -39,7 +39,7 @@ void MeetLink::init(void)
 	}
 }
 
-MeetLink::MeetLink(const HandleSeq&& hseq, Type t)
+MeetLink::MeetLink(HandleSeq&& hseq, Type t)
 	: PatternLink(std::move(hseq), t)
 {
 	init();

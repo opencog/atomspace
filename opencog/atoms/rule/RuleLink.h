@@ -41,7 +41,7 @@ protected:
 	void extract_variables(void);
 
 public:
-	RuleLink(const HandleSeq&&, Type=RULE_LINK);
+	RuleLink(HandleSeq&&, Type=RULE_LINK);
 	RuleLink(const Handle& vardecl, const Handle& body, const Handle& rewrite);
 	RuleLink(const Handle& body, const Handle& rewrite);
 

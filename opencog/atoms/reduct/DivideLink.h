@@ -28,7 +28,7 @@ protected:
 	ValuePtr kons(AtomSpace*, bool, const ValuePtr&, const ValuePtr&) const;
 public:
 	DivideLink(const Handle& a, const Handle& b);
-	DivideLink(const HandleSeq&&, Type=DIVIDE_LINK);
+	DivideLink(HandleSeq&&, Type=DIVIDE_LINK);
 
 	DivideLink(const DivideLink&) = delete;
 	DivideLink& operator=(const DivideLink&) = delete;

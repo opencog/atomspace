@@ -27,7 +27,7 @@ protected:
 	void init(void);
 
 public:
-	BoolOpLink(const HandleSeq&&, Type);
+	BoolOpLink(HandleSeq&&, Type);
 
 	BoolOpLink(const BoolOpLink&) = delete;
 	BoolOpLink& operator=(const BoolOpLink&) = delete;

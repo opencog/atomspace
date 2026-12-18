@@ -43,7 +43,7 @@ protected:
 	Handle _conclusion;
 
 public:
-	ConclusionOfLink(const HandleSeq&&, Type=CONCLUSION_OF_LINK);
+	ConclusionOfLink(HandleSeq&&, Type=CONCLUSION_OF_LINK);
 
 	ConclusionOfLink(const ConclusionOfLink&) = delete;
 	ConclusionOfLink& operator=(const ConclusionOfLink&) = delete;

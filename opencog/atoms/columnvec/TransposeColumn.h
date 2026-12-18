@@ -57,7 +57,7 @@ protected:
 	ValuePtr do_direct_loop(AtomSpace*, bool, const ValueSeq&);
 
 public:
-	TransposeColumn(const HandleSeq&&, Type = TRANSPOSE_COLUMN);
+	TransposeColumn(HandleSeq&&, Type = TRANSPOSE_COLUMN);
 	TransposeColumn(const TransposeColumn&) = delete;
 	TransposeColumn& operator=(const TransposeColumn&) = delete;
 

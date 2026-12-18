@@ -30,7 +30,7 @@
 
 using namespace opencog;
 
-ExclusiveLink::ExclusiveLink(const HandleSeq&& oset, Type t)
+ExclusiveLink::ExclusiveLink(HandleSeq&& oset, Type t)
     : EvaluatableLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, EXCLUSIVE_LINK))

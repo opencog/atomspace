@@ -44,7 +44,7 @@ protected:
 	const Handle& term_at(const HandleSeq&);
 
 public:
-	VardeclOfLink(const HandleSeq&&, Type=VARDECL_OF_LINK);
+	VardeclOfLink(HandleSeq&&, Type=VARDECL_OF_LINK);
 
 	VardeclOfLink(const VardeclOfLink&) = delete;
 	VardeclOfLink& operator=(const VardeclOfLink&) = delete;

@@ -17,7 +17,7 @@ using namespace opencog;
 
 Handle PlusLink::zero;
 
-PlusLink::PlusLink(const HandleSeq&& oset, Type t)
+PlusLink::PlusLink(HandleSeq&& oset, Type t)
     : ArithmeticLink(std::move(oset), t)
 {
 	init();

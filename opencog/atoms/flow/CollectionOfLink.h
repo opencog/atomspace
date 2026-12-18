@@ -59,7 +59,7 @@ protected:
 	virtual ValuePtr rewrap_v(AtomSpace*, const ValuePtr&);
 
 public:
-	CollectionOfLink(const HandleSeq&&, Type = COLLECTION_OF_LINK);
+	CollectionOfLink(HandleSeq&&, Type = COLLECTION_OF_LINK);
 	CollectionOfLink(const CollectionOfLink&) = delete;
 	CollectionOfLink& operator=(const CollectionOfLink&) = delete;
 

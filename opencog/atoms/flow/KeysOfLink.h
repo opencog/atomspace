@@ -49,7 +49,7 @@ namespace opencog
 class KeysOfLink : public FunctionLink
 {
 public:
-	KeysOfLink(const HandleSeq&&, Type = KEYS_OF_LINK);
+	KeysOfLink(HandleSeq&&, Type = KEYS_OF_LINK);
 	KeysOfLink(const KeysOfLink&) = delete;
 	KeysOfLink& operator=(const KeysOfLink&) = delete;
 

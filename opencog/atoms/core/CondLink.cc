@@ -73,7 +73,7 @@ void CondLink::init(void)
 		default_exp = createLink(FALSE_LINK);
 }
 
-CondLink::CondLink(const HandleSeq &&oset, Type t)
+CondLink::CondLink(HandleSeq&& oset, Type t)
 	: FunctionLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, COND_LINK)) {

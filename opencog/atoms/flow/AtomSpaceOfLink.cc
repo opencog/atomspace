@@ -27,7 +27,7 @@
 
 using namespace opencog;
 
-AtomSpaceOfLink::AtomSpaceOfLink(const HandleSeq&& oset, Type t)
+AtomSpaceOfLink::AtomSpaceOfLink(HandleSeq&& oset, Type t)
 	: FunctionLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, ATOM_SPACE_OF_LINK))

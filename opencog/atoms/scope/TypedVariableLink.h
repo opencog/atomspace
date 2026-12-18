@@ -58,7 +58,7 @@ protected:
 
 	ContentHash compute_hash() const;
 public:
-	TypedVariableLink(const HandleSeq&&, Type=TYPED_VARIABLE_LINK);
+	TypedVariableLink(HandleSeq&&, Type=TYPED_VARIABLE_LINK);
 	TypedVariableLink(const Handle& alias, const Handle& body);
 
 	TypedVariableLink(const TypedVariableLink&) = delete;

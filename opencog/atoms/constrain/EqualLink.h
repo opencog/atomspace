@@ -42,7 +42,7 @@ class EqualLink : public EvaluatableLink
 protected:
 	virtual void setAtomSpace(AtomSpace*);
 public:
-	EqualLink(const HandleSeq&&, Type=EQUAL_LINK);
+	EqualLink(HandleSeq&&, Type=EQUAL_LINK);
 	EqualLink(const EqualLink&) = delete;
 	EqualLink& operator=(const EqualLink&) = delete;
 

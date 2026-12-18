@@ -29,7 +29,7 @@
 
 using namespace opencog;
 
-FoldLink::FoldLink(const HandleSeq&& oset, Type t)
+FoldLink::FoldLink(HandleSeq&& oset, Type t)
     : FunctionLink(std::move(oset), t)
 {
 	init();

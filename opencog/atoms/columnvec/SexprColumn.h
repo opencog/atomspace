@@ -51,7 +51,7 @@ protected:
 	ValuePtr do_execute(AtomSpace*, bool);
 
 public:
-	SexprColumn(const HandleSeq&&, Type = SEXPR_COLUMN);
+	SexprColumn(HandleSeq&&, Type = SEXPR_COLUMN);
 	SexprColumn(const SexprColumn&) = delete;
 	SexprColumn& operator=(const SexprColumn&) = delete;
 

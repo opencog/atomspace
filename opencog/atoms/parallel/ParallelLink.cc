@@ -31,7 +31,7 @@
 
 using namespace opencog;
 
-ParallelLink::ParallelLink(const HandleSeq&& oset, Type t)
+ParallelLink::ParallelLink(HandleSeq&& oset, Type t)
     : UnorderedLink(std::move(oset), t)
 {
 }

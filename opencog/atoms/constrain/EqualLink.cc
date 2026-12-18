@@ -30,7 +30,7 @@
 
 using namespace opencog;
 
-EqualLink::EqualLink(const HandleSeq&& oset, Type t)
+EqualLink::EqualLink(HandleSeq&& oset, Type t)
     : EvaluatableLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, EQUAL_LINK))

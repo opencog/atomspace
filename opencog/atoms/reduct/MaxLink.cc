@@ -15,7 +15,7 @@
 
 using namespace opencog;
 
-MaxLink::MaxLink(const HandleSeq&& oset, Type t)
+MaxLink::MaxLink(HandleSeq&& oset, Type t)
     : NumericFunctionLink(std::move(oset), t)
 {
 	init();

@@ -30,7 +30,7 @@
 
 using namespace opencog;
 
-JsonSplitLink::JsonSplitLink(const HandleSeq&& oset, Type t)
+JsonSplitLink::JsonSplitLink(HandleSeq&& oset, Type t)
 	: CollectionOfLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, JSON_SPLIT_LINK))

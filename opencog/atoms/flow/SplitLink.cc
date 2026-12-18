@@ -30,7 +30,7 @@
 
 using namespace opencog;
 
-SplitLink::SplitLink(const HandleSeq&& oset, Type t)
+SplitLink::SplitLink(HandleSeq&& oset, Type t)
 	: CollectionOfLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, SPLIT_LINK))

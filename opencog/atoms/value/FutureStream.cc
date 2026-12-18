@@ -36,7 +36,7 @@ FutureStream::FutureStream(const Handle& h) :
 	init();
 }
 
-FutureStream::FutureStream(const HandleSeq&& oset) :
+FutureStream::FutureStream(HandleSeq&& oset) :
 	LinkValue(FUTURE_STREAM), _formula(std::move(oset))
 {
 	if (0 == _formula.size())
@@ -135,5 +135,5 @@ bool FutureStream::operator==(const Value& other) const
 
 // Adds factor when library is loaded.
 DEFINE_VALUE_FACTORY(FUTURE_STREAM, createFutureStream, const Handle&)
-DEFINE_VALUE_FACTORY(FUTURE_STREAM, createFutureStream, const HandleSeq&&)
+DEFINE_VALUE_FACTORY(FUTURE_STREAM, createFutureStream, HandleSeq&&)
 DEFINE_VALUE_FACTORY(FUTURE_STREAM, createFutureStream, const ValueSeq&)

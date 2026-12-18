@@ -38,7 +38,7 @@ namespace opencog
 class DontExecLink : public Link
 {
 public:
-	DontExecLink(const HandleSeq&&, Type=DONT_EXEC_LINK);
+	DontExecLink(HandleSeq&&, Type=DONT_EXEC_LINK);
 	DontExecLink(const DontExecLink&) = delete;
 	DontExecLink& operator=(const DontExecLink&) = delete;
 

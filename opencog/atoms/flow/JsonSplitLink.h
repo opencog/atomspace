@@ -53,7 +53,7 @@ protected:
 	std::string unescape_json_string(const std::string&);
 
 public:
-	JsonSplitLink(const HandleSeq&&, Type = JSON_SPLIT_LINK);
+	JsonSplitLink(HandleSeq&&, Type = JSON_SPLIT_LINK);
 	JsonSplitLink(const JsonSplitLink&) = delete;
 	JsonSplitLink& operator=(const JsonSplitLink&) = delete;
 

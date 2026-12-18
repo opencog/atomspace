@@ -52,7 +52,7 @@ protected:
 	}
 
 public:
-	ArithmeticLink(const HandleSeq&&, Type);
+	ArithmeticLink(HandleSeq&&, Type);
 
 	ArithmeticLink(const ArithmeticLink&) = delete;
 	ArithmeticLink& operator=(const ArithmeticLink&) = delete;

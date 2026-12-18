@@ -39,7 +39,7 @@ class PureExecLink : public Link
 protected:
 
 public:
-	PureExecLink(const HandleSeq&&, Type=PURE_EXEC_LINK);
+	PureExecLink(HandleSeq&&, Type=PURE_EXEC_LINK);
 	PureExecLink(const PureExecLink&) = delete;
 	PureExecLink& operator=(const PureExecLink&) = delete;
 

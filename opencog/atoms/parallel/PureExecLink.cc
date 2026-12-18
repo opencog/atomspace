@@ -51,7 +51,7 @@ using namespace opencog;
 /// Execution results are placed in a LinkValue; the LinkValue is
 /// returned.
 
-PureExecLink::PureExecLink(const HandleSeq&& oset, Type t)
+PureExecLink::PureExecLink(HandleSeq&& oset, Type t)
     : Link(std::move(oset), t)
 {
 	if (0 == _outgoing.size())

@@ -63,7 +63,7 @@ void TypeIntersectionLink::init(bool glob)
 	post_analyze(glob);
 }
 
-TypeIntersectionLink::TypeIntersectionLink(const HandleSeq&& oset, Type t, bool glob)
+TypeIntersectionLink::TypeIntersectionLink(HandleSeq&& oset, Type t, bool glob)
 	: TypeChoice(std::move(oset), t, glob)
 {
 	init(glob);

@@ -62,7 +62,7 @@ protected:
 	ValuePtr do_execute(AtomSpace*, bool) const;
 
 public:
-	FilterLink(const HandleSeq&&, Type=FILTER_LINK);
+	FilterLink(HandleSeq&&, Type=FILTER_LINK);
 	FilterLink(const Handle& pattern, const Handle& term);
 	FilterLink(const FilterLink&) = delete;
 	FilterLink operator=(const FilterLink&) = delete;

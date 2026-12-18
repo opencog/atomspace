@@ -27,7 +27,7 @@ protected:
 	void init(void);
 
 public:
-	MinLink(const HandleSeq&&, Type=MIN_LINK);
+	MinLink(HandleSeq&&, Type=MIN_LINK);
 
 	MinLink(const MinLink&) = delete;
 	MinLink& operator=(const MinLink&) = delete;

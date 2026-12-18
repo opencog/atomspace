@@ -42,7 +42,7 @@ protected:
 	Handle localize(AtomSpace*, bool, const Handle&) const;
 
 public:
-	IncrementValueLink(const HandleSeq&&, Type=INCREMENT_VALUE_LINK);
+	IncrementValueLink(HandleSeq&&, Type=INCREMENT_VALUE_LINK);
 
 	IncrementValueLink(const IncrementValueLink&) = delete;
 	IncrementValueLink& operator=(const IncrementValueLink&) = delete;

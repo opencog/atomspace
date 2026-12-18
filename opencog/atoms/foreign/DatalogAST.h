@@ -42,8 +42,8 @@ protected:
 	void parse(const std::string&);
 
 public:
-	DatalogAST(const HandleSeq&&, Type = DATALOG_AST);
-	DatalogAST(const HandleSeq&&, const std::string&&);
+	DatalogAST(HandleSeq&&, Type = DATALOG_AST);
+	DatalogAST(HandleSeq&&, std::string&&);
 	DatalogAST(const DatalogAST&) = delete;
 	DatalogAST& operator=(const DatalogAST&) = delete;
 

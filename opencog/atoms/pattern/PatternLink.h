@@ -161,7 +161,7 @@ protected:
 	}
 
 public:
-	PatternLink(const HandleSeq&&, Type=PATTERN_LINK);
+	PatternLink(HandleSeq&&, Type=PATTERN_LINK);
 	PatternLink(const Handle& body);
 	PatternLink(const Handle& varcdecls, const Handle& body);
 	PatternLink(const Variables&, const Handle&);

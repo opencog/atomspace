@@ -43,7 +43,7 @@ protected:
 	virtual void install();
 
 public:
-	TriggerLink(const HandleSeq&&, Type=TRIGGER_LINK);
+	TriggerLink(HandleSeq&&, Type=TRIGGER_LINK);
 	TriggerLink(const TriggerLink&) = delete;
 	TriggerLink& operator=(const TriggerLink&) = delete;
 

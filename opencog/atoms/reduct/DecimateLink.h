@@ -32,7 +32,7 @@ protected:
 
 public:
 	DecimateLink(const Handle&, const Handle&);
-	DecimateLink(const HandleSeq&&, Type=DECIMATE_LINK);
+	DecimateLink(HandleSeq&&, Type=DECIMATE_LINK);
 
 	DecimateLink(const DecimateLink&) = delete;
 	DecimateLink& operator=(const DecimateLink&) = delete;

@@ -63,7 +63,7 @@ RuleLink::RuleLink(const Handle& body, const Handle& rewrite)
 	: RuleLink(HandleSeq{body, rewrite})
 {}
 
-RuleLink::RuleLink(const HandleSeq&& hseq, Type t)
+RuleLink::RuleLink(HandleSeq&& hseq, Type t)
 	: PrenexLink(std::move(hseq), t)
 {
 	// _quoted is true, that means we are inside a quote,

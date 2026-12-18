@@ -26,7 +26,7 @@
 
 using namespace opencog;
 
-AbsentLink::AbsentLink(const HandleSeq&& oset, Type t)
+AbsentLink::AbsentLink(HandleSeq&& oset, Type t)
 	: PresentLink(std::move(oset), t)
 {
 	if (not nameserver().isA(t, ABSENT_LINK))

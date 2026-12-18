@@ -62,7 +62,7 @@ protected:
 	bool eval_guard(const ValueMap&, AtomSpace*, bool) const;
 
 public:
-	GuardLink(const HandleSeq&&, Type=GUARD_LINK);
+	GuardLink(HandleSeq&&, Type=GUARD_LINK);
 	GuardLink(const GuardLink &) = delete;
 	GuardLink& operator=(const GuardLink &) = delete;
 

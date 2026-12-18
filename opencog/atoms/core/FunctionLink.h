@@ -39,7 +39,7 @@ class FunctionLink : public Link
 {
 public:
 	// Sadly, need to make this public, else the factory code fails.
-	FunctionLink(const HandleSeq&&, Type = FUNCTION_LINK);
+	FunctionLink(HandleSeq&&, Type = FUNCTION_LINK);
 
 	FunctionLink(const FunctionLink&) = delete;
 	FunctionLink& operator=(const FunctionLink&) = delete;

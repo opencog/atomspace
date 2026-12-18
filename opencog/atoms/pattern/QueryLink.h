@@ -40,7 +40,7 @@ protected:
 	virtual ContainerValuePtr do_execute(AtomSpace*, bool silent);
 
 public:
-	QueryLink(const HandleSeq&&, Type=QUERY_LINK);
+	QueryLink(HandleSeq&&, Type=QUERY_LINK);
 	QueryLink(const Handle& vardecl, const Handle& body, const Handle& rewrite);
 	QueryLink(const Handle& body, const Handle& rewrite);
 

@@ -120,7 +120,7 @@ Handle CNAME::factory(const Handle& base)                         \
    /* If it's castable, nothing to do. */                         \
    if (CNAME##Cast(base)) return base;                            \
                                                                   \
-   Handle h(create##CNAME(std::move(base->getOutgoingSet()),      \
+   Handle h(create##CNAME(HandleSeq(base->getOutgoingSet()),      \
                           base->get_type()));                     \
    return h;                                                      \
 }                                                                 \
@@ -139,7 +139,7 @@ Handle CNAME::factory(const Handle& base)                         \
 {                                                                 \
    if (CNAME##Cast(base)) return base;                            \
    Handle h(create##CNAME(base->get_type(),                       \
-                          std::move(base->get_name())));          \
+                          std::string(base->get_name())));          \
    return h;                                                      \
 }                                                                 \
                                                                   \

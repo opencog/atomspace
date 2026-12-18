@@ -28,7 +28,7 @@ protected:
 
 public:
 	AccumulateLink(const Handle&);
-	AccumulateLink(const HandleSeq&&, Type=ACCUMULATE_LINK);
+	AccumulateLink(HandleSeq&&, Type=ACCUMULATE_LINK);
 
 	AccumulateLink(const AccumulateLink&) = delete;
 	AccumulateLink& operator=(const AccumulateLink&) = delete;

@@ -71,7 +71,7 @@ protected:
 	static Handle get_unique(const Handle&, Type, bool, const AtomSpace*);
 
 public:
-	UniqueLink(const HandleSeq&&, Type=UNIQUE_LINK);
+	UniqueLink(HandleSeq&&, Type=UNIQUE_LINK);
 	UniqueLink(const Handle& alias, const Handle& body);
 
 	UniqueLink(const UniqueLink&) = delete;

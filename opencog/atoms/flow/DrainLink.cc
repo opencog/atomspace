@@ -28,7 +28,7 @@
 
 using namespace opencog;
 
-DrainLink::DrainLink(const HandleSeq&& oset, Type t)
+DrainLink::DrainLink(HandleSeq&& oset, Type t)
 	: Link(std::move(oset), t)
 {
 	if (not nameserver().isA(t, DRAIN_LINK))

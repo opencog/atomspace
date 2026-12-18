@@ -46,7 +46,7 @@ protected:
 	virtual void setAtomSpace(AtomSpace*);
 
 public:
-	AlphaEqualLink(const HandleSeq&&, Type=ALPHA_EQUAL_LINK);
+	AlphaEqualLink(HandleSeq&&, Type=ALPHA_EQUAL_LINK);
 	AlphaEqualLink(const AlphaEqualLink&) = delete;
 	AlphaEqualLink& operator=(const AlphaEqualLink&) = delete;
 

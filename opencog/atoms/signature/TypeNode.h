@@ -42,7 +42,7 @@ protected:
 
 public:
 	// Please do NOT use this constructor!
-	TypeNode(Type t, const std::string&& s)
+	TypeNode(Type t, std::string&& s)
 		// Convert to number and back to string to avoid miscompares.
 		: Node(t, std::move(s)),
 		  _kind(nameserver().getType(_name))
@@ -63,7 +63,7 @@ public:
 	}
 
 public:
-	TypeNode(const std::string&& s)
+	TypeNode(std::string&& s)
 		// Convert to number and back to string to avoid miscompares.
 		: Node(TYPE_NODE, std::move(s)),
 		  _kind(nameserver().getType(_name))

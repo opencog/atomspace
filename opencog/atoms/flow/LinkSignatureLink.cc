@@ -32,7 +32,7 @@
 
 using namespace opencog;
 
-LinkSignatureLink::LinkSignatureLink(const HandleSeq&& oset, Type t)
+LinkSignatureLink::LinkSignatureLink(HandleSeq&& oset, Type t)
 	: Link(std::move(oset), t)
 {
 	if (not nameserver().isA(t, LINK_SIGNATURE_LINK))
@@ -42,7 +42,7 @@ LinkSignatureLink::LinkSignatureLink(const HandleSeq&& oset, Type t)
 			"Expecting an LinkSignatureLink, got %s", tname.c_str());
 	}
 
-	if (oset.size() < 1)
+	if (size() < 1)
 		throw InvalidParamException(TRACE_INFO,
 			"Expecting LinkSignatureLink with at least one argument");
 
@@ -51,12 +51,12 @@ LinkSignatureLink::LinkSignatureLink(const HandleSeq&& oset, Type t)
 	// in it. If there's more than one blank, then ... well, see the
 	// wiki page https://wiki.opencog.org/w/LinkSignatureLink for what
 	// else could be done here, and a hint of maybe why it should not be.
-	if (not oset[0]->is_type(TYPE_NODE))
+	if (not _outgoing[0]->is_type(TYPE_NODE))
 		throw InvalidParamException(TRACE_INFO,
 			"LinkSignatureLink only supports TypeNode at this time, got %s",
-			oset[0]->to_string().c_str());
+			_outgoing[0]->to_string().c_str());
 
-	_kind = TypeNodeCast(oset[0])->get_kind();
+	_kind = TypeNodeCast(_outgoing[0])->get_kind();
 }
 
 // ---------------------------------------------------------------

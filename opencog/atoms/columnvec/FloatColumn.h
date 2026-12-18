@@ -54,7 +54,7 @@ protected:
 	ValuePtr do_handle_loop(AtomSpace*, bool, const HandleSeq&);
 
 public:
-	FloatColumn(const HandleSeq&&, Type = FLOAT_COLUMN);
+	FloatColumn(HandleSeq&&, Type = FLOAT_COLUMN);
 	FloatColumn(const FloatColumn&) = delete;
 	FloatColumn& operator=(const FloatColumn&) = delete;
 

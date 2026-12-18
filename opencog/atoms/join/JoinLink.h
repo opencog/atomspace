@@ -100,7 +100,7 @@ protected:
 	                                 JoinCallback*,  bool silent);
 
 public:
-	JoinLink(const HandleSeq&&, Type=JOIN_LINK);
+	JoinLink(HandleSeq&&, Type=JOIN_LINK);
 
 	JoinLink(const JoinLink&) = delete;
 	JoinLink operator=(const JoinLink&) = delete;

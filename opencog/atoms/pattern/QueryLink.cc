@@ -71,7 +71,7 @@ QueryLink::QueryLink(const Handle& body, const Handle& rewrite)
 	: QueryLink(HandleSeq{body, rewrite})
 {}
 
-QueryLink::QueryLink(const HandleSeq&& hseq, Type t)
+QueryLink::QueryLink(HandleSeq&& hseq, Type t)
 	: PatternLink(std::move(hseq), t), _recursing(false)
 {
 	init();

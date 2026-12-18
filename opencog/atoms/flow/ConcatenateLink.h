@@ -42,7 +42,7 @@ protected:
 	virtual ValuePtr rewrap_v(AtomSpace*, const ValuePtr&);
 
 public:
-	ConcatenateLink(const HandleSeq&&, Type = CONCATENATE_LINK);
+	ConcatenateLink(HandleSeq&&, Type = CONCATENATE_LINK);
 	ConcatenateLink(const ConcatenateLink&) = delete;
 	ConcatenateLink& operator=(const ConcatenateLink&) = delete;
 
