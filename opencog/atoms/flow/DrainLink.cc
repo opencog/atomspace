@@ -68,7 +68,6 @@ ValuePtr DrainLink::execute(AtomSpace* as, bool silent)
 				return vp;
 		}
 	}
-	return nullptr; // Not reached.
 }
 
 DEFINE_LINK_FACTORY(DrainLink, DRAIN_LINK)

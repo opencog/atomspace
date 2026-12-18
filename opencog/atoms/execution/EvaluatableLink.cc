@@ -110,8 +110,6 @@ static double get_numeric_value(AtomSpace* as, bool silent, const Handle& h)
 	throw SyntaxException(TRACE_INFO,
 		"Don't know how to do arithmetic with this: %s",
 		pap->to_string().c_str());
-
-	return std::nan("");
 }
 
 /// Perform a GreaterThan check

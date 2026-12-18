@@ -273,9 +273,6 @@ uniform:
 		return choices->getOutgoingAtom(randy.rand_discrete(weights));
 	}
 
-	if (0 == ary)
-		throw RuntimeException(TRACE_INFO,
-			"Asked to choose element from empty set!");
 	return _outgoing.at(randy.randint(ary));
 }
 
