@@ -898,8 +898,10 @@ bool PatternMatchEngine::glob_compare(const PatternTermSeq& osp,
 	// turns out the groundings do not satisfy some other terms
 	// in the same pattern, so we try again and see if the globs
 	// in osp can be grounded differently.
+	// NOTE: the saved glob_pos_stack must be non-empty to resume
+	// from; an empty saved stack used to call top() on it (UB).
 	auto r = _glob_state.find(osp);
-	if (r != _glob_state.end())
+	if (r != _glob_state.end() and not r->second.second.empty())
 	{
 		backtracking = true;
 
