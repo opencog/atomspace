@@ -6,6 +6,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+#include <mutex>
+
 #include <opencog/atoms/atom_types/atom_types.h>
 #include <opencog/atoms/base/ClassServer.h>
 #include <opencog/atoms/core/NumberNode.h>
@@ -31,7 +33,13 @@ PlusLink::PlusLink(const Handle& a, const Handle& b)
 
 void PlusLink::init(void)
 {
-	if (nullptr == zero) zero = createNumberNode(0);
+	// Initialize the static zero exactly once, in a thread-safe
+	// manner: a lazy "if (nullptr == zero)" check would race
+	// against concurrent PlusLink construction in other threads.
+	// call_once makes the initialization visible to every thread
+	// that goes on to construct a PlusLink.
+	static std::once_flag flag;
+	std::call_once(flag, []() { zero = createNumberNode(0); });
 
 	Type tscope = get_type();
 	if (not nameserver().isA(tscope, PLUS_LINK))
