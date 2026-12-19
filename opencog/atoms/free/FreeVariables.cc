@@ -463,7 +463,12 @@ void FreeVariables::erase(const Handle& var)
 	if (it != varseq.end()) {
 		it = varseq.erase(it);
 		for (; it != varseq.end(); ++it)
-			index.find(*it)->second--;
+		{
+			// index and varseq can in principle be out of sync;
+			// do not dereference end().
+			auto idx = index.find(*it);
+			if (idx != index.end()) idx->second--;
+		}
 	}
 }
 
