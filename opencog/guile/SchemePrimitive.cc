@@ -167,6 +167,11 @@ SCM PrimitiveEnviron::do_call(SCM sfe, SCM arglist)
 	// then there is no stack trace, and we would need to overload
 	// __cxa_throw() to get it to work. Yuck, so we don't do that.
 	// Use gdb if you hit this situation.
+
+	// Remember sfe before invoking, so that it is not garbage-
+	// collected while an exception is being thrown.
+	scm_remember_upto_here_1(sfe);
+
 	try
 	{
 		rc = fe->invoke(arglist);
@@ -180,7 +185,6 @@ SCM PrimitiveEnviron::do_call(SCM sfe, SCM arglist)
 		std::exception ex;
 		SchemeSmob::throw_exception(ex, fe->get_name(), arglist);
 	}
-	scm_remember_upto_here_1(sfe);
 	return rc;
 }
 
