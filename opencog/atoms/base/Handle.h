@@ -254,31 +254,6 @@ struct content_based_handle_less
     }
 };
 
-//! Content based HandleSet less than operator
-struct handle_seq_less
-{
-    bool operator()(const HandleSeq& hsl, const HandleSeq& hsr) const
-    {
-        size_t sl = hsl.size();
-        size_t sr = hsr.size();
-        if (sl != sr) return sl < sr;
-        for (size_t i=0; i<sl; i++)
-        {
-            if (hsl[i] != hsl[i]) return hsl[i].operator<(hsr[i]);
-        }
-        return false;
-    }
-};
-
-//! Content based HandleSet pointer less than operator
-struct handle_seq_ptr_less
-{
-    bool operator()(const HandleSeq* hsl, const HandleSeq* hsr) const
-    {
-        return handle_seq_less().operator()(*hsl, *hsr);
-    }
-};
-
 //! append string representation of the Hash to the string
 static inline std::string operator+ (const char *lhs, Handle h)
 {
