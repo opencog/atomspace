@@ -475,6 +475,23 @@ void Variables::extend(const Variables& vset)
 {
 	for (const Handle& h : vset.varseq)
 	{
+		// If the variable is already present, we must not add it to
+		// varseq again: varseq is a list, so it would gain a duplicate
+		// entry, while varset is a set and would not grow, leaving
+		// varseq and varset out of sync. This mirrors the membership
+		// check that extend_intersect() performs first. (Note: we check
+		// varset rather than index, because extend() does not maintain
+		// the index; varset is kept up to date here.)
+		if (varset_contains(h))
+		{
+			// Already present. Merge the type declaration, if vset has
+			// one and we do not yet have one.
+			auto vit = vset._typemap.find(h);
+			if (vit != vset._typemap.end() and _typemap.find(h) == _typemap.end())
+				_typemap.insert({h, vit->second});
+			continue;
+		}
+
 		auto typemap_it = vset._typemap.find(h);
 		if (typemap_it != vset._typemap.end())
 			unpack_vartype(HandleCast(typemap_it->second));
