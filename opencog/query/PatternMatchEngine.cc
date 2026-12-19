@@ -2819,11 +2819,7 @@ void PatternMatchEngine::solution_drop(void)
 	OC_ASSERT(not _undo_marks.empty(), "Unbalanced solution stack");
 	// Discard this window's mark without restoring the maps.  The undo
 	// records logged inside the window are NOT truncated: they must stay
-	// so that an outer window's rewind can still undo them.  (The old code
-	// popped the saved map copies and left the maps alone; an outer pop
-	// then restored the outer copy, erasing this window's changes.  Keeping
-	// the records reproduces exactly that: an outer rewind undoes them, and
-	// with no outer rewind they persist until clause_stacks_clear.)
+	// so that an outer window's rewind can still undo them.
 	_undo_marks.pop_back();
 
 	// Discard saved constraint state without restoring
