@@ -150,11 +150,22 @@ void ClassServer::update_factories()
 	}
 }
 
+// Factories and validators are registered by addFactory()/addValidator(),
+// which are called from shared-library constructors (at dynamic-library
+// load time, before main()), and by update_factories() at the end of type
+// declaration.  All registration therefore happens before any atom is
+// created and before any getFactory()/getValidator() read.  Relying on
+// that register-then-read invariant, these readers are deliberately
+// lock-free: unlike the writers (splice(), update_factories()), they do
+// not take factory_mutex.  This is safe only so long as factories and
+// validators are never registered concurrently with reads; introducing a
+// runtime registration path would turn this into a data race.
 ClassServer::AtomFactory* ClassServer::getFactory(Type t) const
 {
 	return t < _atomFactory.size() ? _atomFactory[t] : nullptr;
 }
 
+// Lock-free by the same register-then-read invariant as getFactory().
 ClassServer::Validator* ClassServer::getValidator(Type t) const
 {
 	return t < _validator.size() ? _validator[t] : nullptr;
