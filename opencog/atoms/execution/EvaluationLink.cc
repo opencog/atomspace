@@ -175,7 +175,6 @@ bool EvaluationLink::bevaluate(AtomSpace* as, bool silent)
 
 	throw SyntaxException(TRACE_INFO,
 		"Not evaluatable: %s", to_string().c_str());
-	return false;
 }
 
 DEFINE_LINK_FACTORY(EvaluationLink, EVALUATION_LINK)

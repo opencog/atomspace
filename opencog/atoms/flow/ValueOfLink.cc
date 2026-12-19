@@ -152,8 +152,6 @@ ValuePtr ValueOfLink::do_execute(AtomSpace* as, bool silent)
 
 	throw InvalidParamException(TRACE_INFO,
 	   "No value for %s", to_string().c_str());
-
-	return createVoidValue();
 }
 
 /// When executed, this will return the value at the indicated key.

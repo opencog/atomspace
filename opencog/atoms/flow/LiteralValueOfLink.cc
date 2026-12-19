@@ -57,8 +57,6 @@ ValuePtr LiteralValueOfLink::execute(AtomSpace* as, bool silent)
 
 	throw InvalidParamException(TRACE_INFO,
 	   "No value for %s", to_string().c_str());
-
-	return createVoidValue();
 }
 
 DEFINE_LINK_FACTORY(LiteralValueOfLink, LITERAL_VALUE_OF_LINK)
