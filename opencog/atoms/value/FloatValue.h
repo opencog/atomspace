@@ -79,7 +79,18 @@ public:
 	virtual ContentHash content_hash() const;
 
 	/** Optimized less-than comparison for FloatValue.
-	 * Compares by type name first, then vector length, then individual floats. */
+	 * Compares by type name first, then vector length, then individual floats.
+	 *
+	 * NOTE: operator< is EXACT, while operator== is ULP-
+	 * tolerant (24 ULPs). Two values that == considers equal but that
+	 * differ in bits are ORDERED under < (the numerically smaller one
+	 * is less than the other), so they are not equivalent under the
+	 * ordering: a std::set/concurrent_set keyed on < keeps both, i.e.
+	 * a set can hold values that == considers equal -- dedup misses
+	 * them. The hash caveat is documented on content_hash() above;
+	 * this is the dedup consequence, accepted deliberately -- making
+	 * < ULP-tolerant would break its transitivity, and making ==
+	 * exact would change every consumer of float equality. */
 	virtual bool operator<(const Value& other) const;
 };
 
