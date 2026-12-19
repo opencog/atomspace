@@ -138,7 +138,9 @@ Handle SexprAST::get_next_expr(const std::string& sexpr, size_t& l, size_t &r)
 
 	// If we are here, r points to whitespace, and l points to the first
 	// thing after the initial opening paren.
-	while ('(' == sexpr[r-1]) r--;
+	// Guard r > 0: for malformed input, r can be 0, and r-1 would
+	// wrap around to SIZE_MAX and read out of bounds.
+	while (r > 0 and '(' == sexpr[r-1]) r--;
 	const std::string& tok = sexpr.substr(l, r-l);
 	l = sexpr.find_first_not_of(" \t\n", r);
 	if (')' == sexpr[l])
