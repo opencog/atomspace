@@ -167,6 +167,10 @@ cdef class AtomSpace(Atom):
             return is_equal
         elif op == 3: # !=
             return not is_equal
+        # Ordering comparisons (<, <=, >, >=) are not defined for
+        # AtomSpaces. Return NotImplemented (rather than falling off
+        # the end and returning None) so that Python raises TypeError.
+        return NotImplemented
 
     def add_atom(self, Atom atom):
         cdef cHandle h = <cHandle&>atom.shared_ptr
@@ -280,7 +284,9 @@ cdef class AtomSpace(Atom):
 
     def size(self):
         """ Return the number of atoms in the AtomSpace """
-        cdef int result
+        # get_size() returns size_t in C++; keep the Python-side
+        # variable wide enough to hold it.
+        cdef unsigned long long result
         cdef cAtomSpace* asp = <cAtomSpace*>self.shared_ptr.get()
         with nogil:
             result = asp.get_size()
