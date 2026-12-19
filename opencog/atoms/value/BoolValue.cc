@@ -129,7 +129,7 @@ std::string BoolValue::to_string(const std::string& indent) const
 
 bool BoolValue::operator==(const Value& other) const
 {
-	if (BOOL_VALUE != other.get_type()) return false;
+	if (not other.is_type(BOOL_VALUE)) return false;
 
 	const BoolValue* bov = (const BoolValue*) &other;
 
