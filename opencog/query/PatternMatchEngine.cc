@@ -1449,9 +1449,9 @@ bool PatternMatchEngine::record_sparse(const PatternTermPtr& ptm,
 	HandleSet gnds;
 	for (const PatternTermPtr& otp: ptm->getOutgoingSet())
 	{
-		const Handle& gnd = var_grounding[otp->getHandle()];
-		if (gnd)
-			gnds.insert(gnd);
+		auto gnd = var_grounding.find(otp->getHandle());
+		if (gnd != var_grounding.end() and gnd->second)
+			gnds.insert(gnd->second);
 	}
 
 	HandleSeq rest;
