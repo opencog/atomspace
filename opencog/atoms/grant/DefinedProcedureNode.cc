@@ -100,7 +100,7 @@ ValuePtr DefinedProcedureNode::execute(AtomSpace* as,
 		~RecursionFlagReset() { flag = false; }
 	} flag_reset{_recursing};
 	_recursing = true;
-	ValuePtr val(defn->execute());
+	ValuePtr val(defn->execute(defn->getAtomSpace(), silent));
 	return val;
 }
 

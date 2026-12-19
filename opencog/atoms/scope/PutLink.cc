@@ -277,7 +277,7 @@ static inline Handle expand(const Handle& arg, bool silent)
 	Handle result(arg);
 	if (arg->is_executable())
 	{
-		ValuePtr vp = arg->execute();
+		ValuePtr vp = arg->execute(arg->getAtomSpace(), silent);
 		if (LINK_VALUE == vp->get_type())
 			result = createLink(std::move(LinkValueCast(vp)->to_handle_seq()), SET_LINK);
 		else if (vp->is_atom())

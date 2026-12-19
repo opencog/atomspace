@@ -53,7 +53,7 @@ ValuePtr SCMRunner::execute(AtomSpace* scratch,
 	{
 		const Handle& hargs(HandleCast(vargs));
 		if (hargs->is_executable())
-			asargs = hargs->execute(scratch);
+			asargs = hargs->execute(scratch, silent);
 		else
 			asargs = scratch->add_atom(hargs);
 	}

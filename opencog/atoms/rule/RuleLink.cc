@@ -105,7 +105,7 @@ void RuleLink::extract_variables(void)
 /* ================================================================= */
 
 // Execute h. If its a lambda, unwrap it.
-static Handle maybe_exec(const Handle& h, Variables& redvars)
+static Handle maybe_exec(const Handle& h, Variables& redvars, bool silent)
 {
 	Handle hred(h);
 
@@ -116,7 +116,7 @@ static Handle maybe_exec(const Handle& h, Variables& redvars)
 	// be a bug waiting to happen, but I dunno.
 	if (h->is_executable())
 	{
-		ValuePtr vp = h->execute();
+		ValuePtr vp = h->execute(h->getAtomSpace(), silent);
 		if (vp and vp->is_atom())
 			hred = HandleCast(vp);
 	}
@@ -142,13 +142,13 @@ ValuePtr RuleLink::execute(AtomSpace* as, bool silent)
 
 	HandleSeq redbody;
 	for (const Handle& h : _body->getOutgoingSet())
-		redbody.emplace_back(maybe_exec(h, redvars));
+		redbody.emplace_back(maybe_exec(h, redvars, silent));
 
 	Handle rbdy(as->add_link(_body->get_type(), std::move(redbody)));
 
 	HandleSeq redimpl;
 	for (const Handle& h : _implicand)
-		redimpl.emplace_back(maybe_exec(h, redvars));
+		redimpl.emplace_back(maybe_exec(h, redvars, silent));
 
 	HandleSeq redset;
 	redset.emplace_back(redvars.get_vardecl());
