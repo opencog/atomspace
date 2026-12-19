@@ -77,6 +77,7 @@ const std::vector<double>*
 NumericFunctionLink::get_vector(AtomSpace* as, bool silent,
                                 ValuePtr vptr, Type& t)
 {
+	if (nullptr == vptr) return nullptr;
 	t = vptr->get_type();
 
 	bool is_fv = nameserver().isA(t, FLOAT_VALUE);

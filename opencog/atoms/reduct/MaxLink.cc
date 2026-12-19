@@ -40,6 +40,10 @@ ValuePtr MaxLink::execute(AtomSpace* as, bool silent)
 	for (const Handle& arg: _outgoing)
 	{
 		ValuePtr vi(arg->execute(as, silent));
+		if (nullptr == vi)
+			throw RuntimeException(TRACE_INFO,
+				"MaxLink: execute returned no value for %s",
+				arg->to_short_string().c_str());
 		Type vitype = vi->get_type();
 
 		if (NUMBER_NODE == vitype)

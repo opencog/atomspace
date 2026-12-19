@@ -77,6 +77,10 @@ ValuePtr FoldLink::delta_reduce(AtomSpace* as, bool silent) const
 		if (unpack and (0 == i) and content_eq(_outgoing[0], knil)) break;
 
 		ValuePtr vi(_outgoing[i]->execute(as, silent));
+		if (nullptr == vi)
+			throw RuntimeException(TRACE_INFO,
+				"FoldLink: execute returned no value for %s",
+				_outgoing[i]->to_short_string().c_str());
 		if (not vi->is_type(LINK_VALUE))
 		{
 			expr = kons(as, silent, vi, expr);

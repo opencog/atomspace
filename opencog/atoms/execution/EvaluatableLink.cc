@@ -79,6 +79,10 @@ EvaluatableLink::EvaluatableLink(HandleSeq&& oset, Type t)
 static double get_numeric_value(AtomSpace* as, bool silent, const Handle& h)
 {
 	ValuePtr pap(h->execute(as, silent));
+	if (nullptr == pap)
+		throw RuntimeException(TRACE_INFO,
+			"Bad value: execute returned no value for %s",
+			h->to_short_string().c_str());
 	Type t = pap->get_type();
 
 	if (nameserver().isA(t, LINK_VALUE))
