@@ -600,8 +600,7 @@ SchemeSmob::verify_handle_list_msg(SCM satom_list,
 		{
 			outgoing_set.emplace_back(h);
 		}
-		else if (scm_is_pair(satom) and
-		         not scm_is_null(satom_list))
+		else if (scm_is_pair(satom))
 		{
 			// Allow lists to be specified: e.g.
 			// (cog-new-link 'ListLink (list x y z))
