@@ -2545,7 +2545,7 @@ bool PatternMatchEngine::clause_accept(const PatternTermPtr& clause,
 
 	if (not clause->hasAnyEvaluatable())
 	{
-		clause_grounding[clause_root] = hg;
+		set_clause_grounding(clause_root, hg);
 
 		// Handle the highly unusual case of the top-most clause
 		// being a GlobNode. We were unable to record this earlier,
@@ -2615,7 +2615,7 @@ bool PatternMatchEngine::do_next_clause(void)
 			              << (do_clause->hasAnyEvaluatable()?
 			                  "dynamically evaluatable" : "non-dynamic");
 		logmsg("Joining variable is", joiner->getQuote());
-		logmsg("Joining grounding is", var_grounding[joiner->getQuote()]); })
+		logmsg("Joining grounding is", get_grounding(joiner->getQuote())); })
 
 		// Start solving the next unsolved clause. Note: this is a
 		// recursive call, and not a loop. Recursion is halted when
@@ -2627,7 +2627,7 @@ bool PatternMatchEngine::do_next_clause(void)
 
 		clause_stacks_push();
 		clause_accepted = false;
-		Handle hgnd(var_grounding[joiner->getHandle()]);
+		Handle hgnd(get_grounding(joiner->getHandle()));
 		if (nullptr == hgnd)
 		{
 			// Hack for clauses with no variables...
@@ -2666,7 +2666,7 @@ bool PatternMatchEngine::do_next_clause(void)
 			return false;
 		}
 
-		clause_grounding[curr_root] = Handle::UNDEFINED;
+		set_clause_grounding(curr_root, Handle::UNDEFINED);
 		_pmc.next_connections(var_grounding);
 		have_more = _pmc.get_next_clause(do_clause, joiner);
 		if (not have_more)
@@ -2684,7 +2684,7 @@ bool PatternMatchEngine::do_next_clause(void)
 		// or not. If it does, we'll recurse. If it does not,
 		// we'll loop around back to here again.
 		clause_accepted = false;
-		const Handle& hgnd(var_grounding[joiner->getHandle()]);
+		const Handle& hgnd(get_grounding(joiner->getHandle()));
 
 		found = explore_term_branches(joiner, hgnd, do_clause);
 	}
@@ -2717,8 +2717,9 @@ void PatternMatchEngine::clause_stacks_push(void)
 	_clause_stack_depth++;
 	logmsg("--- CLAUSE stack push to depth=", _clause_stack_depth);
 
-	var_solutn_stack.push(var_grounding);
-	_clause_solutn_stack.push(clause_grounding);
+	// Record the undo-log length instead of copying the grounding maps;
+	// clause_stacks_pop() rewinds the log back to this mark.
+	_undo_marks.push_back(_undo_log.size());
 
 	choice_stack.push(_choice_state);
 
@@ -2748,9 +2749,11 @@ void PatternMatchEngine::clause_stacks_pop(void)
 {
 	_pmc.pop();
 
-	// The grounding stacks are handled differently.
-	POPSTK(_clause_solutn_stack, clause_grounding);
-	POPSTK(var_solutn_stack, var_grounding);
+	// The grounding state is restored by rewinding the undo log to the
+	// mark recorded at clause_stacks_push().
+	OC_ASSERT(not _undo_marks.empty(), "Unbalanced clause stack");
+	undo_to(_undo_marks.back());
+	_undo_marks.pop_back();
 
 	POPSTK(choice_stack, _choice_state);
 
@@ -2772,14 +2775,16 @@ void PatternMatchEngine::clause_stacks_clear(void)
 	_clause_stack_depth = 0;
 #if 0
 	// Currently, only GlobUTest fails when this is uncommented.
-	OC_ASSERT(0 == _clause_solutn_stack.size());
-	OC_ASSERT(0 == var_solutn_stack.size());
+	OC_ASSERT(0 == _undo_marks.size());
+	OC_ASSERT(0 == _undo_log.size());
 	OC_ASSERT(0 == choice_stack.size());
 	OC_ASSERT(0 == _perm_stack.size());
 	OC_ASSERT(0 == _perm_stepper_stack.size());
 #else
-	while (!_clause_solutn_stack.empty()) _clause_solutn_stack.pop();
-	while (!var_solutn_stack.empty()) var_solutn_stack.pop();
+	// Discard any outstanding grounding undo history; the maps themselves
+	// are cleared by clear_current_state(), which follows this call.
+	_undo_marks.clear();
+	_undo_log.clear();
 	while (!choice_stack.empty()) choice_stack.pop();
 	while (!_perm_stack.empty()) _perm_stack.pop();
 	while (!_perm_stepper_stack.empty()) _perm_stepper_stack.pop();
@@ -2789,8 +2794,9 @@ void PatternMatchEngine::clause_stacks_clear(void)
 
 void PatternMatchEngine::solution_push(void)
 {
-	var_solutn_stack.push(var_grounding);
-	_clause_solutn_stack.push(clause_grounding);
+	// Record the undo-log length instead of copying the grounding maps;
+	// solution_pop() rewinds the log back to this mark.
+	_undo_marks.push_back(_undo_log.size());
 
 	// Save constraint propagation state for backtracking
 	if (_use_constraint_domain)
@@ -2799,8 +2805,9 @@ void PatternMatchEngine::solution_push(void)
 
 void PatternMatchEngine::solution_pop(void)
 {
-	POPSTK(var_solutn_stack, var_grounding);
-	POPSTK(_clause_solutn_stack, clause_grounding);
+	OC_ASSERT(not _undo_marks.empty(), "Unbalanced solution stack");
+	undo_to(_undo_marks.back());
+	_undo_marks.pop_back();
 
 	// Restore constraint propagation state
 	if (_use_constraint_domain)
@@ -2809,12 +2816,37 @@ void PatternMatchEngine::solution_pop(void)
 
 void PatternMatchEngine::solution_drop(void)
 {
-	var_solutn_stack.pop();
-	_clause_solutn_stack.pop();
+	OC_ASSERT(not _undo_marks.empty(), "Unbalanced solution stack");
+	// Discard this window's mark without restoring the maps.  The undo
+	// records logged inside the window are NOT truncated: they must stay
+	// so that an outer window's rewind can still undo them.  (The old code
+	// popped the saved map copies and left the maps alone; an outer pop
+	// then restored the outer copy, erasing this window's changes.  Keeping
+	// the records reproduces exactly that: an outer rewind undoes them, and
+	// with no outer rewind they persist until clause_stacks_clear.)
+	_undo_marks.pop_back();
 
 	// Discard saved constraint state without restoring
 	if (_use_constraint_domain)
 		_constraint_domain.pop_discard();
+}
+
+/// Undo all grounding changes logged after the given mark.  Records are
+/// applied newest-first, which restores every changed key to the value it
+/// had when the mark was taken: for a key changed several times after the
+/// mark, the last write applied is its oldest old-value.  A key that did
+/// not exist at mark time has an "existed=false" record, which is applied
+/// last and erases it.
+void PatternMatchEngine::undo_to(size_t mark)
+{
+	while (_undo_log.size() > mark)
+	{
+		GroundingUndo rec = std::move(_undo_log.back());
+		_undo_log.pop_back();
+		GroundingMap& gmap = rec.in_clause ? clause_grounding : var_grounding;
+		if (rec.existed) gmap[rec.key] = rec.old_value;
+		else gmap.erase(rec.key);
+	}
 }
 
 /* ======================================================== */
@@ -3278,6 +3310,9 @@ void PatternMatchEngine::record_grounding(const PatternTermPtr& ptm,
 void PatternMatchEngine::clear_current_state(void)
 {
 	// Clear all state.
+	// NOTE: this is called at a clean boundary -- explore_neighborhood()
+	// calls clause_stacks_clear() first, which discards the undo log, so
+	// there is no outstanding undo history to invalidate here.
 	var_grounding.clear();
 	clause_grounding.clear();
 
