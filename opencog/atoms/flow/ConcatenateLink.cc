@@ -65,10 +65,15 @@ ValuePtr ConcatenateLink::rewrap_h(AtomSpace* as, const Handle& base)
 		else
 			oset.push_back(oli);
 	}
-	if (not _have_typespec) _out_type = base->get_type();
+	// Decide the output type per-call; do not cache it into the atom.
+	// Caching it here made the result stale when the same
+	// ConcatenateLink was reused with a differently-typed argument,
+	// and raced when two threads executed the same atom concurrently.
+	Type out_type = _out_type;
+	if (not _have_typespec) out_type = base->get_type();
 	if (_out_is_link)
-		return as->add_link(_out_type, std::move(oset));
-	return valueserver().create(_out_type, std::move(oset));
+		return as->add_link(out_type, std::move(oset));
+	return valueserver().create(out_type, std::move(oset));
 }
 
 // ---------------------------------------------------------------
