@@ -31,6 +31,11 @@ using namespace opencog;
 RandomStream::RandomStream(int len) :
 	FloatValue(RANDOM_STREAM), _len(len)
 {
+	// A negative length would convert to a huge size_t in resize()
+	// and throw length_error/bad_alloc; refuse it outright.
+	if (len < 0)
+		throw InvalidParamException(TRACE_INFO,
+			"Expecting a non-negative stream length, got %d", len);
 	_value.resize(len, 0.0);
 }
 
