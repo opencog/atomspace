@@ -122,6 +122,18 @@ void FlatStream::update() const
 	}
 
 	// Streams that are not ContainerValues can just be referenced diretly.
+	// Note: the source is deliberately not cleared here, in contrast to
+	// the closed-container path below ("Clear it, so we don't accidentally
+	// loop around"). A non-container source is a streaming source: each
+	// time the collected sample is exhausted, a fresh sample is taken from
+	// it, so the stream behaves as an infinite re-sampling stream. That is
+	// the intended semantics: init() only assigns _source for streaming
+	// sources (finite inputs are copied into _collection once, and never
+	// re-sampled), and the wrap-around behavior is tested explicitly in
+	// tests/atoms/value/flat-stream-test.scm ("setvalue-wrap-first":
+	// FlatStream "treats itself as an infinite stream"). Closed containers
+	// are the finite, one-shot exception: they are cleared after being
+	// drained so they cannot loop around.
 	if (not _source->is_type(CONTAINER_VALUE))
 	{
 		// Reference and copy. An empty sample from a non-container
