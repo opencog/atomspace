@@ -79,13 +79,70 @@ private:
 	// Map of clauses to their current groundings
 	GroundingMap clause_grounding;
 
-	// All writes to var_grounding go through this one helper, so that
-	// grounding-map manipulation is isolated in a single place.  This is
-	// the chokepoint that a delta-based solution save/restore would hook
-	// into, instead of copying the whole map on every push/pop.
+	// All writes to var_grounding and clause_grounding go through the
+	// helpers below, so that grounding-map manipulation is isolated in
+	// a single place.  Each real change appends an undo record to
+	// _undo_log; solution_push() and clause_stacks_push() record a mark
+	// (the log length) instead of copying the whole map, and the matching
+	// pops rewind the log to the mark, undoing only what changed.
+	struct GroundingUndo
+	{
+		Handle key;        // the grounding key that changed
+		Handle old_value;  // previous value; valid only when existed
+		bool existed;      // key was present in the map before the change
+		bool in_clause;    // change was to clause_grounding, not var_grounding
+	};
+
+	std::vector<GroundingUndo> _undo_log;
+	std::vector<size_t> _undo_marks; // log length at each outstanding push
+
+	inline void log_undo(const Handle& key, const Handle& old_value,
+	                     bool existed, bool in_clause)
+	{
+		_undo_log.push_back(GroundingUndo{key, old_value, existed, in_clause});
+	}
+
 	inline void set_grounding(const Handle& key, const Handle& value)
 	{
-		var_grounding[key] = value;
+		auto it = var_grounding.find(key);
+		if (it != var_grounding.end())
+		{
+			if (it->second == value) return; // no change; nothing to undo
+			log_undo(key, it->second, true, false);
+			it->second = value;
+		}
+		else
+		{
+			log_undo(key, Handle(), false, false);
+			var_grounding.emplace(key, value);
+		}
+	}
+
+	inline void set_clause_grounding(const Handle& key, const Handle& value)
+	{
+		auto it = clause_grounding.find(key);
+		if (it != clause_grounding.end())
+		{
+			if (it->second == value) return;
+			log_undo(key, it->second, true, true);
+			it->second = value;
+		}
+		else
+		{
+			log_undo(key, Handle(), false, true);
+			clause_grounding.emplace(key, value);
+		}
+	}
+
+	// Read the grounding for key.  The call sites used to read these with
+	// var_grounding[key], which inserts an undefined value when the key is
+	// missing; keep that behavior, and log the insertion so it can be undone.
+	inline const Handle& get_grounding(const Handle& key)
+	{
+		auto it = var_grounding.find(key);
+		if (it != var_grounding.end()) return it->second;
+		log_undo(key, Handle(), false, false);
+		return var_grounding[key];
 	}
 
 	// Insert association between pattern ptm and its grounding hg into
@@ -235,9 +292,11 @@ private:
 	void solution_pop(void);
 	void solution_drop(void);
 
-	// Stacks containing partial groundings.
-	std::stack<GroundingMap> var_solutn_stack;
-	std::stack<GroundingMap> _clause_solutn_stack;
+	// Undo all grounding changes logged after the given log mark.
+	void undo_to(size_t mark);
+
+	// (The partial-grounding stacks used to live here.  The grounding maps
+	// are now saved and restored with the undo log declared above.)
 
 	std::stack<ChoiceState> choice_stack;
 
