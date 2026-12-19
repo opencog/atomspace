@@ -157,12 +157,12 @@ void CondLinkUTest::test_mixed_formats(void)
 	// Flat first, then wrapped: must throw.
 	TS_ASSERT_THROWS(
 		createLink(HandleSeq({c1, e1, pair1}), COND_LINK),
-		SyntaxException);
+		const SyntaxException&);
 
 	// Wrapped first, then flat: must throw.
 	TS_ASSERT_THROWS(
 		createLink(HandleSeq({pair1, c1, e1}), COND_LINK),
-		SyntaxException);
+		const SyntaxException&);
 
 	// Pure formats must still work.
 	Handle flat = createLink(HandleSeq({c1, e1}), COND_LINK);
