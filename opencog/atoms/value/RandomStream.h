@@ -40,7 +40,7 @@ class RandomStream
 {
 protected:
 	RandomStream(Type t) : FloatValue(t) {}
-	int _len;
+	int _len = 0;
 
 	virtual void update() const;
 
