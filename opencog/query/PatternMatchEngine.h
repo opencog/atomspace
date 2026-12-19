@@ -279,8 +279,10 @@ private:
 	                               const HandleSeq&) const;
 
 	// Positive and negative caches of clauses.
-	std::unordered_map<HandleSeq, Handle> _gnd_cache;
-	std::unordered_set<HandleSeq> _nack_cache;
+	// Pointer-hashed (PtrSeqHash): keys hash element-wise by atom
+	// pointer, no dereference; equality is element-wise pointer equality.
+	std::unordered_map<HandleSeq, Handle, PtrSeqHash> _gnd_cache;
+	std::unordered_set<HandleSeq, PtrSeqHash> _nack_cache;
 
 	// -------------------------------------------
 	// Stack used to store current traversal state for a single

@@ -127,6 +127,28 @@ public:
     }
 
     /**
+     * Hash the stored atom pointer -- no atom dereference: the pointer
+     * lives inside this Handle, so hashing touches only this object's
+     * memory, never the Atom's.  The bits are mixed, because raw
+     * pointers are alignment-skewed (low bits zero) and would clump in
+     * low-order buckets.  A null Handle hashes to 0, matching the null
+     * convention of hash_value().
+     *
+     * This is the hash for pointer-keyed unordered containers (see
+     * PtrHandleHash).  It is consistent with the pointer equality above,
+     * and equivalent to the content hash for canonical AtomSpace atoms,
+     * where content-equality and pointer-equality coincide.  The global
+     * hash_value() stays content-based, for AtomTable dedup identity.
+     */
+    inline std::size_t get_ptr_hash() const noexcept {
+        std::size_t p = reinterpret_cast<std::size_t>(get());
+        p ^= p >> 33;
+        p *= 0xff51afd7ed558ccdULL;
+        p ^= p >> 33;
+        return p;
+    }
+
+    /**
      * Defer to Atom::operator< thus is content based.
      */
     bool operator< (const Handle& h) const noexcept;
@@ -164,6 +186,34 @@ typedef std::pair<Handle, Handle> HandlePair;
 
 //! a list of handles
 typedef std::vector<Handle> HandleSeq;
+
+//! Hash a Handle by its stored atom pointer (Handle::get_ptr_hash),
+//! with no atom dereference.  For the matcher's hot unordered containers:
+//! equality there is pointer equality (Handle::operator==), so equal keys
+//! always hash equal; and for canonical AtomSpace atoms, where
+//! content-equality and pointer-equality coincide, lookups are identical
+//! to the content-hash variant -- without touching the atom's cache line.
+struct PtrHandleHash
+{
+    std::size_t operator()(const Handle& h) const noexcept
+    { return h.get_ptr_hash(); }
+};
+
+//! Hash a HandleSeq element-wise by atom pointer.  Order-sensitive, like
+//! vector<Handle> equality, which is element-wise Handle pointer equality.
+struct PtrSeqHash
+{
+    std::size_t operator()(const HandleSeq& hs) const noexcept
+    {
+        std::size_t h = 0;
+        for (const Handle& x : hs) h = (h * 31) + x.get_ptr_hash();
+        return h;
+    }
+};
+
+//! An unordered_map<Handle, V> keyed by pointer hash.  See PtrHandleHash.
+template<typename V>
+using HandlePtrMap = std::unordered_map<Handle, V, PtrHandleHash>;
 
 //! a set of lists of handles
 typedef std::set<HandleSeq> HandleSeqSet;
@@ -209,16 +259,21 @@ typedef std::set<HandleMap> HandleMapSet;
 typedef std::vector<HandlePair> HandlePairSeq;
 
 // A map of variables to their groundings.  Everyone working with
-// groundings uses this type.  The unordered variant is preferred:
-// Handle::operator<() falls through to content-based Atom comparison,
-// whereas the hash variant uses the cached content hash (hash_value()
-// -> get_hash()) plus pointer equality (Handle::operator==), avoiding
-// content comparisons in these hot grounding maps.  Grounding keys
-// are canonical AtomSpace atoms, where content-equality and
-// pointer-equality coincide.  (A Dec-2019 note found no measurable
-// difference on nano-en.scm; re-evaluated Dec-2026 against
-// bio-loop3, where Handle::operator< appeared in ~3% of worker stacks.)
-typedef UnorderedHandleMap GroundingMap;
+// groundings uses this type.  Unordered, and keyed by the stored atom
+// pointer (PtrHandleHash -> Handle::get_ptr_hash) rather than the cached
+// content hash: equality is pointer equality (Handle::operator==), so
+// equal keys always hash equal, and grounding keys/values are canonical
+// AtomSpace atoms, where content-equality and pointer-equality coincide
+// -- lookups are identical to the content-hash variant, but hashing
+// never dereferences the atom.  These are the matcher's hottest
+// structures; the content-hash dereference measured ~15% of worker
+// samples at 16 threads.  The global hash_value() stays content-based:
+// AtomTable dedup identity rides on it.  (History: Dec-2019 found no
+// ordered-vs-unordered difference on nano-en.scm; the Dec-2026
+// re-evaluation against bio-loop3 gave ~10-12% at 8/16/32 threads
+// for unordered over ordered.)
+typedef HandlePtrMap<Handle> GroundingMap;
+// typedef UnorderedHandleMap GroundingMap;
 // typedef HandleMap GroundingMap;
 typedef std::vector<GroundingMap> GroundingMapSeq;
 typedef std::vector<GroundingMapSeq> GroundingMapSeqSeq;
