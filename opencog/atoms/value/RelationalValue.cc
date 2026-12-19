@@ -101,7 +101,8 @@ bool RelationalValue::compare(const Value& lhs, const Value& rhs) const
 /// or an empty LinkValue, the stream closes.
 void RelationalValue::add(const ValuePtr& vp)
 {
-	if (0 == vp->size())
+	if ((vp->get_type() == VOID_VALUE) or
+	    (vp->is_type(LINK_VALUE) and 0 == vp->size()))
 	{
 		close();
 		return;
@@ -141,7 +142,8 @@ void RelationalValue::add(const ValuePtr& vp)
 
 void RelationalValue::add(ValuePtr&& vp)
 {
-	if (0 == vp->size())
+	if ((vp->get_type() == VOID_VALUE) or
+	    (vp->is_type(LINK_VALUE) and 0 == vp->size()))
 	{
 		close();
 		return;
