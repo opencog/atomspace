@@ -37,6 +37,14 @@ ValuePtr MinLink::execute(AtomSpace* as, bool silent)
 	size_t len = SIZE_MAX;
 	HandleSeq nan;
 
+	// Always lower the strength, as the other reducts do (see
+	// PlusLink.cc): Number+Number -> Number, but anything mixed with
+	// a FloatValue -> FloatValue. A NumberNode argument sets
+	// result_type only while no float has been seen; once a
+	// FloatValue is present it wins, so mixed input never reduces
+	// to a NumberNode.
+	bool saw_float = false;
+
 	for (const Handle& arg: _outgoing)
 	{
 		ValuePtr vi(arg->execute(as, silent));
@@ -48,7 +56,7 @@ ValuePtr MinLink::execute(AtomSpace* as, bool silent)
 
 		if (NUMBER_NODE == vitype)
 		{
-			result_type = NUMBER_NODE;
+			if (not saw_float) result_type = NUMBER_NODE;
 			const std::vector<double>& dvec(NumberNodeCast(vi)->value());
 			len = std::min(len, dvec.size());
 			result.resize(len, DBL_MAX);
@@ -57,6 +65,8 @@ ValuePtr MinLink::execute(AtomSpace* as, bool silent)
 		}
 		else if (nameserver().isA(vitype, FLOAT_VALUE))
 		{
+			saw_float = true;
+			result_type = FLOAT_VALUE;   // any float lowers the result
 			const std::vector<double>& dvec(FloatValueCast(vi)->value());
 			len = std::min(len, dvec.size());
 			result.resize(len, DBL_MAX);
