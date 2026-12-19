@@ -100,11 +100,31 @@ bool Context::operator==(const Context& other) const
 
 bool Context::operator<(const Context& other) const
 {
-	return (quotation < other.quotation)
-		or ((quotation == other.quotation and shadow < other.shadow)
-		    // only look at scope variables if both care about it
-		    or not store_scope_variables or not other.store_scope_variables
-		    or (shadow == other.shadow and scope_variables < other.scope_variables));
+	// Lexicographic order over (quotation, shadow, scope_variables),
+	// kept consistent with operator== above. The scope variables are
+	// compared only when both contexts store them; otherwise they carry
+	// no information and are treated as equal. Do not add a standalone
+	// `or not store_scope_variables or not other...` disjunct: it
+	// would make the whole expression true -- even for a < a --
+	// whenever either context does not store scope variables,
+	// breaking irreflexivity (and hence any strict weak ordering).
+	if (quotation < other.quotation)
+		return true;
+	if (other.quotation < quotation)
+		return false;
+
+	// Quotations are equivalent.
+	if (shadow < other.shadow)
+		return true;
+	if (other.shadow < shadow)
+		return false;
+
+	// Quotation and shadow are equivalent. Compare scope variables only
+	// if both contexts store them.
+	if (store_scope_variables and other.store_scope_variables)
+		return scope_variables < other.scope_variables;
+
+	return false;
 }
 
 bool ohs_content_eq(const HandleSet& lhs, const HandleSet& rhs)
