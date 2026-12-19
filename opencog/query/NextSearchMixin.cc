@@ -320,8 +320,8 @@ bool InitiateSearchMixin::get_next_thinnest_clause(const GroundingMap& var_groun
 	// the root is grounded.  If its not, start working on that.
 	Handle joint(Handle::UNDEFINED);
 	PatternTermPtr unsolved_clause(PatternTerm::UNDEFINED);
-	unsigned int thinnest_joint = UINT_MAX;
-	unsigned int thinnest_clause = UINT_MAX;
+	size_t thinnest_joint = 0;
+	size_t thinnest_clause = 0;
 	bool unsolved = false;
 
 	// We are looking for a joining atom, one that is shared in common
@@ -340,7 +340,7 @@ bool InitiateSearchMixin::get_next_thinnest_clause(const GroundingMap& var_groun
 		std::size_t pursue_thickness = tckvar.first;
 		const Handle& pursue = tckvar.second;
 
-		if (pursue_thickness > thinnest_joint) break;
+		if (unsolved and pursue_thickness > thinnest_joint) break;
 
 		const auto& root_list = _pattern->connectivity_map.equal_range(pursue);
 		for (auto it = root_list.first; it != root_list.second; it++)
@@ -381,7 +381,7 @@ bool InitiateSearchMixin::get_next_thinnest_clause(const GroundingMap& var_groun
 			if (ok)
 			{
 				unsigned int root_thickness = thickness(root, ungrounded_vars);
-				if (root_thickness < thinnest_clause)
+				if (not unsolved or root_thickness < thinnest_clause)
 				{
 					thinnest_clause = root_thickness;
 					thinnest_joint = pursue_thickness;
@@ -428,7 +428,7 @@ bool InitiateSearchMixin::get_next_thinnest_clause(const GroundingMap& var_groun
 					if (starter)
 					{
 						unsigned int root_thickness = thickness(root, ungrounded_vars);
-						if (root_thickness < thinnest_clause)
+						if (not unsolved or root_thickness < thinnest_clause)
 						{
 							thinnest_clause = root_thickness;
 							thinnest_joint = width; // Use incoming set size
