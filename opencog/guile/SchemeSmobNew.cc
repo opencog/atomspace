@@ -279,6 +279,10 @@ std::string SchemeSmob::verify_string (SCM sname, const char *subrname,
 	{
 		if (0xee != MASK(cname[i])) i++;
 		else if (0x80 <= MASK(cname[i+1]) and 0x80 <= MASK(cname[i+2])) break;
+		// A 0xEE byte that is not followed by two continuation bytes
+		// is not a U+E000 marker; skip it. Without this, the scan
+		// would not advance and would loop forever.
+		else i++;
 	}
 
 	std::string name;
