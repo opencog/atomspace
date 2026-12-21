@@ -246,6 +246,9 @@ void PatternTerm::addAnyEvaluatable()
 
 void PatternTerm::addEvaluatable()
 {
+	// If quoted, it cannot be evaluated.
+	if (isQuoted()) return;
+
 	_has_evaluatable = true;
 
 	if (_parent->_handle)
