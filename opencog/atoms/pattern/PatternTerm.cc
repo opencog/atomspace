@@ -461,7 +461,7 @@ std::string oc_to_string(const PatternTerm& pt, const std::string& indent)
 
 std::string oc_to_string(const PatternTermPtr& ptr, const std::string& indent)
 {
-	return ptr->to_string();
+	return ptr->to_string(indent);
 }
 
 std::string oc_to_string(const PatternTermSeq& pts, const std::string& indent)
