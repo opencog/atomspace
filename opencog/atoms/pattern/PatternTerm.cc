@@ -375,7 +375,7 @@ void PatternTerm::markAlways()
 
 // ==============================================================
 
-std::string PatternTerm::to_short_string() const { return to_string(": "); }
+std::string PatternTerm::to_short_string() const { return to_short_string(": "); }
 
 std::string PatternTerm::to_short_string(const std::string& sep) const
 {
