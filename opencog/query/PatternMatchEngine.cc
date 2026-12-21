@@ -3235,11 +3235,13 @@ bool PatternMatchEngine::explore_clause_cacheable(const PatternTermPtr& term,
 	{
 		logmsg("Cache hit!");
 
-// #ifdef QDEBUG
-#if 1 // Enable this for now, see if we hit this in the wild... (Jan 2023)
+#ifdef QDEBUG
+		// Hard-enabled Jan 2023 to see if we hit this in the wild; it never
+		// was. Go back to QDEBUG only checking, Dec 2026.
+		//
 		// Lets double-check that the term that was offered up is actually
 		// consistent with the cached grounding. There's a problem, if it
-		// is not.
+		// is not consistent.
 		bool check = tree_compare(term, grnd, CALL_CACHE);
 		OC_ASSERT(check, "Internal Error: term inconsistent with cache!");
 		OC_ASSERT(var_grounding.find(term->getHandle()) != var_grounding.end(),
