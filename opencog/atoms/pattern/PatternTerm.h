@@ -192,7 +192,7 @@ public:
 
 	const Handle& getHandle() const noexcept { return _handle; }
 
-	PatternTermPtr getParent() const noexcept { return _parent; }
+	const PatternTermPtr& getParent() const noexcept { return _parent; }
 	bool isDescendant(const PatternTermPtr&) const;
 
 	PatternTermPtr addOutgoingTerm(const Handle&);
