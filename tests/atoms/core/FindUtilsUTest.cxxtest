@@ -46,6 +46,7 @@ public:
 	void test_is_unscoped_in_tree();
 	void test_min_quotation_level();
 	void test_max_quotation_level();
+	void test_quotation_level_content_equality();
 	void test_is_closed();
 	void test_is_free_in_tree();
 	void test_get_free_variables();
@@ -126,6 +127,24 @@ void FindUtilsUTest::test_max_quotation_level()
 {
 	TS_ASSERT_EQUALS(max_quotation_level(quotation, X), 2);
 	TS_ASSERT_EQUALS(max_quotation_level(quotation, Y), 1);
+}
+
+// max_quotation_level() and min_quotation_level() must agree on equality
+// semantics: both match by content, so a content-equal but pointer-distinct
+// atom is found by both.
+void FindUtilsUTest::test_quotation_level_content_equality()
+{
+	// X2 lives in a separate AtomSpace, so it is a distinct object
+	// (different pointer) with the same content as X.
+	AtomSpace as2;
+	Handle X2 = as2.add_node(VARIABLE_NODE, "$X");
+	TS_ASSERT(X2 != X);
+	TS_ASSERT(content_eq(X, X2));
+
+	// Both helpers locate X2 in the quotation tree, at the levels they
+	// report for X.
+	TS_ASSERT_EQUALS(min_quotation_level(quotation, X2), 0);
+	TS_ASSERT_EQUALS(max_quotation_level(quotation, X2), 2);
 }
 
 // Test is_closed()

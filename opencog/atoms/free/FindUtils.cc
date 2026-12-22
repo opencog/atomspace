@@ -148,7 +148,7 @@ int max_quotation_level(const Handle& tree,
                         Quotation quotation)
 {
 	// Base case
-	if (tree == atom) return quotation.level();
+	if (content_eq(tree, atom)) return quotation.level();
 	if (not tree->is_link()) return std::numeric_limits<int>::min();
 
 	// Recursive case
