@@ -423,7 +423,9 @@ bool PatternMatchEngine::have_choice(const PatternTermPtr& ptm,
 }
 
 /* ======================================================== */
-static int facto (int n) { return (n==1)? 1 : n * facto(n-1); };
+// 64-bit factorial for the debug progress reporting: exact through
+// 20!; wraps (defined unsigned behavior) beyond that.
+static uint64_t facto (int n) { return (n==1)? 1 : (uint64_t)n * facto(n-1); };
 
 /// Unordered link comparison
 ///
@@ -547,13 +549,13 @@ bool PatternMatchEngine::unorder_compare(const PatternTermPtr& ptm,
 
 	// If we are here, we've got possibilities to explore.
 #ifdef QDEBUG
-	int num_perms = 0;
+	uint64_t num_perms = 0;
 	if (logger().is_fine_enabled())
 	{
 		num_perms = facto(mutation.size());
-		logger().fine("tree_comp RESUME unordered search at %d of %d of term=%s "
+		logger().fine("tree_comp RESUME unordered search at %d of %lu of term=%s "
 		              "take_step=%d have_more=%d step_this=%d\n",
-		              _perm_count[ptm] + 1, num_perms,
+		              _perm_count[ptm] + 1, (unsigned long)num_perms,
 		              ptm->to_string().c_str(), _perm_take_step,
 		              _perm_have_more, ptm == _perm_to_step);
 	}
