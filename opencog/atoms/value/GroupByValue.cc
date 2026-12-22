@@ -301,7 +301,7 @@ void GroupByValue::clear(void)
 // of values.
 void GroupByValue::update() const
 {
-	// Do nothing; we don't want to clobber the _value
+	// Do nothing if closed; we don't want to clobber the _value
 	if (is_closed() and 0 == _buckets.size()) return;
 
 	// Reset, to start with.

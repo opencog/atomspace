@@ -58,7 +58,7 @@ QueueValue::QueueValue(const ValueSeq& vseq)
 // API directly; they do not need to go through this API.
 void QueueValue::update() const
 {
-	// Do nothing; we don't want to clobber the _value
+	// Do nothing if closed; we don't want to clobber the _value
 	if (is_closed() and 0 == conq::size()) return;
 
 	// Reset, to start with.

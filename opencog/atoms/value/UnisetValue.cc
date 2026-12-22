@@ -57,7 +57,7 @@ UnisetValue::UnisetValue(const ValueSeq& vseq)
 // API directly; they do not need to go through this API.
 void UnisetValue::update() const
 {
-	// Do nothing; we don't want to clobber the _value
+	// Do nothing if closed; we don't want to clobber the _value
 	if (is_closed() and 0 == _set.size()) return;
 
 	// Reset, to start with.
@@ -191,7 +191,7 @@ void UnisetValue::clear()
 	// Reset contents
 	_value.clear();
 
-	// Do nothing; we don't want to clobber the _value
+	// Do nothing if closed; we don't want to clobber the _value
 	if (_set.is_closed())
 	{
 		_set.wait_and_take_all();
