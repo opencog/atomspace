@@ -44,7 +44,7 @@ namespace opencog {
  * has already run, and already passed through GC, before the Evaluator
  * dtor gets to run. This ends with an ugly crash in the dtor. Solution?
  * Don't dtor. Stick the Evaluator back into the pool, where it can be
- * recycled elsewhere. Minnor benefit? Avoids to overhead of running the
+ * recycled elsewhere. Minor benefit? Avoids the overhead of running the
  * Evaluator ctor.
  *
  * Template? Well, each type needs to have its own pool; we can't mix
