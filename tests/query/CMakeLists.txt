@@ -15,6 +15,7 @@ LINK_DIRECTORIES (
 # features that the later tests depend on.
 
 ADD_CXXTEST(PatternUTest)
+ADD_CXXTEST(TimeBudgetUTest)
 ADD_CXXTEST(StackUTest)
 ADD_CXXTEST(ConstraintDomainUTest)
 ADD_CXXTEST(BigPatternUTest)

@@ -1,0 +1,193 @@
+/*
+ * tests/query/TimeBudgetUTest.cxxtest
+ *
+ * Copyright (C) 2026 OpenCog
+ * All Rights Reserved
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License v3 as
+ * published by the Free Software Foundation and including the exceptions
+ * at http://opencog.org/wiki/Licenses
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program; if not, write to:
+ * Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
+#include <chrono>
+#include <string>
+
+#include <cxxtest/TestSuite.h>
+
+#include <opencog/atoms/base/Node.h>
+#include <opencog/atoms/base/Link.h>
+#include <opencog/atomspace/AtomSpace.h>
+#include <opencog/atoms/pattern/PatternLink.h>
+#include <opencog/query/PatternMatchEngine.h>
+#include <opencog/query/TermMatchMixin.h>
+#include <opencog/query/InitiateSearchMixin.h>
+#include <opencog/query/SatisfyMixin.h>
+#include <opencog/util/Logger.h>
+
+#include "test-types.h"
+
+using namespace opencog;
+
+#define an _as->add_node
+#define al _as->add_link
+
+// Callback providing the PatternMatchCallback interface via the standard
+// mixins, plus a grounding counter.  (Same shape as PMCB in PatternUTest.)
+class TBCB :
+	public InitiateSearchMixin,
+	public TermMatchMixin,
+	public SatisfyMixin
+{
+public:
+	TBCB(AtomSpace* as) :
+		InitiateSearchMixin(as), TermMatchMixin(as), found(0) {}
+
+	virtual void set_pattern(const Variables& vars, const Pattern& pat)
+	{
+		InitiateSearchMixin::set_pattern(vars, pat);
+		TermMatchMixin::set_pattern(vars, pat);
+	}
+
+	// Halt after the first grounding; the tests do not need
+	// continuation enumeration.
+	virtual bool propose_grounding(const GroundingMap& var_soln,
+	                               const GroundingMap& term_soln)
+	{
+		found++;
+		return true;
+	}
+
+	int found;
+};
+
+// Tests for the pattern-search time-budget guard: a search that exceeds
+// its wall-clock budget must terminate gracefully (logging that it was
+// terminated) instead of running away.
+class TimeBudgetUTest: public CxxTest::TestSuite
+{
+private:
+	AtomSpacePtr _as;
+
+public:
+	TimeBudgetUTest(void)
+	{
+		logger().set_level(Logger::INFO);
+#include "test-types.cc"
+		_as = createAtomSpace();
+	}
+
+	void setUp(void) {}
+	void tearDown(void) { _as->clear(); }
+
+	void test_zero_budget_terminates_runaway_search(void);
+	void test_default_budget_normal_search(void);
+};
+
+/*
+ * A zero time budget must terminate a runaway combinatorial search.
+ *
+ * The pattern is an UnorderedLink of 10 distinct ConceptNodes plus one
+ * variable; the atom space holds an UnorderedLink of 11 ListLinks.  The
+ * children mismatch by type, so every one of the 11! permutations fails,
+ * and without a budget the search would explore the whole permutation
+ * space.  11! (39.9M) comfortably exceeds the clock-check period
+ * (2^22 = 4.2M steps), so with a zero budget the search must terminate
+ * at the first clock check, having logged the termination.
+ */
+void TimeBudgetUTest::test_zero_budget_terminates_runaway_search(void)
+{
+	logger().info("BEGIN TEST: %s", __FUNCTION__);
+
+	// The pattern: (UnorderedLink c0 ... c9 $x)
+	Handle hvar = an(VARIABLE_NODE, "$budget_var");
+	HandleSeq kids;
+	for (int i = 0; i < 10; i++)
+		kids.push_back(an(CONCEPT_NODE, "budget const " + std::to_string(i)));
+	kids.push_back(hvar);
+	Handle hpat = createLink(kids, UNORDERED_LINK);
+
+	HandleSeq varseq;
+	varseq.push_back(hvar);
+	Handle hvars = createLink(varseq, VARIABLE_LIST);
+
+	// The grounding anchor: an UnorderedLink of 11 ListLinks.  Its
+	// children mismatch the pattern's ConceptNode children, so every
+	// permutation fails.
+	HandleSeq lkids;
+	for (int i = 0; i < 11; i++)
+	{
+		lkids.push_back(al(LIST_LINK,
+		                   an(CONCEPT_NODE, "lb " + std::to_string(i)),
+		                   an(CONCEPT_NODE, "rb " + std::to_string(i))));
+	}
+	Handle hrnd = _as->add_atom(createLink(lkids, UNORDERED_LINK));
+
+	TBCB pmcb(_as.get());
+	PatternLinkPtr slp(createPatternLink(hvars, hpat));
+	const Variables& vars = slp->get_variables();
+	const Pattern& pat = slp->get_pattern();
+	pmcb.set_pattern(vars, pat);
+
+	PatternMatchEngine pme(pmcb);
+	pme.set_pattern(vars, pat);
+	pme.set_time_budget(std::chrono::nanoseconds(0));
+
+	const PatternTermPtr& clause = pat.pmandatory[0];
+	pme.explore_neighborhood(clause, hrnd, clause);
+
+	// The search must have terminated via the time-budget guard ...
+	TS_ASSERT(pme.time_budget_exceeded());
+	// ... and no grounding was ever fully found (every permutation
+	// mismatches on the constant children).
+	TS_ASSERT_EQUALS(pmcb.found, 0);
+
+	logger().info("END TEST: %s", __FUNCTION__);
+}
+
+/*
+ * A normal search under the default (one-hour) budget must complete and
+ * find its grounding -- the guard must not fire spuriously.  Driven
+ * through the full satisfy() flow: a successful grounding requires the
+ * mixin's issued-clause protocol to stay in sync (clause_accept proceeds
+ * into do_next_clause() -> next_connections()), which a direct engine
+ * call cannot provide.  The guard itself is exercised by the runaway
+ * test above; here the default budget must simply never trip.
+ */
+void TimeBudgetUTest::test_default_budget_normal_search(void)
+{
+	logger().info("BEGIN TEST: %s", __FUNCTION__);
+
+	Handle hconst = an(CONCEPT_NODE, "tb const");
+	Handle hvar = an(VARIABLE_NODE, "$tb_var");
+	Handle hsoln = an(CONCEPT_NODE, "tb soln");
+
+	// The pattern: (InheritanceLink "tb const" $x)
+	Handle hpat = al(INHERITANCE_LINK, hconst, hvar);
+	// The data in the atom space: (InheritanceLink "tb const" "tb soln")
+	Handle hrnd = al(INHERITANCE_LINK, hconst, hsoln);
+
+	HandleSeq varseq;
+	varseq.push_back(hvar);
+	Handle hvars = createLink(varseq, VARIABLE_LIST);
+
+	TBCB pmcb(_as.get());
+	PatternLinkPtr slp(createPatternLink(hvars, hpat));
+	pmcb.satisfy(slp);
+
+	// The search completed normally under the default budget and found
+	// the grounding.
+	TS_ASSERT_EQUALS(pmcb.found, 1);
+
+	logger().info("END TEST: %s", __FUNCTION__);
+}

@@ -24,6 +24,8 @@
 #ifndef _OPENCOG_PATTERN_MATCH_ENGINE_H
 #define _OPENCOG_PATTERN_MATCH_ENGINE_H
 
+#include <chrono>
+#include <cstdint>
 #include <map>
 #include <set>
 #include <stack>
@@ -322,6 +324,24 @@ private:
 	bool report_forall(void);
 
 	// -------------------------------------------
+	// Time-budget guard against runaway combinatorial searches.
+	// Enabled only for patterns that contain unordered links -- their
+	// permutation spaces are the runaway risk (see set_pattern).  For
+	// such patterns, unorder_compare() counts each permutation step and
+	// checks the wall clock roughly once per second (every 2^22 steps,
+	// see TIME_CHECK_MASK in PatternMatchEngine.cc).  When the budget
+	// is exceeded, _time_budget_exceeded is set (and logged once), and
+	// the search TERMINATES gracefully: the permutation loop bails out
+	// and unwinds through the normal backtracking paths.  Default
+	// budget: one hour.  Patterns without unordered links leave the
+	// guard dormant at zero cost.
+	std::chrono::steady_clock::time_point _search_start;
+	std::chrono::nanoseconds _time_budget = std::chrono::hours(1);
+	uint64_t _step_counter = 0;
+	bool _time_budget_exceeded = false;
+	bool _time_guard_enabled = false;
+
+	// -------------------------------------------
 	// Recursive tree comparison algorithm.
 	unsigned int depth; // Recursion depth for tree_compare.
 
@@ -396,6 +416,21 @@ private:
 public:
 	PatternMatchEngine(PatternMatchCallback&);
 	void set_pattern(const Variables&, const Pattern&);
+
+	// Set the wall-clock budget for this search.  Once the budget is
+	// exceeded the search terminates gracefully (and logs that it was
+	// terminated).  Default: one hour.  A zero budget terminates the
+	// search at the first clock check (~2^22 permutation steps in).
+	// Only patterns containing unordered links engage the guard; for
+	// others this is a no-op.
+	void set_time_budget(std::chrono::nanoseconds budget)
+	{
+		_time_budget = budget;
+	}
+
+	// True once the time budget has been exceeded and the search
+	// terminated because of it.
+	bool time_budget_exceeded(void) const { return _time_budget_exceeded; }
 
 	// Examine the locally connected neighborhood for possible
 	// matches.

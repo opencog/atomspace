@@ -57,6 +57,12 @@ using namespace opencog;
 #define DO_LOG(STUFF)
 #endif
 
+// Check the wall clock every 2^22 permutation steps in unorder_compare
+// -- roughly once per second at typical step costs (~4M steps/s); more
+// frequent for fast-failing steps (negligible cost).  See
+// PatternMatchEngine.h for the time-budget guard.
+static constexpr uint64_t TIME_CHECK_MASK = (uint64_t(1) << 22) - 1;
+
 
 #ifdef QDEBUG
 static inline void logmsg(const char * msg, const Handle& h)
@@ -554,6 +560,31 @@ bool PatternMatchEngine::unorder_compare(const PatternTermPtr& ptm,
 #endif
 	do
 	{
+		// Time-budget guard: bail out of the permutation loop promptly.
+		// Restore the odometer state and unwind like any other failure.
+		if (_time_budget_exceeded)
+		{
+			_perm_odo = _perm_podo;
+			_perm_podo = std::move(save_podo);
+			return false;
+		}
+
+		// Count each permutation step, and check the wall clock every
+		// 2^22 steps.  The guard is enabled only for patterns that
+		// contain unordered links (see set_pattern), so patterns without
+		// any pay nothing here.
+		if (_time_guard_enabled and
+		    0 == (++_step_counter & TIME_CHECK_MASK))
+		{
+			if (std::chrono::steady_clock::now() - _search_start > _time_budget)
+			{
+				_time_budget_exceeded = true;
+				logger().error("Pattern search terminated: exceeded the time "
+				               "budget after %lu permutation steps.",
+				               (unsigned long)_step_counter);
+			}
+		}
+
 		bool match = true;
 		solution_push();
 
@@ -3394,6 +3425,30 @@ void PatternMatchEngine::set_pattern(const Variables& v,
 {
 	_variables = &v;
 	_pat = &p;
+
+	// (Re)start the time-budget guard for this search.  The guard only
+	// matters for patterns containing unordered links -- their
+	// permutation spaces are the combinatorial runaway risk; patterns
+	// without any leave the guard dormant at zero cost.  The scan is
+	// sound because addUnorderedLink()/addUnorderedBelow() propagate
+	// _has_any_unordered_link up to every ancestor of an unordered
+	// term, so a clause root's hasUnorderedLink() is true iff its tree
+	// contains one.
+	_time_guard_enabled = false;
+	for (const PatternTermPtr& ptm : p.pmandatory)
+		if (ptm->hasUnorderedLink()) { _time_guard_enabled = true; break; }
+	if (not _time_guard_enabled)
+		for (const PatternTermPtr& ptm : p.absents)
+			if (ptm->hasUnorderedLink()) { _time_guard_enabled = true; break; }
+	if (not _time_guard_enabled)
+		for (const PatternTermPtr& ptm : p.always)
+			if (ptm->hasUnorderedLink()) { _time_guard_enabled = true; break; }
+
+	_step_counter = 0;
+	_time_budget_exceeded = false;
+	if (_time_guard_enabled)
+		_search_start = std::chrono::steady_clock::now();
+
 	init_constraint_domains();
 }
 
