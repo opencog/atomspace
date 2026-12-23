@@ -24,10 +24,11 @@
 
 using namespace opencog;
 
-TypeIndex::TypeIndex(void) :
+TypeIndex::TypeIndex(bool scratch) :
 	_reserved(TYPE_RESERVE_SIZE),
 	_nameserver(nameserver()),
-	_idx(VEC_SIZE)
+	_idx(VEC_SIZE),
+	_scratch(scratch)
 {
 	_num_types = nameserver().getNumberOfClasses();
 	_offset_to_atom = ATOM;

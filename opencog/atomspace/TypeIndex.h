@@ -119,6 +119,7 @@ class TypeIndex
 		int _offset_to_atom;
 		NameServer& _nameserver;
 		mutable std::vector<AtomSet> _idx;
+		bool _scratch;
 
 		static constexpr int TYPE_RESERVE_SIZE = 256;
 
@@ -151,7 +152,8 @@ class TypeIndex
 			return _idx[get_bucket(h)];
 		}
 	public:
-		TypeIndex(void);
+		TypeIndex(bool scratch=false);
+
 		void resize(void) const;
 
 		// Return a Handle, if it's already in the set.
