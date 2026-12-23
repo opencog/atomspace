@@ -128,6 +128,13 @@ class TypeIndex
 		mutable std::vector<AtomSet> _idx;
 		bool _scratch;
 
+		// Dirty-bucket tracking, transient spaces only: _dirty[i] is
+		// set when bucket i gains or loses an atom, and _dirty_list
+		// holds the dirty bucket indices, so clear() visits only
+		// those. Transient spaces are single-threaded: no locks.
+		mutable std::vector<bool> _dirty;
+		mutable std::vector<int> _dirty_list;
+
 		static constexpr int TYPE_RESERVE_SIZE = 256;
 
 		// The pool is used to implement lock striping; each bucket
@@ -158,6 +165,14 @@ class TypeIndex
 		{
 			return _idx[get_bucket(h)];
 		}
+		void mark_dirty(int ibu)
+		{
+			if (not _dirty[ibu])
+			{
+				_dirty[ibu] = true;
+				_dirty_list.push_back(ibu);
+			}
+		}
 	public:
 		TypeIndex(bool scratch=false);
 
@@ -167,19 +182,24 @@ class TypeIndex
 		// Else, return nullptr
 		Handle insertAtom(const Handle& h)
 		{
-			AtomSet& s(get_atom_set(h));
+			int ibu = get_bucket(h);
+			AtomSet& s(_idx[ibu]);
 			TYPE_INDEX_UNIQUE_LOCK(s);
 			auto iter = s.find(h);
 			if (s.end() != iter) return *iter;
 			s.insert(h);
+			if (_scratch) mark_dirty(ibu);
 			return Handle::UNDEFINED;
 		}
 
 		bool removeAtom(const Handle& h)
 		{
-			AtomSet& s(get_atom_set(h));
+			int ibu = get_bucket(h);
+			AtomSet& s(_idx[ibu]);
 			TYPE_INDEX_UNIQUE_LOCK(s);
-			return 1 == s.erase(h);
+			bool removed = (1 == s.erase(h));
+			if (removed and _scratch) mark_dirty(ibu);
+			return removed;
 		}
 
 		Handle findAtom(const Handle& h) const

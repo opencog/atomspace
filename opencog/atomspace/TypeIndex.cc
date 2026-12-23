@@ -28,7 +28,8 @@ TypeIndex::TypeIndex(bool scratch) :
 	_reserved(TYPE_RESERVE_SIZE),
 	_nameserver(nameserver()),
 	_idx(VEC_SIZE),
-	_scratch(scratch)
+	_scratch(scratch),
+	_dirty(scratch ? VEC_SIZE : 0)
 {
 	_num_types = nameserver().getNumberOfClasses();
 	_offset_to_atom = ATOM;
@@ -60,26 +61,37 @@ void TypeIndex::resize(void) const
 	newvec.swap(_idx);
 	_num_types = newsz;
 	DROP_BFL(newvec)
+
+	if (_scratch)
+	{
+		// The swap resets the index to an empty pool; the dirty state
+		// belongs to the old buckets and is dropped with them.
+		_dirty.assign(_reserved * POOL_SIZE, false);
+		_dirty_list.clear();
+	}
 }
 
 void TypeIndex::clear(void)
 {
 	// A transient (scratch) AtomSpace belongs to a single thread: no
 	// BFL barrier is needed, and nothing else can touch the index while
-	// we clear. Clear the buckets in place and keep the pool; the
-	// swap-detach below would construct and destroy 2048 AtomSets per
-	// clear for no benefit.
+	// we clear. Visit only the dirty buckets, in place, and keep the
+	// pool; the swap-detach below would construct and destroy 2048
+	// AtomSets per clear for no benefit.
 	if (_scratch)
 	{
-		for (auto& s : _idx)
+		for (int ibu : _dirty_list)
 		{
+			AtomSet& s(_idx[ibu]);
 			for (auto& h : s)
 			{
 				h->_atom_space = nullptr;
 				h->remove();
 			}
 			s.clear();
+			_dirty[ibu] = false;
 		}
+		_dirty_list.clear();
 		return;
 	}
 

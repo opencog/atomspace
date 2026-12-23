@@ -45,6 +45,7 @@ public:
 	void test_null_parent(void);
 	void test_get_returns_clean_space(void);
 	void test_transient_add_clear_reuse(void);
+	void test_transient_dirty_bucket_tracking(void);
 };
 
 // get() must return the same space for the same parent, in the same
@@ -204,6 +205,41 @@ void ScratchSpacePoolUTest::test_transient_add_clear_reuse(void)
 	Handle again = scratch->add_atom(createNode(CONCEPT_NODE, "pool-reuse-2"));
 	TS_ASSERT(again);
 	TS_ASSERT(scratch->get_atom(again));
+}
+
+// Dirty-bucket tracking: atoms added to a transient space must be
+// found and cleared via the dirty-bucket list; the dirty state must
+// reset so later add/clear cycles still work.
+void ScratchSpacePoolUTest::test_transient_dirty_bucket_tracking(void)
+{
+	AtomSpacePtr parent = createAtomSpace();
+	AtomSpacePtr scratch = ScratchSpacePool::get(parent);
+
+	// Atoms of two types: they hash into different buckets.
+	Handle n1 = scratch->add_atom(createNode(CONCEPT_NODE, "dirty-a"));
+	Handle n2 = scratch->add_atom(createNode(CONCEPT_NODE, "dirty-b"));
+	Handle l = scratch->add_link(LIST_LINK, HandleSeq({n1, n2}));
+	TS_ASSERT(scratch->get_atom(n1));
+	TS_ASSERT(scratch->get_atom(n2));
+	TS_ASSERT(scratch->get_atom(l));
+
+	// Clear: all gone, all orphaned.
+	scratch->clear();
+	TS_ASSERT(not scratch->get_atom(n1));
+	TS_ASSERT(not scratch->get_atom(n2));
+	TS_ASSERT(not scratch->get_atom(l));
+	TS_ASSERT(nullptr == n1->getAtomSpace());
+	TS_ASSERT(nullptr == n2->getAtomSpace());
+	TS_ASSERT(nullptr == l->getAtomSpace());
+
+	// A second clear, with nothing dirty: a no-op, no crash.
+	scratch->clear();
+
+	// The dirty state reset: a later add/clear cycle still works.
+	Handle n3 = scratch->add_atom(createNode(CONCEPT_NODE, "dirty-c"));
+	TS_ASSERT(scratch->get_atom(n3));
+	scratch->clear();
+	TS_ASSERT(not scratch->get_atom(n3));
 }
 
 // ======================THE END============================
