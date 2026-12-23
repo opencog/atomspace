@@ -90,7 +90,7 @@ TermMatchMixin::~TermMatchMixin()
 AtomSpace* TermMatchMixin::get_temp_aspace(void)
 {
 	if (nullptr == _temp_aspace)
-		_temp_aspace = createAtomSpace(AtomSpaceCast(_as));
+		_temp_aspace = createAtomSpace(_as, true);
 
 	return _temp_aspace.get();
 }

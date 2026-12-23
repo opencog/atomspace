@@ -353,8 +353,7 @@ HandleSet JoinLink::principals(AtomSpace* as,
 
 	// If we are here, the expression had variables in it.
 	// Perform a search to ground those.
-	AtomSpacePtr scratch = createAtomSpace(as);
-	scratch->set_copy_on_write();
+	AtomSpacePtr scratch = createAtomSpace(as, true);
 	Handle meet = scratch->add_atom(_meet);
 	ValuePtr vp = meet->execute();
 	scratch->clear();
@@ -611,8 +610,7 @@ HandleSet JoinLink::constrain(AtomSpace* as, bool silent,
                               Traverse& trav) const
 {
 	HandleSet rejects;
-	AtomSpacePtr scratch = createAtomSpace(as);
-	scratch->set_copy_on_write();
+	AtomSpacePtr scratch = createAtomSpace(as, true);
 
 	for (const Handle& h : trav.containers)
 	{

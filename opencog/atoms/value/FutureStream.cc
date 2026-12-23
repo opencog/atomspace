@@ -82,8 +82,7 @@ void FutureStream::init(void)
 		}
 	}
 
-	_scratch = createAtomSpace(_formula[0]->getAtomSpace());
-	_scratch->set_copy_on_write();
+	_scratch = createAtomSpace(_formula[0]->getAtomSpace(), true);
 }
 
 FutureStream::~FutureStream()

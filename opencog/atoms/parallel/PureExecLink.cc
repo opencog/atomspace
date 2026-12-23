@@ -88,8 +88,7 @@ ValuePtr PureExecLink::execute(AtomSpace* as,
 		// If we don't have a context to run in, create a scratch space.
 		if (nullptr == ctxt)
 		{
-			scratch = createAtomSpace(as);
-			scratch->set_copy_on_write();
+			scratch = createAtomSpace(as, true);
 			ctxt = scratch.get();
 		}
 

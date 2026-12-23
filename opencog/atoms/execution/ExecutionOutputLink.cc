@@ -112,7 +112,7 @@ bool ExecutionOutputLink::bevaluate(AtomSpace* as, bool silent)
 ///
 ValuePtr ExecutionOutputLink::execute(AtomSpace* as, bool silent)
 {
-	AtomSpacePtr scratch = createAtomSpace(as);
+	AtomSpacePtr scratch = createAtomSpace(as, true);
 
 	ValuePtr vp(execute_once(as, scratch.get(), silent));
 

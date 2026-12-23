@@ -109,8 +109,7 @@ void GroupByValue::init_schema(void)
 	// Scratch space in which temporaries are evaluated. It overlays
 	// the AtomSpace in which the schema lives, and thus the schema has
 	// access to this, to use as context.
-	_scratch = createAtomSpace(_schema->getAtomSpace());
-	_scratch->set_copy_on_write();
+	_scratch = createAtomSpace(_schema->getAtomSpace(), true);
 }
 
 // ==============================================================
