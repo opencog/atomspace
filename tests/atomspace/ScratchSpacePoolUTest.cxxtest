@@ -44,6 +44,7 @@ public:
 	void test_thread_exit_cleanup(void);
 	void test_null_parent(void);
 	void test_get_returns_clean_space(void);
+	void test_transient_add_clear_reuse(void);
 };
 
 // get() must return the same space for the same parent, in the same
@@ -169,6 +170,40 @@ void ScratchSpacePoolUTest::test_get_returns_clean_space(void)
 	TS_ASSERT_EQUALS(scratch.get(), again.get());
 	Handle gone = scratch->get_atom(temp);
 	TS_ASSERT(not gone);
+}
+
+// A transient space must survive repeated add/clear cycles with its
+// type-index pool intact: after clear() the space is empty, the
+// cleared atoms are orphaned and unhooked from the incoming sets they
+// were part of, and re-adding works and is findable.
+void ScratchSpacePoolUTest::test_transient_add_clear_reuse(void)
+{
+	AtomSpacePtr parent = createAtomSpace();
+	AtomSpacePtr scratch = ScratchSpacePool::get(parent);
+
+	Handle node = scratch->add_atom(createNode(CONCEPT_NODE, "pool-reuse"));
+	Handle link = scratch->add_link(LIST_LINK, HandleSeq({node}));
+	TS_ASSERT(scratch->get_atom(node));
+	TS_ASSERT(scratch->get_atom(link));
+
+	scratch->clear();
+
+	// The space is empty ...
+	TS_ASSERT(not scratch->get_atom(node));
+	TS_ASSERT(not scratch->get_atom(link));
+
+	// ... the atoms are orphaned; adoption by another space depends
+	// on this ...
+	TS_ASSERT(nullptr == node->getAtomSpace());
+	TS_ASSERT(nullptr == link->getAtomSpace());
+
+	// ... and the link was unhooked from the node's incoming set.
+	TS_ASSERT(0 == node->getIncomingSetSize());
+
+	// Re-adding works and is findable.
+	Handle again = scratch->add_atom(createNode(CONCEPT_NODE, "pool-reuse-2"));
+	TS_ASSERT(again);
+	TS_ASSERT(scratch->get_atom(again));
 }
 
 // ======================THE END============================

@@ -64,13 +64,30 @@ void TypeIndex::resize(void) const
 
 void TypeIndex::clear(void)
 {
+	// A transient (scratch) AtomSpace belongs to a single thread: no
+	// BFL barrier is needed, and nothing else can touch the index while
+	// we clear. Clear the buckets in place and keep the pool; the
+	// swap-detach below would construct and destroy 2048 AtomSets per
+	// clear for no benefit.
+	if (_scratch)
+	{
+		for (auto& s : _idx)
+		{
+			for (auto& h : s)
+			{
+				h->_atom_space = nullptr;
+				h->remove();
+			}
+			s.clear();
+		}
+		return;
+	}
+
 	std::vector<AtomSet> dead(_reserved * POOL_SIZE);
 
 	// The BFL barrier drains in-flight bucket operations before the
-	// old pool is detached and cleaned up. A scratch AtomSpace belongs
-	// to a single thread, so there is nothing to drain; skip the
-	// barrier for it.
-	if (not _scratch) GET_BFL(_idx);
+	// old pool is detached and cleaned up.
+	GET_BFL(_idx);
 
 	dead.swap(_idx);
 
@@ -81,7 +98,7 @@ void TypeIndex::clear(void)
 			h->_atom_space = nullptr;
 	}
 
-	if (not _scratch) DROP_BFL(dead);
+	DROP_BFL(dead);
 
 	// Do the final cleanup after releasing the lock. This enables
 	// the very unlikely situation of having other threads start
