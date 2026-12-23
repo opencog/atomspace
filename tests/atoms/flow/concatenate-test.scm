@@ -50,6 +50,23 @@
 		(LinkValue (Concept "a") (Concept "b") (Concept "c") (Concept "b"))))
 
 ; -------------------------------------------------------------
+; No typespec, atom input: flatten a list-of-lists into a List.
+; The output is an atom List of the same type as the input.
+
+(define flat-no-typespec
+	(Concatenate
+		(List
+			(List (Concept "a") (Concept "b"))
+			(List (Concept "c") (Concept "b")))))
+
+(define flat-ns (cog-execute! flat-no-typespec))
+(format #t "flat no-typespec is ~A" flat-ns)
+
+(test-assert "flat no-typespec"
+	(equal? flat-ns
+		(List (Concept "a") (Concept "b") (Concept "c") (Concept "b"))))
+
+; -------------------------------------------------------------
 
 (test-end tname)
 (opencog-test-end)
