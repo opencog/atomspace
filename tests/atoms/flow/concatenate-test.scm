@@ -67,6 +67,21 @@
 		(List (Concept "a") (Concept "b") (Concept "c") (Concept "b"))))
 
 ; -------------------------------------------------------------
+; Atom typespec + value input: flatten a LinkValue into a SetLink.
+
+(define flat-set-val
+	(Concatenate
+		(Type 'SetLink)
+		(ValueOf (Anchor "rock") (Predicate "key"))))
+
+(define flat-sv (cog-execute! flat-set-val))
+(format #t "flat set-val is ~A" flat-sv)
+
+(test-assert "flat set-val"
+	(equal? flat-sv
+		(Set (Concept "b") (Concept "c") (Concept "a") (Concept "b"))))
+
+; -------------------------------------------------------------
 
 (test-end tname)
 (opencog-test-end)

@@ -102,6 +102,18 @@ ValuePtr ConcatenateLink::rewrap_v(AtomSpace* as, const ValuePtr& vp)
 		else
 			vseq.push_back(vli);
 	}
+	// If the output type is an atom link (e.g. SetLink), copy the
+	// flattened contents into it.
+	if (_out_is_link)
+	{
+		HandleSeq hs;
+		hs.reserve(vseq.size());
+		for (const ValuePtr& v : vseq)
+			if (v->is_atom())
+				hs.push_back(HandleCast(v));
+		return as->add_link(_out_type, std::move(hs));
+	}
+
 	return valueserver().create(_out_type, std::move(vseq));
 }
 
