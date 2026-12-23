@@ -1134,6 +1134,16 @@ bool InitiateSearchMixin::search_loop(PatternMatchCallback& pmc,
 		while (0 < _issued_stack.size()) _issued_stack.pop();
 		_issued.clear();
 		_issued.insert(_root);
+
+		// Drain the choice-traversal state as well.  Some search-exit
+		// paths complete without performing a final restore of the
+		// choice stack, so leftover entries would otherwise accumulate
+		// across searches, growing without bound (observed reaching a
+		// depth of 200+ in RecursiveTest).  Clearing here gives every
+		// search a clean start, matching how _issued is reset per search.
+		while (0 < _choice_stack.size()) _choice_stack.pop();
+		_next_choices.clear();
+
 		for (const Handle& h : _search_set)
 		{
 			DO_LOG({LAZY_LOG_FINE << dbg_banner
