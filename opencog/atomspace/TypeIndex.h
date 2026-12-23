@@ -94,8 +94,15 @@ struct AtomSet : AtomHanSet
 	{}
 };
 
-#define TYPE_INDEX_SHARED_LOCK(s) std::shared_lock<std::shared_mutex> lck(s._mtx);
-#define TYPE_INDEX_UNIQUE_LOCK(s) std::unique_lock<std::shared_mutex> lck(s._mtx);
+// Transient (scratch) spaces are accessed from a single thread only,
+// so their bucket locks are pointless overhead; skip them. The
+// defer-then-lock form keeps the lock scoped to the critical section.
+#define TYPE_INDEX_SHARED_LOCK(s) \
+	std::shared_lock<std::shared_mutex> lck((s)._mtx, std::defer_lock); \
+	if (not _scratch) lck.lock();
+#define TYPE_INDEX_UNIQUE_LOCK(s) \
+	std::unique_lock<std::shared_mutex> lck((s)._mtx, std::defer_lock); \
+	if (not _scratch) lck.lock();
 
 /**
  * Implements a vector of AtomSets; each AtomSet is a hash table of
