@@ -24,6 +24,7 @@
 
 #include <opencog/atoms/atom_types/atom_types.h>
 #include <opencog/atomspace/AtomSpace.h>
+#include <opencog/atomspace/ScratchSpacePool.h>
 #include <opencog/atoms/grant/DefineLink.h>
 #include <opencog/atoms/scope/LambdaLink.h>
 #include <opencog/atoms/value/BoolValue.h>
@@ -112,7 +113,10 @@ bool ExecutionOutputLink::bevaluate(AtomSpace* as, bool silent)
 ///
 ValuePtr ExecutionOutputLink::execute(AtomSpace* as, bool silent)
 {
-	AtomSpacePtr scratch = createAtomSpace(as, true);
+	// Pooled scratch space: it may hold temporaries from an earlier
+	// call on this thread, so start clean.
+	AtomSpacePtr scratch = ScratchSpacePool::get(as);
+	scratch->clear();
 
 	ValuePtr vp(execute_once(as, scratch.get(), silent));
 
@@ -130,6 +134,8 @@ ValuePtr ExecutionOutputLink::execute(AtomSpace* as, bool silent)
 	if (res->is_executable())
 		vp = res->execute(scratch.get(), silent);
 
+	// Clear before handing the pooled space back, so this call's
+	// temporaries do not linger for later upward walks or the next user.
 	scratch->clear();
 
 	if (vp and vp->is_atom())

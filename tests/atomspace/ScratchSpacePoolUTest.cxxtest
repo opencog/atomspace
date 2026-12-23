@@ -42,6 +42,7 @@ public:
 	void test_cow_protection(void);
 	void test_thread_local(void);
 	void test_thread_exit_cleanup(void);
+	void test_null_parent(void);
 };
 
 // get() must return the same space for the same parent, in the same
@@ -136,6 +137,18 @@ void ScratchSpacePoolUTest::test_thread_exit_cleanup(void)
 
 	// The thread's killer dtor has run; the space has been released.
 	TS_ASSERT(weak_scratch.expired());
+}
+
+// A null parent must yield a parentless scratch space, not crash, and
+// repeated calls must return the same space.
+void ScratchSpacePoolUTest::test_null_parent(void)
+{
+	AtomSpacePtr scratch = ScratchSpacePool::get((AtomSpace*)nullptr);
+	TS_ASSERT(scratch != nullptr);
+	TS_ASSERT(scratch->getEnviron().empty());
+
+	AtomSpacePtr again = ScratchSpacePool::get((AtomSpace*)nullptr);
+	TS_ASSERT_EQUALS(scratch.get(), again.get());
 }
 
 // ======================THE END============================

@@ -70,6 +70,12 @@ public:
 	/// thread gets its own space; do not share the returned pointer
 	/// across threads.
 	static AtomSpacePtr get(const AtomSpacePtr& parent);
+
+	/// Raw-pointer form of get(). A null `parent` yields a parentless
+	/// scratch space, matching what createAtomSpace(nullptr, true)
+	/// does. A non-null `parent` must be shared_ptr-managed, exactly
+	/// as EvaluatorPool assumes.
+	static AtomSpacePtr get(AtomSpace* parent);
 };
 
 /** @}*/

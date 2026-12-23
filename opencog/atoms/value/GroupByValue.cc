@@ -22,6 +22,7 @@
 #include <opencog/atoms/value/ValueFactory.h>
 #include <opencog/atoms/value/VoidValue.h>
 #include <opencog/atomspace/AtomSpace.h>
+#include <opencog/atomspace/ScratchSpacePool.h>
 #include <opencog/util/exceptions.h>
 
 #include <stdexcept>
@@ -108,8 +109,10 @@ void GroupByValue::init_schema(void)
 
 	// Scratch space in which temporaries are evaluated. It overlays
 	// the AtomSpace in which the schema lives, and thus the schema has
-	// access to this, to use as context.
-	_scratch = createAtomSpace(_schema->getAtomSpace(), true);
+	// access to this, to use as context. Taken from the pool: it may
+	// hold temporaries from an earlier use on this thread, and eval_key()
+	// clears it before use.
+	_scratch = ScratchSpacePool::get(_schema->getAtomSpace());
 }
 
 // ==============================================================

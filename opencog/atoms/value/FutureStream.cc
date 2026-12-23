@@ -25,6 +25,7 @@
 #include <opencog/atoms/value/ValueFactory.h>
 #include <opencog/atoms/base/Atom.h>
 #include <opencog/atomspace/AtomSpace.h>
+#include <opencog/atomspace/ScratchSpacePool.h>
 
 using namespace opencog;
 
@@ -82,7 +83,9 @@ void FutureStream::init(void)
 		}
 	}
 
-	_scratch = createAtomSpace(_formula[0]->getAtomSpace(), true);
+	// Taken from the pool: it may hold temporaries from an earlier use
+	// on this thread, and update() clears it before use.
+	_scratch = ScratchSpacePool::get(_formula[0]->getAtomSpace());
 }
 
 FutureStream::~FutureStream()

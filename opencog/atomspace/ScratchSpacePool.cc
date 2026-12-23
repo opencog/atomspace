@@ -56,4 +56,15 @@ AtomSpacePtr ScratchSpacePool::get(const AtomSpacePtr& parent)
 	return scratch;
 }
 
+AtomSpacePtr ScratchSpacePool::get(AtomSpace* parent)
+{
+	// Null-safe: a null parent yields a parentless scratch space, as
+	// createAtomSpace(nullptr, true) does. A non-null parent is wrapped
+	// for the issued-map key, which requires it to be managed by a
+	// shared_ptr, exactly as EvaluatorPool assumes.
+	AtomSpacePtr p;
+	if (nullptr != parent) p = AtomSpaceCast(parent);
+	return get(p);
+}
+
 /* ===================== END OF FILE ===================== */

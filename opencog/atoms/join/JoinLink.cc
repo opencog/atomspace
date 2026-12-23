@@ -29,6 +29,7 @@
 #include <opencog/atoms/signature/TypeUtils.h>
 #include <opencog/atoms/value/LinkValue.h>
 #include <opencog/atomspace/AtomSpace.h>
+#include <opencog/atomspace/ScratchSpacePool.h>
 
 #include "JoinLink.h"
 
@@ -353,7 +354,12 @@ HandleSet JoinLink::principals(AtomSpace* as,
 
 	// If we are here, the expression had variables in it.
 	// Perform a search to ground those.
-	AtomSpacePtr scratch = createAtomSpace(as, true);
+	// Pooled scratch space: clear before use, since it may hold
+	// temporaries from an earlier call on this thread; and clear again
+	// after the meet runs, so the _meet atom and its graph links do not
+	// linger in the shared space for the join's later upward walks.
+	AtomSpacePtr scratch = ScratchSpacePool::get(as);
+	scratch->clear();
 	Handle meet = scratch->add_atom(_meet);
 	ValuePtr vp = meet->execute();
 	scratch->clear();
@@ -610,7 +616,11 @@ HandleSet JoinLink::constrain(AtomSpace* as, bool silent,
                               Traverse& trav) const
 {
 	HandleSet rejects;
-	AtomSpacePtr scratch = createAtomSpace(as, true);
+	// Pooled scratch space: clear before use (it may hold temporaries
+	// from an earlier call), and clear again at the end, so the topper
+	// atoms do not linger in the shared space.
+	AtomSpacePtr scratch = ScratchSpacePool::get(as);
+	scratch->clear();
 
 	for (const Handle& h : trav.containers)
 	{

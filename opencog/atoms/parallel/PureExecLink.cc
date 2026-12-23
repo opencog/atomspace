@@ -24,6 +24,7 @@
 #include <opencog/atoms/parallel/PureExecLink.h>
 #include <opencog/atoms/value/LinkValue.h>
 #include <opencog/atomspace/AtomSpace.h>
+#include <opencog/atomspace/ScratchSpacePool.h>
 
 using namespace opencog;
 
@@ -85,10 +86,13 @@ ValuePtr PureExecLink::execute(AtomSpace* as,
 			continue;
 		}
 
-		// If we don't have a context to run in, create a scratch space.
+		// If we don't have a context to run in, use the pooled
+		// scratch space. It may hold temporaries from an earlier call
+		// on this thread, so start clean.
 		if (nullptr == ctxt)
 		{
-			scratch = createAtomSpace(as, true);
+			scratch = ScratchSpacePool::get(as);
+			scratch->clear();
 			ctxt = scratch.get();
 		}
 
