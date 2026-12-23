@@ -70,8 +70,13 @@ ValuePtr ConcatenateLink::rewrap_h(AtomSpace* as, const Handle& base)
 	// ConcatenateLink was reused with a differently-typed argument,
 	// and raced when two threads executed the same atom concurrently.
 	Type out_type = _out_type;
-	if (not _have_typespec) out_type = base->get_type();
-	if (_out_is_link)
+	bool out_is_link = _out_is_link;
+	if (not _have_typespec)
+	{
+		out_type = base->get_type();
+		out_is_link = true;
+	}
+	if (out_is_link)
 		return as->add_link(out_type, std::move(oset));
 	return valueserver().create(out_type, std::move(oset));
 }
