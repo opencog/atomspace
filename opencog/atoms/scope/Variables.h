@@ -88,6 +88,8 @@ struct Variables : public FreeVariables
 	bool operator==(const Variables& other) const;
 
 	// Comparison operators. Convenient to define containers of Variables
+	// NB: < orders by varseq, so it is not consistent with == (alpha-
+	// equivalence): it distinguishes variables that == treats as equal.
 	bool operator<(const Variables& other) const;
 
 	// Return true if the variable `othervar` in `other` is
