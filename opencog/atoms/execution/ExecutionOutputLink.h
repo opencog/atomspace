@@ -37,6 +37,12 @@ class ExecutionOutputLink : public FunctionLink
 {
 private:
 	ValuePtr execute_once(AtomSpace* as, AtomSpace* scratch, bool silent=false);
+	void cache_reduction(void);
+
+	// The beta-reduced form of the schema, cached at construction for
+	// LAMBDA schemas; UNDEFINED otherwise. Write-once, hence thread-safe
+	// to read, and not part of the content hash.
+	Handle _reduced_expr;
 
 protected:
 	void check_schema(const Handle& schema) const;

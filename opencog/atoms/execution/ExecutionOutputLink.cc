@@ -69,6 +69,7 @@ ExecutionOutputLink::ExecutionOutputLink(HandleSeq&& oset, Type t)
 		        size());
 
 	check_schema(_outgoing[0]);
+	cache_reduction();
 }
 
 ExecutionOutputLink::ExecutionOutputLink(const Handle& schema,
@@ -76,6 +77,32 @@ ExecutionOutputLink::ExecutionOutputLink(const Handle& schema,
 	: FunctionLink({schema, args}, EXECUTION_OUTPUT_LINK)
 {
 	check_schema(schema);
+	cache_reduction();
+}
+
+/// Cache the beta-reduced form of a LAMBDA schema, syntactically: the
+/// arguments are plugged in as-is, not executed first. For shim and
+/// plain-atom arguments that matches what execute_once() substitutes;
+/// executable arguments are the known difference.
+void ExecutionOutputLink::cache_reduction(void)
+{
+	const Handle& schema(_outgoing[0]);
+	if (LAMBDA_LINK != schema->get_type()) return;
+
+	ScopeLinkPtr slp(ScopeLinkCast(schema));
+	Handle body(slp->get_body());
+	Variables vars(slp->get_variables());
+	const Handle& args(_outgoing[1]);
+	const HandleSeq& oset(LIST_LINK == args->get_type() ?
+		args->getOutgoingSet() : HandleSeq{args});
+
+	// The substitution is range-checked: with fewer arguments than
+	// variables it throws. The generic path throws the same way at
+	// execute time, so this only skips caching for ungrounded formula
+	// fragments (e.g. a query clause awaiting its grounding).
+	if (oset.size() < vars.size()) return;
+
+	_reduced_expr = vars.substitute_nocheck(body, oset);
 }
 
 bool ExecutionOutputLink::bevaluate(AtomSpace* as, bool silent)
@@ -113,6 +140,11 @@ bool ExecutionOutputLink::bevaluate(AtomSpace* as, bool silent)
 ///
 ValuePtr ExecutionOutputLink::execute(AtomSpace* as, bool silent)
 {
+	// Cached beta-reduction: execute the reduced expression directly,
+	// without the per-call overlay, interning, or adoption.
+	if (nullptr != _reduced_expr)
+		return _reduced_expr->execute(as, silent);
+
 	// Pooled scratch space; get() returns it guaranteed empty.
 	AtomSpacePtr scratch = ScratchSpacePool::get(as);
 
