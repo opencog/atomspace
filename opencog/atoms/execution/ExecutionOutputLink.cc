@@ -113,10 +113,8 @@ bool ExecutionOutputLink::bevaluate(AtomSpace* as, bool silent)
 ///
 ValuePtr ExecutionOutputLink::execute(AtomSpace* as, bool silent)
 {
-	// Pooled scratch space: it may hold temporaries from an earlier
-	// call on this thread, so start clean.
+	// Pooled scratch space; get() returns it guaranteed empty.
 	AtomSpacePtr scratch = ScratchSpacePool::get(as);
-	scratch->clear();
 
 	ValuePtr vp(execute_once(as, scratch.get(), silent));
 
@@ -133,10 +131,6 @@ ValuePtr ExecutionOutputLink::execute(AtomSpace* as, bool silent)
 	Handle res(HandleCast(vp));
 	if (res->is_executable())
 		vp = res->execute(scratch.get(), silent);
-
-	// Clear before handing the pooled space back, so this call's
-	// temporaries do not linger for later upward walks or the next user.
-	scratch->clear();
 
 	if (vp and vp->is_atom())
 		return as->add_atom(HandleCast(vp));

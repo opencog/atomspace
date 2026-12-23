@@ -45,14 +45,26 @@ AtomSpacePtr ScratchSpacePool::get(const AtomSpacePtr& parent)
 	static thread_local scratch_dtor killer;
 
 	auto it = issued.find(parent);
-	if (it != issued.end()) return it->second;
+	AtomSpacePtr scratch;
+	if (it != issued.end())
+		scratch = it->second;
+	else
+	{
+		// First use on this thread for this parent: create the transient
+		// scratch space. Transient means copy-on-write over the parent, and
+		// the type index is flagged as scratch (its clear() skips the BFL
+		// lock barrier).
+		scratch = createAtomSpace(parent.get(), true);
+		issued[parent] = scratch;
+	}
 
-	// First use on this thread for this parent: create the transient
-	// scratch space. Transient means copy-on-write over the parent, and
-	// the type index is flagged as scratch (its clear() skips the BFL
-	// lock barrier).
-	AtomSpacePtr scratch = createAtomSpace(parent.get(), true);
-	issued[parent] = scratch;
+	// Guaranteed-empty handout: clear out anything a previous use left
+	// behind, so the caller always receives a clean space. Callers do
+	// not need to clear before use. A caller that adds atoms which must
+	// not be visible to a later graph walk within the same execution is
+	// still responsible for clearing after its use (see
+	// JoinLink::principals); otherwise the next get() clears it anyway.
+	scratch->clear();
 	return scratch;
 }
 

@@ -87,12 +87,10 @@ ValuePtr PureExecLink::execute(AtomSpace* as,
 		}
 
 		// If we don't have a context to run in, use the pooled
-		// scratch space. It may hold temporaries from an earlier call
-		// on this thread, so start clean.
+		// scratch space; get() returns it guaranteed empty.
 		if (nullptr == ctxt)
 		{
 			scratch = ScratchSpacePool::get(as);
-			scratch->clear();
 			ctxt = scratch.get();
 		}
 

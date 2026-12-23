@@ -57,18 +57,22 @@ namespace opencog
  * destroyed when the thread exits.
  *
  * The returned space is transient: copy-on-write over the parent, and
- * flagged as scratch in its type index. The pool hands out the space
- * as-is; if the previous use left temporaries in it, the caller is
- * responsible for clearing it before use.
+ * flagged as scratch in its type index. get() clears the space before
+ * returning it, so the caller always receives a guaranteed-empty space
+ * and need not clear it before use. A caller that adds atoms which must
+ * not be visible to a later graph walk within the same execution is
+ * still responsible for clearing after its use (see
+ * JoinLink::principals); otherwise the next get() clears it anyway.
  */
 class ScratchSpacePool
 {
 public:
 	/// Return this thread's scratch AtomSpace overlaying `parent`,
 	/// creating it on first use. The space is cached for the lifetime
-	/// of the thread, per parent. Not thread-safe across threads: each
-	/// thread gets its own space; do not share the returned pointer
-	/// across threads.
+	/// of the thread, per parent. The returned space is guaranteed
+	/// empty: get() clears it before returning it. Not thread-safe
+	/// across threads: each thread gets its own space; do not share the
+	/// returned pointer across threads.
 	static AtomSpacePtr get(const AtomSpacePtr& parent);
 
 	/// Raw-pointer form of get(). A null `parent` yields a parentless

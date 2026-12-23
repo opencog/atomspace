@@ -43,6 +43,7 @@ public:
 	void test_thread_local(void);
 	void test_thread_exit_cleanup(void);
 	void test_null_parent(void);
+	void test_get_returns_clean_space(void);
 };
 
 // get() must return the same space for the same parent, in the same
@@ -149,6 +150,25 @@ void ScratchSpacePoolUTest::test_null_parent(void)
 
 	AtomSpacePtr again = ScratchSpacePool::get((AtomSpace*)nullptr);
 	TS_ASSERT_EQUALS(scratch.get(), again.get());
+}
+
+// get() must return a guaranteed-empty space: a temporary left behind
+// by a previous use must not survive the next get().
+void ScratchSpacePoolUTest::test_get_returns_clean_space(void)
+{
+	AtomSpacePtr parent = createAtomSpace();
+	AtomSpacePtr scratch = ScratchSpacePool::get(parent);
+
+	// Leave a temporary behind.
+	Handle temp = scratch->add_atom(createNode(CONCEPT_NODE, "pool-temp"));
+	TS_ASSERT(scratch->get_atom(temp));
+
+	// The next get() returns the same space, but cleared: the
+	// temporary is gone.
+	AtomSpacePtr again = ScratchSpacePool::get(parent);
+	TS_ASSERT_EQUALS(scratch.get(), again.get());
+	Handle gone = scratch->get_atom(temp);
+	TS_ASSERT(not gone);
 }
 
 // ======================THE END============================

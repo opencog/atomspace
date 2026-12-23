@@ -354,12 +354,13 @@ HandleSet JoinLink::principals(AtomSpace* as,
 
 	// If we are here, the expression had variables in it.
 	// Perform a search to ground those.
-	// Pooled scratch space: clear before use, since it may hold
-	// temporaries from an earlier call on this thread; and clear again
-	// after the meet runs, so the _meet atom and its graph links do not
-	// linger in the shared space for the join's later upward walks.
+	// Pooled scratch space; get() returns it guaranteed empty. The
+	// post-use clear below is still required: the _meet atom and its
+	// graph links must not linger in the shared space, or the join's
+	// later upward walks (principal_filter/find_top) will see them.
+	// Those walks run after this function returns, with no get() call
+	// in between, so get()'s clear does not cover them.
 	AtomSpacePtr scratch = ScratchSpacePool::get(as);
-	scratch->clear();
 	Handle meet = scratch->add_atom(_meet);
 	ValuePtr vp = meet->execute();
 	scratch->clear();
@@ -616,11 +617,11 @@ HandleSet JoinLink::constrain(AtomSpace* as, bool silent,
                               Traverse& trav) const
 {
 	HandleSet rejects;
-	// Pooled scratch space: clear before use (it may hold temporaries
-	// from an earlier call), and clear again at the end, so the topper
-	// atoms do not linger in the shared space.
+	// Pooled scratch space; get() returns it guaranteed empty. No
+	// clear is needed here afterwards: nothing reads this space after
+	// this function (replace() works off the Traverse data), and the
+	// next get() clears it anyway.
 	AtomSpacePtr scratch = ScratchSpacePool::get(as);
-	scratch->clear();
 
 	for (const Handle& h : trav.containers)
 	{
@@ -672,8 +673,6 @@ HandleSet JoinLink::constrain(AtomSpace* as, bool silent,
 			}
 		}
 	}
-
-	scratch->clear();
 
 	// Remove the rejects
 	HandleSet accept;
