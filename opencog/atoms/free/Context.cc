@@ -93,21 +93,27 @@ bool Context::operator==(const Context& other) const
 {
 	return (quotation == other.quotation)
 		and ohs_content_eq(shadow, other.shadow)
-		and // only look at scope variables if both care about it
-		(not store_scope_variables or not other.store_scope_variables or
-		 scope_variables == other.scope_variables);
+		// The store flag is part of identity: a context that records
+		// scope variables is not equal to one that does not, even when
+		// the rest matches.  Scope variables are compared only when both
+		// store them, since a non-storing context's stack is empty by
+		// omission rather than by content.  Including the flag keeps ==
+		// a proper equivalence relation; without it, == is non-transitive.
+		and store_scope_variables == other.store_scope_variables
+		and (not store_scope_variables
+		     or scope_variables == other.scope_variables);
 }
 
 bool Context::operator<(const Context& other) const
 {
-	// Lexicographic order over (quotation, shadow, scope_variables),
-	// kept consistent with operator== above. The scope variables are
-	// compared only when both contexts store them; otherwise they carry
-	// no information and are treated as equal. Do not add a standalone
-	// `or not store_scope_variables or not other...` disjunct: it
-	// would make the whole expression true -- even for a < a --
-	// whenever either context does not store scope variables,
-	// breaking irreflexivity (and hence any strict weak ordering).
+	// Lexicographic order over (quotation, shadow, store flag,
+	// scope_variables), kept consistent with operator== above. The store
+	// flag is part of the order, so contexts that differ in whether they
+	// store scope variables are never equivalent. Scope variables are
+	// compared only when both store them, since a non-storing context's
+	// stack is empty by omission rather than by content. This keeps
+	// operator< a strict weak ordering, and operator== is exactly the
+	// equivalence relation it induces.
 	if (quotation < other.quotation)
 		return true;
 	if (other.quotation < quotation)
@@ -119,9 +125,14 @@ bool Context::operator<(const Context& other) const
 	if (other.shadow < shadow)
 		return false;
 
-	// Quotation and shadow are equivalent. Compare scope variables only
-	// if both contexts store them.
-	if (store_scope_variables and other.store_scope_variables)
+	// Quotation and shadow are equivalent. Order by the store flag
+	// (false sorts before true) so that mixed-flag contexts are never
+	// equivalent.
+	if (store_scope_variables != other.store_scope_variables)
+		return not store_scope_variables;
+
+	// Same store flag. Compare scope variables only when both store them.
+	if (store_scope_variables)
 		return scope_variables < other.scope_variables;
 
 	return false;

@@ -1,0 +1,143 @@
+/*
+ * tests/atoms/free/ContextUTest.cxxtest
+ *
+ * Copyright (C) 2026 OpenCog Foundation
+ * All Rights Reserved
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License v3 as
+ * published by the Free Software Foundation and including the exceptions
+ * at http://opencog.org/wiki/Licenses
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ */
+
+#include <vector>
+
+#include <opencog/atoms/free/Context.h>
+#include <opencog/atomspace/AtomSpace.h>
+#include <cxxtest/TestSuite.h>
+
+using namespace opencog;
+
+class ContextUTest: public CxxTest::TestSuite
+{
+private:
+	AtomSpace as;
+	Handle X;
+
+public:
+	ContextUTest(void) {}
+
+	void setUp(void);
+
+	void test_mixed_store_flag();
+	void test_eq_is_equivalence();
+	void test_order_is_strict_weak();
+};
+
+void ContextUTest::setUp(void)
+{
+	X = as.add_node(VARIABLE_NODE, "$X");
+}
+
+// A context that stores scope variables is not equal to one that does
+// not, even when quotation and shadow match.  Previously the store flag
+// was skipped whenever either side did not store, which made == and <
+// non-transitive: a(store=T) == b(store=F) and b(store=F) == c(store=T)
+// while a != c.  The store flag is now part of the comparison.
+//
+// NOTE: scope_variables are distinguished here by stack SIZE, not by
+// variable name.  Variables::is_equal() compares variable declarations
+// by type only (alpha-equivalence ignores names), so two single-variable
+// stacks over different names compare equal; differing sizes do not.
+void ContextUTest::test_mixed_store_flag()
+{
+	Context a(Quotation(), HandleSet(), true, {Variables{X}}); // store=T, sv size 1
+	Context b(Quotation(), HandleSet(), false);                // store=F
+	Context c(Quotation(), HandleSet(), true);                 // store=T, sv empty
+
+	// Different store flags => not equal, even though quotation/shadow
+	// match.  (This is the fix; the old code called these equal.)
+	TS_ASSERT(not (a == b));
+	TS_ASSERT(not (b == c));
+
+	// Same store flag, different scope_variables (size 1 vs 0) => not equal.
+	TS_ASSERT(not (a == c));
+
+	// The store flag also orders: false sorts before true.
+	TS_ASSERT(b < a);
+	TS_ASSERT(not (a < b));
+}
+
+// == must be a proper equivalence relation: reflexive, symmetric and
+// transitive.  The set includes the mixed-flag triangle a/b/c above,
+// which was non-transitive before the fix (a==b and b==c held while
+// a!=c); with the fix a!=b, so the transitive premise never fires.
+void ContextUTest::test_eq_is_equivalence()
+{
+	std::vector<Context> ctxs = {
+		Context(),                                  // store=T, empty
+		Context(Quotation(), HandleSet(), true, {Variables{X}}), // store=T, sv size 1
+		Context(Quotation(), HandleSet(), false),   // store=F, empty  (the "b")
+		Context(Quotation(), HandleSet({X}), false),// store=F, shadow={X}
+	};
+
+	for (size_t i = 0; i < ctxs.size(); i++)
+	{
+		TS_ASSERT(ctxs[i] == ctxs[i]); // reflexive
+		for (size_t j = 0; j < ctxs.size(); j++)
+		{
+			TS_ASSERT((ctxs[i] == ctxs[j]) == (ctxs[j] == ctxs[i])); // symmetric
+			for (size_t k = 0; k < ctxs.size(); k++)
+			{
+				// Transitive: a==b and b==c forces a==c.
+				if (ctxs[i] == ctxs[j] and ctxs[j] == ctxs[k])
+					TS_ASSERT(ctxs[i] == ctxs[k]);
+			}
+		}
+	}
+}
+
+// < must be a strict weak ordering: irreflexive, asymmetric, and its
+// equivalence (neither a<b nor b<a) must be transitive and must coincide
+// with ==.  Required because CHandle (a Handle+Context pair) is ordered
+// by these operators inside std::set<CHandle>/std::map<...,CHandle> in
+// the unify repo; a non-strict-weak ordering there is undefined behavior.
+void ContextUTest::test_order_is_strict_weak()
+{
+	std::vector<Context> ctxs = {
+		Context(),                                  // store=T, empty
+		Context(Quotation(), HandleSet(), true, {Variables{X}}), // store=T, sv size 1
+		Context(Quotation(), HandleSet(), false),   // store=F, empty
+		Context(Quotation(), HandleSet({X}), false),// store=F, shadow={X}
+	};
+
+	for (size_t i = 0; i < ctxs.size(); i++)
+	{
+		TS_ASSERT(not (ctxs[i] < ctxs[i])); // irreflexive
+		for (size_t j = 0; j < ctxs.size(); j++)
+		{
+			bool lt = (ctxs[i] < ctxs[j]);
+			bool gt = (ctxs[j] < ctxs[i]);
+			TS_ASSERT(not (lt and gt));                    // asymmetric
+			TS_ASSERT((ctxs[i] == ctxs[j]) == (not lt and not gt)); // == induced by <
+
+			for (size_t k = 0; k < ctxs.size(); k++)
+			{
+				// Equivalence (neither lt nor gt) must be transitive.
+				bool j_lt_k = (ctxs[j] < ctxs[k]);
+				bool j_gt_k = (ctxs[k] < ctxs[j]);
+				if ((not lt and not gt) and (not j_lt_k and not j_gt_k))
+				{
+					bool i_lt_k = (ctxs[i] < ctxs[k]);
+					bool i_gt_k = (ctxs[k] < ctxs[i]);
+					TS_ASSERT(not i_lt_k and not i_gt_k);
+				}
+			}
+		}
+	}
+}
