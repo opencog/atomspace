@@ -13,6 +13,7 @@ ADD_LIBRARY (atomspace
 	Frame.cc
 	# IncomeIndex.cc Disabled. See notes in header file.
 	TypeIndex.cc
+	ScratchSpacePool.cc
 )
 
 # Without this, parallel make will race and crap up the generated files.
@@ -52,6 +53,7 @@ INSTALL (FILES
 	Frame.h
 	# IncomeIndex.h
 	TypeIndex.h
+	ScratchSpacePool.h
 	version.h
 	DESTINATION "include/opencog/atomspace"
 )

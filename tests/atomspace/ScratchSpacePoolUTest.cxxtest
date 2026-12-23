@@ -1,0 +1,141 @@
+/*
+ * tests/atomspace/ScratchSpacePoolUTest.cxxtest
+ *
+ * Copyright (C) 2026 Linas Vepstas
+ * All Rights Reserved.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License v3 as
+ * published by the Free Software Foundation and including the exceptions
+ * at http://opencog.org/wiki/Licenses
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include <opencog/atoms/base/Node.h>
+#include <opencog/atomspace/AtomSpace.h>
+#include <opencog/atomspace/ScratchSpacePool.h>
+
+#include <cxxtest/TestSuite.h>
+
+#include <memory>
+#include <thread>
+
+using namespace opencog;
+
+// ScratchSpacePool hands out per-thread, per-parent hot scratch
+// AtomSpaces. Test: identity caching, parent distinctness, transient
+// overlay semantics, COW protection, thread locality, and cleanup at
+// thread exit.
+class ScratchSpacePoolUTest : public CxxTest::TestSuite
+{
+public:
+	void test_same_parent_same_space(void);
+	void test_different_parents_distinct_spaces(void);
+	void test_transient_overlay(void);
+	void test_cow_protection(void);
+	void test_thread_local(void);
+	void test_thread_exit_cleanup(void);
+};
+
+// get() must return the same space for the same parent, in the same
+// thread.
+void ScratchSpacePoolUTest::test_same_parent_same_space(void)
+{
+	AtomSpacePtr parent = createAtomSpace();
+	AtomSpacePtr scratch = ScratchSpacePool::get(parent);
+	TS_ASSERT(scratch != nullptr);
+
+	AtomSpacePtr again = ScratchSpacePool::get(parent);
+	TS_ASSERT_EQUALS(scratch.get(), again.get());
+}
+
+// Different parents must get different spaces.
+void ScratchSpacePoolUTest::test_different_parents_distinct_spaces(void)
+{
+	AtomSpacePtr parent1 = createAtomSpace();
+	AtomSpacePtr parent2 = createAtomSpace();
+
+	AtomSpacePtr scratch1 = ScratchSpacePool::get(parent1);
+	AtomSpacePtr scratch2 = ScratchSpacePool::get(parent2);
+
+	TS_ASSERT(scratch1 != nullptr);
+	TS_ASSERT(scratch2 != nullptr);
+	TS_ASSERT_DIFFERS(scratch1.get(), scratch2.get());
+}
+
+// The returned space must be transient (copy-on-write) and must
+// overlay the parent: atoms in the parent are visible through it.
+void ScratchSpacePoolUTest::test_transient_overlay(void)
+{
+	AtomSpacePtr parent = createAtomSpace();
+	Handle node = parent->add_atom(createNode(CONCEPT_NODE, "pool-context"));
+
+	AtomSpacePtr scratch = ScratchSpacePool::get(parent);
+	TS_ASSERT(scratch->get_copy_on_write());
+
+	// The parent's atom is found through the overlay.
+	Handle found = scratch->get_atom(node);
+	TS_ASSERT(found);
+	TS_ASSERT(scratch->in_environ(node));
+}
+
+// COW protection: an atom added to the scratch must not leak into the
+// parent, and must be found in the scratch.
+void ScratchSpacePoolUTest::test_cow_protection(void)
+{
+	AtomSpacePtr parent = createAtomSpace();
+	AtomSpacePtr scratch = ScratchSpacePool::get(parent);
+
+	Handle temp = scratch->add_atom(createNode(CONCEPT_NODE, "pool-temp"));
+	TS_ASSERT(temp != nullptr);
+
+	// Found in the scratch ...
+	Handle found = scratch->get_atom(temp);
+	TS_ASSERT(found);
+
+	// ... but not in the parent.
+	TS_ASSERT(not parent->in_environ(temp));
+	Handle missing = parent->get_atom(temp);
+	TS_ASSERT(not missing);
+}
+
+// Thread locality: a spawned thread must get its own space, even for
+// the same parent.
+void ScratchSpacePoolUTest::test_thread_local(void)
+{
+	AtomSpacePtr parent = createAtomSpace();
+	AtomSpacePtr main_scratch = ScratchSpacePool::get(parent);
+
+	AtomSpacePtr thread_scratch = nullptr;
+	std::thread th([&]() { thread_scratch = ScratchSpacePool::get(parent); });
+	th.join();
+
+	TS_ASSERT(thread_scratch != nullptr);
+	TS_ASSERT_DIFFERS(main_scratch.get(), thread_scratch.get());
+}
+
+// Cleanup at thread exit: when the thread exits, the pool must release
+// its space. Nothing else refers to it, so it must be destroyed.
+void ScratchSpacePoolUTest::test_thread_exit_cleanup(void)
+{
+	AtomSpacePtr parent = createAtomSpace();
+	std::weak_ptr<AtomSpace> weak_scratch;
+
+	std::thread th([&]() {
+		AtomSpacePtr scratch = ScratchSpacePool::get(parent);
+		weak_scratch = scratch;
+	});
+	th.join();
+
+	// The thread's killer dtor has run; the space has been released.
+	TS_ASSERT(weak_scratch.expired());
+}
+
+// ======================THE END============================
