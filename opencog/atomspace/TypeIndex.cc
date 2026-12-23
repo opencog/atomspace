@@ -65,7 +65,13 @@ void TypeIndex::resize(void) const
 void TypeIndex::clear(void)
 {
 	std::vector<AtomSet> dead(_reserved * POOL_SIZE);
-	GET_BFL(_idx)
+
+	// The BFL barrier drains in-flight bucket operations before the
+	// old pool is detached and cleaned up. A scratch AtomSpace belongs
+	// to a single thread, so there is nothing to drain; skip the
+	// barrier for it.
+	if (not _scratch) GET_BFL(_idx);
+
 	dead.swap(_idx);
 
 	// Clear the AtomSpace before releasing the lock.
@@ -75,7 +81,7 @@ void TypeIndex::clear(void)
 			h->_atom_space = nullptr;
 	}
 
-	DROP_BFL(dead)
+	if (not _scratch) DROP_BFL(dead);
 
 	// Do the final cleanup after releasing the lock. This enables
 	// the very unlikely situation of having other threads start
