@@ -2797,23 +2797,29 @@ void PatternMatchEngine::clause_stacks_pop(void)
 }
 
 /**
- * Unconditionally clear all graph traversal stacks
- * XXX TODO -- if the algo is working correctly, then all
- * of these should already be empty, when this method is
- * called. So really, we should check the stack size, and
- * assert if it is not zero ...
+ * Unconditionally clear all graph traversal stacks.
+ *
+ * If the algo is working correctly, all of these should already be
+ * empty when this method is called, so we assert that they are.
+ * The one exception is the undo log: solution_drop() deliberately
+ * keeps the undo records of an accepted grounding, so that an outer
+ * window's rewind can still undo it.  When the accepted grounding had
+ * no outer window, those records outlive every mark.  Leftover log
+ * records are dead history: they are never read again, and the
+ * grounding maps are cleared by clear_current_state(), which follows
+ * this call.
  */
 void PatternMatchEngine::clause_stacks_clear(void)
 {
 	_clause_stack_depth = 0;
-#if 0
-	// Currently, only GlobUTest fails when this is uncommented.
-	OC_ASSERT(0 == _undo_marks.size());
-	OC_ASSERT(0 == _undo_log.size());
-	OC_ASSERT(0 == choice_stack.size());
-	OC_ASSERT(0 == _perm_stack.size());
-	OC_ASSERT(0 == _perm_stepper_stack.size());
-#else
+
+	// All traversal windows must be closed here; if any of these is
+	// not empty, the push/pop ledger has slop in it.
+	OC_ASSERT(0 == _undo_marks.size(), "undo marks left over");
+	OC_ASSERT(0 == choice_stack.size(), "choice stack left over");
+	OC_ASSERT(0 == _perm_stack.size(), "perm stack left over");
+	OC_ASSERT(0 == _perm_stepper_stack.size(), "perm stepper stack left over");
+
 	// Discard any outstanding grounding undo history; the maps themselves
 	// are cleared by clear_current_state(), which follows this call.
 	_undo_marks.clear();
@@ -2822,7 +2828,6 @@ void PatternMatchEngine::clause_stacks_clear(void)
 	while (!_perm_stack.empty()) _perm_stack.pop();
 	while (!_perm_stepper_stack.empty()) _perm_stepper_stack.pop();
 	while (!_perm_step_saver.empty()) _perm_step_saver.pop();
-#endif
 }
 
 void PatternMatchEngine::solution_push(void)
