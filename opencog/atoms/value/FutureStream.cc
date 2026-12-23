@@ -83,8 +83,6 @@ void FutureStream::init(void)
 		}
 	}
 
-	// Taken from the pool: it may hold temporaries from an earlier use
-	// on this thread, and update() clears it before use.
 	_scratch = ScratchSpacePool::get(_formula[0]->getAtomSpace());
 }
 

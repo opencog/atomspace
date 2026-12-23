@@ -58,22 +58,12 @@ AtomSpacePtr ScratchSpacePool::get(const AtomSpacePtr& parent)
 		issued[parent] = scratch;
 	}
 
-	// Guaranteed-empty handout: clear out anything a previous use left
-	// behind, so the caller always receives a clean space. Callers do
-	// not need to clear before use. A caller that adds atoms which must
-	// not be visible to a later graph walk within the same execution is
-	// still responsible for clearing after its use (see
-	// JoinLink::principals); otherwise the next get() clears it anyway.
 	scratch->clear();
 	return scratch;
 }
 
 AtomSpacePtr ScratchSpacePool::get(AtomSpace* parent)
 {
-	// Null-safe: a null parent yields a parentless scratch space, as
-	// createAtomSpace(nullptr, true) does. A non-null parent is wrapped
-	// for the issued-map key, which requires it to be managed by a
-	// shared_ptr, exactly as EvaluatorPool assumes.
 	AtomSpacePtr p;
 	if (nullptr != parent) p = AtomSpaceCast(parent);
 	return get(p);

@@ -68,9 +68,7 @@ void RelationalValue::init_schema(void)
 
 	// Scratch space in which temporaries are evaluated. It overlays
 	// the AtomSpace in which the schema lives, and thus the schema has
-	// access to this, to use as context. Taken from the pool: it may
-	// hold temporaries from an earlier use on this thread, and compare()
-	// and add() clear it before use.
+	// access to this, to use as context.
 	_scratch = ScratchSpacePool::get(_schema->getAtomSpace());
 }
 

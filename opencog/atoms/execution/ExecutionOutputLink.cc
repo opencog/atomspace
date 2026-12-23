@@ -132,13 +132,7 @@ ValuePtr ExecutionOutputLink::execute(AtomSpace* as, bool silent)
 	if (res->is_executable())
 		vp = res->execute(scratch.get(), silent);
 
-	// The execution may have interned the result vp into the scratch
-	// space. add_atom() deep-copies an atom that belongs to some
-	// AtomSpace (AtomSpace::add(): "if (atom->getAtomSpace())
-	// need_copy = true"), re-adding the whole outgoing set. Clearing
-	// here orphans vp, so add_atom() adopts it whole instead. This is
-	// for adoption, not hygiene: get() already hands out an empty
-	// space, and the next get() clears any residue anyway.
+	// Orphan the result so add_atom() adopts it whole, not deep-copies it.
 	scratch->clear();
 
 	if (vp and vp->is_atom())
