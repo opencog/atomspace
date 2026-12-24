@@ -1,0 +1,75 @@
+/*
+ * tests/atomspace/TypeIndexResizeUTest.cxxtest
+ *
+ * Copyright (C) 2026 Linas Vepstas <linas@linas.org>
+ * All Rights Reserved.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License v3 as
+ * published by the Free Software Foundation and including the exceptions
+ * at http://opencog.org/wiki/Licenses
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include <opencog/atoms/base/Node.h>
+#include <opencog/atoms/atom_types/NameServer.h>
+#include <opencog/atomspace/AtomSpace.h>
+
+#include <cxxtest/TestSuite.h>
+
+#include <string>
+
+using namespace opencog;
+
+// TypeIndex::resize() must move the atoms of a non-empty index into
+// the new pool, not drop them. A resize is triggered by pushing the
+// global nameserver past the pool threshold -- the default nameserver
+// has 257 classes, and the default pool covers type values up to 319
+// -- so this suite runs in its own test binary.
+class TypeIndexResizeUTest : public CxxTest::TestSuite
+{
+public:
+	void test_resize_preserves_atoms(void);
+};
+
+void TypeIndexResizeUTest::test_resize_preserves_atoms(void)
+{
+	AtomSpacePtr as = createAtomSpace();
+	Handle a = as->add_node(CONCEPT_NODE, "resize-a");
+	Handle l = as->add_link(LIST_LINK, HandleSeq({a}));
+	TS_ASSERT(as->get_atom(a));
+	TS_ASSERT(as->get_atom(l));
+
+	// Declare new types: each one fires typeAdded, and every living
+	// space's typeAdded -> resize(). The first 63 cross the pool
+	// threshold (the default nameserver has 257 classes; the default
+	// pool covers type values up to 319); the next ones force the
+	// reserved pool to double.
+	nameserver().beginTypeDecls("TypeIndexResizeUTest");
+	for (int i = 0; i < 63; i++)
+		nameserver().declType(ATOM, "ResizeTestType" + std::to_string(i));
+	for (int i = 0; i < 200; i++)
+		nameserver().declType(ATOM, "ResizeTestMore" + std::to_string(i));
+	nameserver().endTypeDecls();
+
+	// The atoms must survive the threshold and growth resizes ...
+	TS_ASSERT(as->get_atom(a));
+	TS_ASSERT(as->get_atom(l));
+
+	// ... and the index must still find them by type.
+	HandleSeq found;
+	as->get_handles_by_type(found, CONCEPT_NODE);
+	bool found_a = false;
+	for (const Handle& h : found)
+		if (h == a) found_a = true;
+	TS_ASSERT(found_a);
+}
+
+// ======================THE END============================

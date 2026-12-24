@@ -56,18 +56,32 @@ void TypeIndex::resize(void) const
 	while (_reserved + _offset_to_atom < newsz)
 		_reserved *= 2;
 
+	// The pool may already cover the new type count -- at the very
+	// threshold no doubling is needed, and there is nothing to move.
+	if ((size_t)_reserved * POOL_SIZE <= _idx.size())
+	{
+		_num_types = newsz;
+		return;
+	}
+
 	std::vector<AtomSet> newvec(_reserved * POOL_SIZE);
 	GET_BFL(_idx)
 	newvec.swap(_idx);
 	_num_types = newsz;
 	DROP_BFL(newvec)
 
-	if (_scratch)
+	// Move the old buckets' handles into the new pool: a handle's
+	// bucket is unchanged by pool growth (the hash stripe and the type
+	// offset are fixed), so this is a same-index move. Without it, the
+	// old pool -- with all its atoms -- is destroyed at scope end.
+	if (_scratch) _dirty.resize(_reserved * POOL_SIZE);
+	for (size_t ibu = 0; ibu < newvec.size(); ibu++)
 	{
-		// The swap resets the index to an empty pool; the dirty state
-		// belongs to the old buckets and is dropped with them.
-		_dirty.assign(_reserved * POOL_SIZE, false);
-		_dirty_list.clear();
+		if (newvec[ibu].empty()) continue;
+		TYPE_INDEX_UNIQUE_LOCK(_idx[ibu]);
+		for (const Handle& h : newvec[ibu])
+			_idx[ibu].insert(h);
+		if (_scratch) mark_dirty((int)ibu);
 	}
 }
 

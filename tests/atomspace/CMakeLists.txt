@@ -9,6 +9,7 @@ ADD_CXXTEST(COWSpaceUTest)
 ADD_CXXTEST(RemoveUTest)
 ADD_CXXTEST(ReAddUTest)
 ADD_CXXTEST(ScratchSpacePoolUTest)
+ADD_CXXTEST(TypeIndexResizeUTest)
 
 IF (HAVE_GUILE)
 	ADD_GUILE_TEST(CoverBasicTest cover-basic-test.scm)

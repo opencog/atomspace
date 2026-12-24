@@ -165,7 +165,7 @@ class TypeIndex
 		{
 			return _idx[get_bucket(h)];
 		}
-		void mark_dirty(int ibu)
+		void mark_dirty(int ibu) const
 		{
 			if (not _dirty[ibu])
 			{
