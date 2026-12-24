@@ -36,7 +36,7 @@
 
 ; -------------------------------------------------------------
 ; A basic Meet pattern. As results are matched, they are stuffed
-; into the EquivalenceValue. The EquivalenceValue receives a ListValue wrapping
+; into the EquivalenceValue. The EquivalenceValue receives a LinkValue wrapping
 ; (Variable "$X") (Variable "$Y") because this is how MeetLinks work.
 ; The EquivalenceValue extracts the second elt in the list using ElementOf,
 ; and then performs an equality check on that.

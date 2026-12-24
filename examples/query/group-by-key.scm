@@ -53,7 +53,7 @@
 ; -------------------------------------------------------------
 ; A basic Meet pattern. Each match generates a LinkValue holding the
 ; groundings for the two Variables; this is how MeetLinks work. When a
-; MeetLink is executed, each ListValue of groundings is placed into a
+; MeetLink is executed, each LinkValue of groundings is placed into a
 ; container, where search results are accumulated. By default, this
 ; container is a UnisetValue. Most of this demo is about replacing
 ; the default container with the GroupByValue container.

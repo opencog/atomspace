@@ -39,7 +39,7 @@ the `GroundedSchemaNode`s. As I write this, I cannot think of any
 technical reason why these two could not be merged into one common Link.
 
 * The `CollectionOfLink` is very recent; it was born of the idea that
-  some types of lists (e.g. `ListValue`s) sometimes need to be rewritten
+  some types of lists (e.g. `LinkValue`s) sometimes need to be rewritten
   into other kinds of lists (e.g. `ListLink` or `Setlink`). It was meant
   to be a quick cheesy hack utility, but has proven to be remarkably
   versatile, usable in situations outside its originally envisioned

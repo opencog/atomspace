@@ -70,9 +70,9 @@ ValuePtr FoldLink::delta_reduce(AtomSpace* as, bool silent) const
 	for (int i = osz-1; 0 <= i; i--)
 	{
 		// Some extra crazy-making for unary Minus.
-		// The issue here is (Minus (ListValue ...)) is mis-understood
+		// The issue here is (Minus (LinkValue ...)) is mis-understood
 		// to be a unary Minus, which the MinusLink ctor turns into
-		// (Minus (Number 0) (ListValue ...)) which then comes out wrong.
+		// (Minus (Number 0) (LinkValue ...)) which then comes out wrong.
 		// So we undo that with this if-statement.
 		if (unpack and (0 == i) and content_eq(_outgoing[0], knil)) break;
 
