@@ -63,6 +63,19 @@
 ; Splitting a vector will return a list of vectors.
 (Trigger (Split (Name "string source")))
 
+; It is reasonable to ask that the list of vectors be concatenated
+; into one long vector. Currently, there aren't any Atom types that
+; can do this in one gulp. but it can be done by transposing the
+; vectors into lists, concatenating the lists, and then transposing
+; the final list back into a a vector. Not efficient, but it works.
+(Trigger
+	(TransposeColumn
+		(Concatenate
+			(Filter
+				(Rule (Variable "$x") (Variable "$x")
+					(TransposeColumn (Variable "$x")))
+				(Split (Name "string source"))))))
+
 ; -------------------------------------------------------------
 ; Splitting Nodes.  Node names are always scalars; they can never be
 ; vectors. Thus, the result cannot be a "Node vector"; instead, a
