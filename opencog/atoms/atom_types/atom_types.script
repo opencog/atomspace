@@ -1285,18 +1285,19 @@ DRAIN_LINK <- EXECUTABLE_LINK // or <- FUNCTION_LINK ??
 // --------------------
 // String functions
 
-// Directive atoms for the Split directive language. A Split is given
-// an ordered list of directives that say how many delimiters each part
-// must contain, and how many delimiters to consume (drop) outright.
-// (Consume n) consumes the next n delimiters, dropping them; (Keep n)
-// emits one part containing exactly n delimiters. Both inherit from
-// NumberNode, wrapping their count as a number; a vector count applies
-// the directive once per element, in order.
+// SplitLink will take a StringValue or Node, and split the value/name
+// into multiple strings. The splitting is controlled by the provided
+// delimiters, and directives as to whether they should be kept or
+// consumed (KeepNode and ConsumeNode, below).
+//
+// KeepNode specifies the number of delimiters that should appear in
+// each substring. That is, the delimiters are kept in the substring,
+// with the split occuring right after that many have been found. The
+// ConsumeNode indicates that as each split is made, the delimiter
+// should be consumed, and not kept as part of the substring. Splitting
+// continues until that number of delimiters have been consumed.
 CONSUME_NODE <- NUMBER_NODE
 KEEP_NODE <- NUMBER_NODE
-
-// SplitLink will take a StringValue or Node, and split the value/name
-// into multiple strings, according to whitespace.
 SPLIT_LINK <- COLLECTION_OF_LINK
 
 // JsonSplitLink will take a StringValue, holding a json string, and
