@@ -25,6 +25,36 @@
 ; Run the splitter. The result is a StringValue vector.
 (Trigger (Split (Name "string source")))
 
+; It is often convenient to have a list of scalars, rather than a
+; vector. The TransposeColumnLink can be used to acheive this.
+(Trigger (TransposeColumn (Split (Name "string source"))))
+
+; Doing it twice turns it back into a vector:
+(Trigger (TransposeColumn
+	(TransposeColumn (Split (Name "string source")))))
+
+; Rewriting rules can be applied with a FilterLink. The following
+; Re-writes a list of StringValues to a list of ItemNodes.
+; Note that the TransposeColumn was used to provide an input sequence.
+(Trigger
+	(Filter
+		(Rule (Variable "$x") (Variable "$x")
+			(LinkSignature (Type 'Item) (Variable "$x")))
+		(TransposeColumn
+			(Split (Name "string source")))))
+
+; The above returned the collection of strings in a LinkValue.
+; It can be convenient to have actual Links, instead of Values
+; to hold the result. The CollectionOfLink can be used to change
+; the type of a container.
+(Trigger
+	(CollectionOf (Type 'List)
+	(Filter
+		(Rule (Variable "$x") (Variable "$x")
+			(LinkSignature (Type 'Item) (Variable "$x")))
+		(TransposeColumn
+			(Split (Name "string source"))))))
+
 ; -------------------------------------------------------------
 ; Split a vector StringValue on whitespace.
 
