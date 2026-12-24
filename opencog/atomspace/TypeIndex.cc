@@ -54,10 +54,10 @@ void TypeIndex::resize(void) const
 	// If we are here, we need to resize. Get the BFL.
 
 	while (_reserved + _offset_to_atom < newsz)
-		_reserved *= 2;
+		_reserved += 64;
 
 	// The pool may already cover the new type count -- at the very
-	// threshold no doubling is needed, and there is nothing to move.
+	// threshold no growth is needed, and there is nothing to move.
 	if ((size_t)_reserved * POOL_SIZE <= _idx.size())
 	{
 		_num_types = newsz;
