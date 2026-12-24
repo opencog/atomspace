@@ -26,9 +26,9 @@
 	)
 )
 
-; The function can be invoked directly, using the TriggerLink
-; function. The below defines an Evaluation that, when executed,
-; sometimes picks something, and sometimes doesn't.
+; The function can be invoked directly, using the TriggerLink to
+; trigger execution. The below defines an Evaluation that, when
+; executed, sometimes picks something, and sometimes doesn't.
 ;
 (define sometimes
 	(Evaluation

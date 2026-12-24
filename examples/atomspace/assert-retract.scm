@@ -18,8 +18,8 @@
 ; being deduced on the fly. They allow facts to be asserted and retracted,
 ; even though their specific present form is not yet known.
 ;
-; The `TriggerLink` function is the primary driver for affecting state
-; change. Every time it is called, the state of the AtomSpace will
+; The `TriggerLink` Atom is the primary driver for affecting state
+; change. Every time it is specified, the state of the AtomSpace will
 ; (usually) change. The `TriggerLink` forces a single time-step of
 ; an Atomese knowledgebase into it's next form.  In this sense, the
 ; knowledgebase is a dynamical system. It is not just a static
@@ -81,8 +81,8 @@
 (define get-property
 	(Meet (Edge (Predicate "some property") (Variable "$x"))))
 
-; The TriggerLink function will return the UnisetValue of all atoms that
-; the MeetLink finds.
+; After triggering the run, a UnisetValue will be returned, holding
+; all of the Atoms that the MeetLink finds.
 (Trigger get-property)
 
 ; The PutLink below causes the PutLink above to be un-done.
