@@ -85,4 +85,12 @@
 
 (Trigger (Split (Name "string source")))
 
+; The SplitLink is a type of CollectionOfLink, and thus can be used to
+; sepcify an output type. If the default ListValue output is not wanted,
+; a different type can be specified:
+(Trigger (Split (Type 'ListLink) (Name "string source")))
+
+; SetLinks are UnorderedLinks, and store contents based on a hash.
+(Trigger (Split (Type 'SetLink) (Name "string source")))
+
 ; ----------------- That's all, Folks! The End! -----------------
