@@ -18,7 +18,7 @@
 (define json-obj-simple
 	(JsonSplit (Node "{\"name\":\"Alice\",\"age\":\"30\"}")))
 
-(define result1 (cog-execute! json-obj-simple))
+(define result1 (TriggerLink json-obj-simple))
 (format #t "Simple JSON object: ~A\n" result1)
 
 (define expected1
@@ -34,7 +34,7 @@
 (define json-arr-simple
 	(JsonSplit (Node "[\"a\",\"b\",\"c\"]")))
 
-(define result2 (cog-execute! json-arr-simple))
+(define result2 (TriggerLink json-arr-simple))
 (format #t "Simple JSON array: ~A\n" result2)
 
 (define expected2
@@ -51,7 +51,7 @@
 (define json-numbers
 	(JsonSplit (Node "[1,2.5,-3,1.5e2]")))
 
-(define result3 (cog-execute! json-numbers))
+(define result3 (TriggerLink json-numbers))
 (format #t "JSON numbers: ~A\n" result3)
 
 (define expected3
@@ -69,7 +69,7 @@
 (define json-literals
 	(JsonSplit (Node "{\"active\":true,\"deleted\":false,\"data\":null}")))
 
-(define result4 (cog-execute! json-literals))
+(define result4 (TriggerLink json-literals))
 (format #t "JSON literals: ~A\n" result4)
 
 (define expected4
@@ -86,7 +86,7 @@
 (define json-escaped
 	(JsonSplit (Node "{\"message\":\"Hello\\nWorld\",\"path\":\"C:\\\\Users\"}")))
 
-(define result5 (cog-execute! json-escaped))
+(define result5 (TriggerLink json-escaped))
 (format #t "JSON escaped strings: ~A\n" result5)
 
 (define expected5
@@ -102,7 +102,7 @@
 (define json-nested
 	(JsonSplit (Node "{\"user\":{\"name\":\"Bob\",\"id\":\"123\"},\"active\":true}")))
 
-(define result6 (cog-execute! json-nested))
+(define result6 (TriggerLink json-nested))
 (format #t "Nested JSON: ~A\n" result6)
 
 (define expected6
@@ -122,7 +122,7 @@
 (define json-arr-objects
 	(JsonSplit (Node "[{\"x\":\"1\"},{\"y\":\"2\"}]")))
 
-(define result7 (cog-execute! json-arr-objects))
+(define result7 (TriggerLink json-arr-objects))
 (format #t "Array of objects: ~A\n" result7)
 
 (define expected7
@@ -138,7 +138,7 @@
 (define json-empty-obj
 	(JsonSplit (Node "{}")))
 
-(define result8 (cog-execute! json-empty-obj))
+(define result8 (TriggerLink json-empty-obj))
 (format #t "Empty JSON object: ~A\n" result8)
 
 (define expected8 (LinkValue))
@@ -151,7 +151,7 @@
 (define json-empty-arr
 	(JsonSplit (Node "[]")))
 
-(define result9 (cog-execute! json-empty-arr))
+(define result9 (TriggerLink json-empty-arr))
 (format #t "Empty JSON array: ~A\n" result9)
 
 (define expected9 (LinkValue))
@@ -164,7 +164,7 @@
 (define json-whitespace
 	(JsonSplit (Node "  {  \"key\"  :  \"value\"  }  ")))
 
-(define result10 (cog-execute! json-whitespace))
+(define result10 (TriggerLink json-whitespace))
 (format #t "JSON with whitespace: ~A\n" result10)
 
 (define expected10
@@ -184,7 +184,7 @@
 (define json-from-value
 	(JsonSplit (ValueOf (Anchor "json-data") (Predicate "content"))))
 
-(define result11 (cog-execute! json-from-value))
+(define result11 (TriggerLink json-from-value))
 (format #t "From StringValue: ~A\n" result11)
 
 (define expected11
@@ -200,7 +200,7 @@
 (define json-unicode
 	(JsonSplit (Node "{\"smile\":\"\\u263A\",\"heart\":\"\\u2665\"}")))
 
-(define result12 (cog-execute! json-unicode))
+(define result12 (TriggerLink json-unicode))
 (format #t "JSON unicode: ~A\n" result12)
 
 ; Note: \u263A is ☺ and \u2665 is ♥
@@ -217,7 +217,7 @@
 (define json-complex
 	(JsonSplit (Node "{\"data\":[{\"id\":\"1\",\"tags\":[\"a\",\"b\"]},{\"id\":\"2\",\"tags\":[\"c\"]}]}")))
 
-(define result13 (cog-execute! json-complex))
+(define result13 (TriggerLink json-complex))
 (format #t "Complex nested: ~A\n" result13)
 
 (define expected13

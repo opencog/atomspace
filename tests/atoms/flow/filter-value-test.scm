@@ -62,7 +62,7 @@
 )
 
 ; This should return lists of words in each sentence.
-(define wrd-list (cog-execute! get-parse-sentences))
+(define wrd-list (TriggerLink get-parse-sentences))
 
 (test-assert "pair of sentences"
 	(equal? wrd-list (LinkValue word-list-a word-list-b)))
@@ -87,7 +87,7 @@
 )
 
 ; This should return lists of edges in each sentence.
-(define edge-list (cog-execute! get-parse-edges))
+(define edge-list (TriggerLink get-parse-edges))
 (test-assert "edge list"
 	(equal? edge-list
 		(LinkValue
@@ -128,7 +128,7 @@
 		(ValueOf (Node "some place") (Predicate "some key")))
 )
 
-(cog-execute! increment-parse-edges)
+(TriggerLink increment-parse-edges)
 
 ; Verify that the count really was incremented.
 (define key (Predicate "count"))
@@ -139,7 +139,7 @@
 (test-assert "cnt-b2" (equal?  (cog-value edge-b2 key) (FloatValue 0 0 1)))
 
 ; Do it again.
-(cog-execute! increment-parse-edges)
+(TriggerLink increment-parse-edges)
 (test-assert "cnt-a1" (equal?  (cog-value edge-a1 key) (FloatValue 0 0 2)))
 (test-assert "cnt-a2" (equal?  (cog-value edge-a2 key) (FloatValue 0 0 2)))
 (test-assert "cnt-a3" (equal?  (cog-value edge-a3 key) (FloatValue 0 0 2)))
@@ -147,7 +147,7 @@
 (test-assert "cnt-b2" (equal?  (cog-value edge-b2 key) (FloatValue 0 0 2)))
 
 ; Do it again.
-(cog-execute! increment-parse-edges)
+(TriggerLink increment-parse-edges)
 (test-assert "cnt-a1" (equal?  (cog-value edge-a1 key) (FloatValue 0 0 3)))
 (test-assert "cnt-a2" (equal?  (cog-value edge-a2 key) (FloatValue 0 0 3)))
 (test-assert "cnt-a3" (equal?  (cog-value edge-a3 key) (FloatValue 0 0 3)))

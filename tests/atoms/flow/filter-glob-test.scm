@@ -13,7 +13,7 @@
 
 ; -----------
 (define glob-all (Filter (Glob "$x") (Concept "va")))
-(define e-glob-all (cog-execute! glob-all))
+(define e-glob-all (TriggerLink glob-all))
 
 (test-assert "glob of everything"
 	(equal? e-glob-all (List (Concept "va"))))
@@ -23,7 +23,7 @@
 	(Filter
 		(Rule (Glob "$x")(Glob "$x")(Glob "$x"))
 		(Concept "vb")))
-(define e-glob-rule (cog-execute! glob-rule))
+(define e-glob-rule (TriggerLink glob-rule))
 
 (test-assert "glob of everything"
 	(equal? e-glob-rule (List (Concept "vb"))))
@@ -36,21 +36,21 @@
 
 (cog-set-value! (Concept "a") (Predicate "b") (Concept "vc"))
 
-(define e-glob-of (cog-execute! glob-of))
+(define e-glob-of (TriggerLink glob-of))
 (test-assert "glob of value of"
 	(equal? e-glob-of (List (Concept "vc"))))
 
 (cog-set-value! (Concept "a") (Predicate "b")
 	(StringValue "a" "b" "c"))
 
-(define e-glob-svof (cog-execute! glob-of))
+(define e-glob-svof (TriggerLink glob-of))
 (test-assert "glob of string"
 	(equal? e-glob-svof (LinkValue (StringValue "a" "b" "c"))))
 
 (cog-set-value! (Concept "a") (Predicate "b")
 	(LinkValue (StringValue "d" "e" "f")))
 
-(define e-glob-lsvof (cog-execute! glob-of))
+(define e-glob-lsvof (TriggerLink glob-of))
 (test-assert "glob of linkstring"
 	(equal? e-glob-lsvof (LinkValue (LinkValue (StringValue "d" "e" "f")))))
 
@@ -69,8 +69,8 @@
 			(Glob "$uh-ohhhh"))
 		(ValueOf (Concept "a") (Predicate "b"))))
 
-(cog-execute! glob-match)
-(define uhohh (cog-execute! glob-match))
+(TriggerLink glob-match)
+(define uhohh (TriggerLink glob-match))
 (test-assert "bad grounding glob"
 	(equal? uhohh (LinkValue (Glob "$uh-ohhhh"))))
 
@@ -93,7 +93,7 @@
 			(debug-prt (Glob "$x")))
 		(ValueOf (Concept "a") (Predicate "b"))))
 
-(define prt-result (cog-execute! glob-print))
+(define prt-result (TriggerLink glob-print))
 
 ; The "scm: print-atom" returns #f which the guile code converts
 ; into BoolValue.

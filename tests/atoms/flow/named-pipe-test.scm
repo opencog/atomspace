@@ -19,7 +19,7 @@
 ; Test 1: Basic RandomNumber execution
 ; Verify RandomNumber generates values in range [5, 10]
 
-(define rand1 (cog-execute! (RandomNumber (Number 5) (Number 10))))
+(define rand1 (TriggerLink (RandomNumber (Number 5) (Number 10))))
 (define rand1-val (cog-value-ref rand1 0))
 (test-assert "rand1-lower-bound" (>= rand1-val 5))
 (test-assert "rand1-upper-bound" (<= rand1-val 10))
@@ -33,13 +33,13 @@
 	(RandomNumber (Number 5) (Number 10)))
 
 ; Execute via the NameNode
-(define named-rand1 (cog-execute! (Name "five-n-dime store")))
+(define named-rand1 (TriggerLink (Name "five-n-dime store")))
 (define named-rand1-val (cog-value-ref named-rand1 0))
 (test-assert "named-rand1-lower" (>= named-rand1-val 5))
 (test-assert "named-rand1-upper" (<= named-rand1-val 10))
 
 ; Execute again to verify it produces new random values each time
-(define named-rand2 (cog-execute! (Name "five-n-dime store")))
+(define named-rand2 (TriggerLink (Name "five-n-dime store")))
 (define named-rand2-val (cog-value-ref named-rand2 0))
 (test-assert "named-rand2-lower" (>= named-rand2-val 5))
 (test-assert "named-rand2-upper" (<= named-rand2-val 10))
@@ -48,7 +48,7 @@
 ; Test 3: Alternative SetValue/ValueOf approach
 ; More verbose way to achieve similar result
 
-(cog-execute!
+(TriggerLink
 	(SetValue
 		(Anchor "strip mall")
 		(Predicate "Dollar General")
@@ -57,7 +57,7 @@
 			(RandomNumber (Number 1) (Number 2)))))
 
 ; Get values via ValueOfLink
-(define setval-result (cog-execute!
+(define setval-result (TriggerLink
 	(ValueOf
 		(Anchor "strip mall")
 		(Predicate "Dollar General"))))
@@ -78,7 +78,7 @@
 		(LinkSignature (Type 'StringValue) (Concept "zip-a-dee do-dah day"))))
 
 ; Execute the named stream
-(define words-result (cog-execute! (Name "words")))
+(define words-result (TriggerLink (Name "words")))
 
 ; Verify it returns a LinkValue with 3 elements
 (test-assert "words-is-linkvalue" (cog-type words-result))
@@ -103,7 +103,7 @@
 ; Test 5: TransposeColumn on named stream
 ; Verify TransposeColumn can be applied to the named source
 
-(define transposed (cog-execute! (TransposeColumn (Name "words"))))
+(define transposed (TriggerLink (TransposeColumn (Name "words"))))
 (test-assert "transpose-exists" (cog-type transposed))
 
 ; TransposeColumn should produce a single StringValue with concatenated results
@@ -142,7 +142,7 @@
 ; Should work fine in the child space.
 (test-assert "Should work great"
 	(begin
-		(cog-execute! (Name "bootloader"))
+		(TriggerLink (Name "bootloader"))
 		#t))
 
 ; Should fail in the base space.
@@ -150,7 +150,7 @@
 (test-assert "Should not find the defn in the base"
 	(catch #t
 		(lambda ()
-			(cog-execute! (Name "bootloader"))
+			(TriggerLink (Name "bootloader"))
 			#f)
 		(lambda (key . args) #t)))
 

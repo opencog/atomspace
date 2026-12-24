@@ -37,7 +37,7 @@
 ; Given the (PredicateNode "bar"), create the (ConceptNode "bar")
 
 (define node-from-node
-	(cog-execute! (LinkSignature (Type 'Concept) (Predicate "bar"))))
+	(Trigger (LinkSignature (Type 'Concept) (Predicate "bar"))))
 (format #t "Node from node created ~A\n" node-from-node)
 
 ; -----------
@@ -51,7 +51,7 @@
 	(StringValue "a" "b" "c"))
 
 (define node-from-string
-	(cog-execute! (LinkSignature (Type 'Concept)
+	(Trigger (LinkSignature (Type 'Concept)
 		(ValueOf (Anchor "anch") (Predicate "key")))))
 
 (format #t "Node from string got ~A\n" node-from-string)
@@ -60,7 +60,7 @@
 
 ; Given a ConceptNode, create a corresponding StringValue (which can
 ; then be flowed to desired targets.)
-(cog-execute!
+(Trigger
 	(SetValue (Anchor "anch") (Predicate "strkey")
 		(LinkSignature (Type 'StringValue)
 			(Concept "do-da"))))
@@ -112,9 +112,9 @@
 		; The stream source, to which the filter is applied.
 		(ValueOf (Anchor "anch") (Predicate "flokey"))))
 
-; Run the stream. Calling cog-execute! will apply the filter to the
+; Run the stream. Calling TriggerLink will apply the filter to the
 ; stream.
-(cog-execute! tag-sentence-words)
+(Trigger tag-sentence-words)
 
 ; Where dd those words go? Well, they are now Atoms in the Atompace.
 ; Conventional AtomSpace processing can now be applied to them.
@@ -125,7 +125,7 @@
 		(Edge (Predicate "sentence word") (Variable "$word"))))
 
 ; Perform the query, get the words.
-(define observed-words (cog-execute! query))
+(define observed-words (Trigger query))
 
 (format #t "These words were seen: ~A\n" observed-words)
 

@@ -113,7 +113,7 @@
 				(Concept "echobot")
 				(Predicate "*-stream-*")))))
 
-(define reply (cog-execute! do-callout))
+(define reply (TriggerLink do-callout))
 
 (format #t "Reply is ~A\n" reply)
 

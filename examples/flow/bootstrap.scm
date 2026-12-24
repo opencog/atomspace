@@ -21,7 +21,7 @@
 ; so that they don't step on one-another.
 ;
 ; Notice that (effectively) all code is written in pure Atomese: the
-; only "true" scheme code here is the call to `cog-execute!`. The
+; only "true" scheme code here is the call to `TriggerLink`. The
 ; reason that everything is in pure Atomese is because that is all that
 ; can be stored in StorageNodes; one cannot store either scheme or
 ; python. (Well, technically, with some elbow grease, one could do that,
@@ -42,7 +42,7 @@
 ; Define a bootstrap sequence. The definition will be in the base space,
 ; but when executed, the results will be placed in the provided bootstrap
 ; space. The `PureExecLink` provides this execution isolation.
-(cog-execute!
+(Trigger
 	; Execute a sequence of steps to load the bootstrap space,
 	; with contents, and then call a named Atomese snippet to
 	; launch executable code.
@@ -83,14 +83,14 @@
 		(List)))
 
 ; See that it works:
-(cog-execute! (Name "bootloader"))
+(Trigger (Name "bootloader"))
 
 ; Save the entire definition, including the PipeLink. The PipeLink will
 ; be restored, above during the `*-load-atomspace-*` operation. This
 ; definition will allow the full bootstrap definition to run. After
 ; this, you can exit and restart, and verify that everything works;
 ; be sure, however, to `(define olda ...)` again; this is NOT saved!
-(cog-execute!
+(Trigger
    (SetValue
       (RocksStorageNode "rocks:///tmp/foo")
       (Predicate "*-store-atom-*")

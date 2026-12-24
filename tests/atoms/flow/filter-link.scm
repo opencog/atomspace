@@ -494,7 +494,7 @@
     (ConceptNode "B")))
 )
 
-; (cog-execute! local-quote-map)
+; (TriggerLink local-quote-map)
 
 ;; The order of A and B depends on the canonical, though arbitrary,
 ;; order used to store outgoings in unordered links, consider both.
@@ -521,7 +521,7 @@
       (DefinedSchemaNode "specialization-rule")
       (ConceptNode "pm-rbs"))))
 )
-; (cog-execute! quote-arg-map)
+; (TriggerLink quote-arg-map)
 
 (define quote-arg-map-result
 (ListLink
@@ -541,7 +541,7 @@
     (Set (Concept "a") (Concept "b"))
   ))
 
-; (cog-execute! dont-exec)
+; (TriggerLink dont-exec)
 
 ; (Variable "x") is bound in the CollectionOf/Meet; it cannot be substituted.
 (define dont-expected
@@ -567,7 +567,7 @@
     (Set (Concept "a") (Concept "b"))
   ))
 
-; (cog-execute! quote-exec)
+; (TriggerLink quote-exec)
 
 ; The (Variable "x") is free, because the quote unbound it.
 (define quote-expected

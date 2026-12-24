@@ -56,7 +56,7 @@
 
 (define a-implies-b (Implication (Concept "A") (Concept "B")))
 
-(cog-execute!
+(TriggerLink
 	(SetValue a-implies-b tvkey
 		(CollectionOfLink (Type 'FormulaStream) (OrderedLink
 			(ExecutionOutput
@@ -67,7 +67,7 @@
 ; For DynamicUTest::test_defined_dynamic()
 (define p-implies-q (Implication (Concept "P") (Concept "Q")))
 
-(cog-execute!
+(TriggerLink
 	(SetValue
 		(Implication (Concept "P") (Concept "Q"))
 		tvkey

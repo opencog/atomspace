@@ -29,7 +29,7 @@
 ; Execute, if desired, to visually verify that the expected results
 ; can be obtained. Note: the results are NOT cached: each execution
 ; will return the AtomSpace contents, at the time of execution.
-; (cog-execute! (Name "get-all-atoms"))
+; (TriggerLink (Name "get-all-atoms"))
 ; ---------------------------------------------------------
 
 ; Define a rewrite rule that will convert the list of all Atoms to a
@@ -51,7 +51,7 @@
 ; Execute, if desired, to visually verify the results. Executing this
 ; will run the full pipeline: A fresh copy of the AtomSpace contents
 ; will be fetched before applying the TypeOf rewrite rule.
-; (cog-execute! (Name "get-types"))
+; (TriggerLink (Name "get-types"))
 ; ---------------------------------------------------------
 
 ; Chain a rewrite that counts each Type as it occurs. As before, this
@@ -77,7 +77,7 @@
 ; of caution: this will run the pipeline each time that it is executed,
 ; and so will double-count, triple-count, etc. when run more than once.
 
-(cog-execute! (Name "count-types"))
+(Trigger (Name "count-types"))
 ; ---------------------------------------------------------
 ; ---------------------------------------------------------
 
@@ -93,7 +93,7 @@
 		(Name "get-types")))
 
 ; Run the pipeline, if you are curious about what it generates.
-; (cog-execute!  (Name "unique-types"))
+; (TriggerLink  (Name "unique-types"))
 ; ---------------------------------------------------------
 
 ; Create a pipeline stage that will sort the set of unique types into
@@ -160,7 +160,7 @@
 ; in this demo. However: it fails, as not all TypeNodes will have
 ; a count on them, an an exception will be thrown, when attempting
 ; to access the count. The reason that not everything has a count
-; yet is because we ran `(cog-execute! (Name "count-types"))` a long
+; yet is because we ran `(TriggerLink (Name "count-types"))` a long
 ; long time ago, and added many new types to the AtomSpace since then.
 ; We could fix this by running the counter again. But there's also
 ; another way.
@@ -177,7 +177,7 @@
 		(Name "sorted-types")))
 
 ; Invoke the printer above. Watch it throw.
-; (cog-execute! simple-printer)
+; (TriggerLink simple-printer)
 
 ; Define a fancier printer that guards against absent counts.
 ; This uses a predicate -- the EqualLink, to validate the
@@ -200,7 +200,7 @@
 		(Name "sorted-types")))
 
 ; This one works fine.
-(cog-execute! guarded-printer)
+(Trigger guarded-printer)
 
 ; -------------------------------------------------------------
 ; A fancier way to arrive at the above is to do the string
@@ -230,7 +230,7 @@
 		(Name "sorted-types")))
 
 ; Run this pipeline.
-(cog-execute! (Name "list of structures"))
+(Trigger (Name "list of structures"))
 
 ; -------------------------------------------------------------
 ; The above needs to be converted to pure strings. Below is a very
@@ -262,10 +262,10 @@
 					(LinkSignature (Type 'StringValue) (Variable "$e")))))
 		(Name "list of structures")))
 
-(cog-execute! (Name "string repr"))
+(Trigger (Name "string repr"))
 
 ; Flatten the structure above
-(cog-execute! (Concatenate (Name "string repr")))
+(Trigger (Concatenate (Name "string repr")))
 
 ; -------------------------------------------------------------
 ; Use the TextFileNode from the sensory subsystem to write the above
@@ -276,13 +276,13 @@
 
 (define outfile (TextFile "file:///tmp/count-pipeline.txt"))
 
-(cog-execute!
+(Trigger
 	(SetValue outfile (Predicate "*-open-*") (Type 'StringValue)))
 
-(cog-execute!
+(Trigger
 	(SetValue outfile (Predicate "*-write-*") (Name "string repr")))
 
-(cog-execute!
+(Trigger
 	(SetValue outfile (Predicate "*-close-*") (Node "")))
 
 ; Take a look: cat /tmp/count-pipeline.txt

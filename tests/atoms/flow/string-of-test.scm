@@ -13,7 +13,7 @@
 ; -----------
 
 (define node-from-node
-	(cog-execute! (LinkSignature (Type 'Concept) (Predicate "bar"))))
+	(TriggerLink (LinkSignature (Type 'Concept) (Predicate "bar"))))
 (format #t "Node from node got ~A\n" node-from-node)
 
 (test-assert "Node-from-node"
@@ -25,7 +25,7 @@
 	(StringValue "a" "b" "c"))
 
 (define node-from-string
-	(cog-execute! (LinkSignature (Type 'Concept)
+	(TriggerLink (LinkSignature (Type 'Concept)
 		(ValueOf (Anchor "anch") (Predicate "key")))))
 
 (format #t "Node from string got ~A\n" node-from-string)
@@ -35,7 +35,7 @@
 
 ; -----------
 
-(cog-execute!
+(TriggerLink
 	(SetValue (Anchor "anch") (Predicate "strkey")
 		(LinkSignature (Type 'StringValue)
 			(Concept "do-da"))))
@@ -64,7 +64,7 @@
 		(ValueOf (Anchor "anch") (Predicate "flokey"))))
 
 (define flow-string
-	(cog-execute! filter-string))
+	(TriggerLink filter-string))
 
 (format #t "Flow string got ~A\n" flow-string)
 
@@ -75,7 +75,7 @@
 		(TypedVariable (Variable "$x") (Type 'Concept))
 		(Edge (Predicate "foobar") (List (Variable "$x")))))
 
-(define atms-contents (cog-execute! query))
+(define atms-contents (TriggerLink query))
 (format #t "AtomSpace contents ~A\n" atms-contents)
 
 (test-assert "atms-contents"

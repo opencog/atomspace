@@ -172,7 +172,7 @@
 		(Name "item-list")))
 
 ; Construct it.
-(define cnlt (cog-execute! link-sig))
+(define cnlt (Trigger link-sig))
 
 ; It works as before.
 (cog-value->list cnlt)

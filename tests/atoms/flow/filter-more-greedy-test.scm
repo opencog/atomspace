@@ -94,7 +94,7 @@
 
 		(ValueOf (Anchor "sent") (Predicate "bonds"))))
 
-(define result-regular (cog-execute! pattern-regular-glob))
+(define result-regular (TriggerLink pattern-regular-glob))
 (define empty-result (LinkValue))
 
 (test-assert "glob-fail-on-adjacent-bonds"
@@ -135,7 +135,7 @@
 
 		(ValueOf (Anchor "sent") (Predicate "bonds"))))
 
-(define result-interval (cog-execute! pattern-interval-glob))
+(define result-interval (TriggerLink pattern-interval-glob))
 
 (test-assert "interval-glob-matches-adjacent-bonds"
 	(not (equal? result-interval empty-result)))

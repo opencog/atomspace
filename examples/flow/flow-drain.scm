@@ -40,7 +40,7 @@
 		(ValueOf data-anchor (Predicate "test-data"))))
 
 ; You can test this as follows:
-; (define stream-iter (cog-execute! stream-maker))
+; (define stream-iter (TriggerLink stream-maker))
 ; stream-iter
 ; stream-iter
 ; stream-iter
@@ -49,7 +49,7 @@
 
 ; Place the iterator in a well-known location. Make it easy to rewind.
 (define (reset-stream)
-	(cog-execute!
+	(Trigger
 		(SetValue data-anchor (Predicate "data-stream") stream-maker)))
 
 ; Call this to rewind back to the start.
@@ -60,7 +60,7 @@
 	(ValueOf data-anchor (Predicate "data-stream")))
 
 ; Try it, if you want.
-; (define strm (cog-execute! data-stream))
+; (define strm (TriggerLink data-stream))
 ; (format #t "It is ~A\n" strm)
 
 ; ------------------------------------------------------------
@@ -94,7 +94,7 @@
 		data-stream))
 
 ; Try it, you'll like it!
-; (cog-execute! counter)
+; (TriggerLink counter)
 
 ; ------------------------------------------------------------
 ; Wrap the counter in a DrainLink and execute it
@@ -105,12 +105,12 @@
 ; Execute the DrainLink - this should process all 5 items.
 ; Actually, only four, because the demo setup accidentally
 ; unqueued (at least) one item, already.
-; (cog-execute! drainer)
+; (TriggerLink drainer)
 
 ; The above should finish instantly. For infinite streams,
 ; you will want to use ParallelLink, which will run the drainer
 ; in it's own thread, like so:
-(cog-execute! (ParallelLink drainer))
+(Trigger (ParallelLink drainer))
 
 ; Umm, well give the above thread a chance to run, before
 ; trying to look at the results!
@@ -139,7 +139,7 @@
 ; Do it again, but indirectly. That is, anchor the counter
 ; somewhere, and access it via the anchor.
 
-(cog-execute!
+(Trigger
 	(SetValue data-anchor (Predicate "counter-stream")
 		(DontExec counter)))
 
@@ -153,7 +153,7 @@
 (define drainer (Drain counter-stream))
 
 ; Execute the DrainLink - this should process all 5 items
-(cog-execute! drainer)
+(Trigger drainer)
 
 ; ------------------------------------------------------------
 ; Verify the counts

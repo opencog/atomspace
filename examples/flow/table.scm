@@ -49,14 +49,14 @@
 ; -------------------------------------------------------------------
 ; Part two: apply some formulas to the columns.
 ;
-; Note that `cog-value` and `cog-execute! ValueOf` return the same thing:
+; Note that `cog-value` and `TriggerLink ValueOf` return the same thing:
 (cog-value tab (PredicateNode "flt1"))
-(cog-execute! (ValueOf tab (PredicateNode "flt1")))
+(Trigger (ValueOf tab (PredicateNode "flt1")))
 
 ; Take the difference of two columns. Note that `FloatValueOf` is
 ; used instead of `ValueOf`, so that the type-checking subsystem
 ; is happy about the types passed to the operator.
-(cog-execute!
+(Trigger
 	(Minus
 		(FloatValueOf tab (PredicateNode "flt2"))
 		(FloatValueOf tab (PredicateNode "flt1"))))
@@ -78,7 +78,7 @@
 				(FloatValueOf (Variable "$tbl-name") (PredicateNode "flt1"))))))
 
 ; Apply the function to the table.
-(cog-execute! (Filter (DefinedProcedure "col diffs") tab))
+(Trigger (Filter (DefinedProcedure "col diffs") tab))
 
 ; Verify that the new column showed up.
 (cog-keys tab)
@@ -88,7 +88,7 @@
 
 ;--------
 ; The AccumulateLink can be used to sum up all of the rows in a column.
-(cog-execute!
+(Trigger
 	(Accumulate (FloatValueOf tab (Predicate "f2 minus f1"))))
 
 ; This can be turned into a simple scoring function. It computes the
@@ -106,7 +106,7 @@
 				(FloatValueOf (Variable "$tbl-name") (PredicateNode "flt1"))))))
 
 ; Apply the function to the table.
-(cog-execute! (Filter (DefinedProcedure "compute score") tab))
+(Trigger (Filter (DefinedProcedure "compute score") tab))
 
 ; That's all, folks.
 ; -------------------------------------------------------------------

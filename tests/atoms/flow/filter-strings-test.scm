@@ -43,7 +43,7 @@
 		(ValueOf (Anchor "rock") (Predicate "key"))))
 
 ; Apply the filter to the input stream.
-(define fili (cog-execute! find-files))
+(define fili (TriggerLink find-files))
 
 (test-assert "find-files  rule"
 	(equal? fili (LinkValue

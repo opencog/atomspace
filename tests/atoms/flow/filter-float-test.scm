@@ -15,13 +15,13 @@
 (define tname "filter-float-test")
 (test-begin tname)
 
-(define start-time (car (cog-value->list (cog-execute! (Time)))))
+(define start-time (car (cog-value->list (TriggerLink (Time)))))
 (define end-time (+ start-time 3))
 
 ; --------------------
 ; Simplest FloatValue filtering
 (define basic (cog-value->list
-	(cog-execute! (Filter (TypeNode 'FloatValue) (Time)))))
+	(TriggerLink (Filter (TypeNode 'FloatValue) (Time)))))
 (test-assert "cnt-basic" (equal? 1 (length basic)))
 (define tbasic (car basic))
 (test-assert "low-basic" (< start-time tbasic))
@@ -29,13 +29,13 @@
 
 ; --------------------
 ; Type match fails
-(define noval (cog-execute! (Filter (TypeNode 'Value) (Time))))
+(define noval (TriggerLink (Filter (TypeNode 'Value) (Time))))
 (test-assert "cnt-noval" (equal? #f noval))
 
 ; --------------------
 ; Inherit FloatValue filtering
 (define inherit (cog-value->list
-	(cog-execute! (Filter (TypeInhNode 'Value) (Time)))))
+	(TriggerLink (Filter (TypeInhNode 'Value) (Time)))))
 (test-assert "cnt-inherit" (equal? 1 (length inherit)))
 (define tinherit (car inherit))
 (test-assert "low-inherit" (< start-time tinherit))
@@ -44,7 +44,7 @@
 ; --------------------
 ; RuleLink FloatValue filtering
 (define ruleuni (cog-value->list
-	(cog-execute! (Filter
+	(TriggerLink (Filter
 		(Rule
 			(TypedVariable (Variable "$x") (TypeInhNode 'Value))
 			(Variable "$x") ; body
@@ -58,7 +58,7 @@
 ; --------------------
 ; RuleLink Multi-target filtering
 (define rulemulti (cog-value->list
-	(cog-execute! (Filter
+	(TriggerLink (Filter
 		(Rule
 			(TypedVariable (Variable "$x") (TypeNode 'FloatValue))
 			(Variable "$x")  ;  body
@@ -113,7 +113,7 @@
 					(Plus (Variable "$x") (Number 1))
 					(Plus (Variable "$x") (Number 2)))
 				(Time)))))
-(define promset (cog-execute! prom))
+(define promset (TriggerLink prom))
 
 (define linkset (cog-value->list promset))
 (test-assert "cnt-promise-linkset" (equal? 1 (length linkset)))

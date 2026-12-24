@@ -22,7 +22,7 @@
 			(List (Concept "a") (Concept "b"))
 			(List (Concept "c") (Concept "b")))))
 
-(define flat-set (cog-execute! flatten-set))
+(define flat-set (TriggerLink flatten-set))
 (format #t "flat set is ~A" flat-set)
 
 (test-assert "flat set"
@@ -42,7 +42,7 @@
 	(Concatenate
 		(ValueOf (Anchor "rock") (Predicate "key"))))
 
-(define flat-val (cog-execute! flatten-val))
+(define flat-val (TriggerLink flatten-val))
 (format #t "flat val is ~A" flat-val)
 
 (test-assert "flat val"
@@ -59,7 +59,7 @@
 			(List (Concept "a") (Concept "b"))
 			(List (Concept "c") (Concept "b")))))
 
-(define flat-ns (cog-execute! flat-no-typespec))
+(define flat-ns (TriggerLink flat-no-typespec))
 (format #t "flat no-typespec is ~A" flat-ns)
 
 (test-assert "flat no-typespec"
@@ -74,7 +74,7 @@
 		(Type 'SetLink)
 		(ValueOf (Anchor "rock") (Predicate "key"))))
 
-(define flat-sv (cog-execute! flat-set-val))
+(define flat-sv (TriggerLink flat-set-val))
 (format #t "flat set-val is ~A" flat-sv)
 
 (test-assert "flat set-val"

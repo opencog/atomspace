@@ -25,7 +25,7 @@
 (cog-set-value! test-atom key3 (FloatValue 42.0))
 
 ; Test KeysOfLink with single atom
-(define keys-result (cog-execute! (KeysOf test-atom)))
+(define keys-result (TriggerLink (KeysOf test-atom)))
 
 ; We expect 3 keys
 (test-assert "keys-count"
@@ -33,7 +33,7 @@
 
 ; Verify the keys are present in the result
 ; Convert to a set for easier comparison
-(define keys-set (cog-execute! (CollectionOf (KeysOf test-atom))))
+(define keys-set (TriggerLink (CollectionOf (KeysOf test-atom))))
 (test-assert "keys-content"
 	(equal? keys-set (Set key1 key2 key3)))
 
@@ -45,14 +45,14 @@
 (cog-set-value! test-atom2 key4 (StringValue "foo"))
 
 ; Get keys from both atoms
-(define all-keys (cog-execute! (KeysOf test-atom test-atom2)))
+(define all-keys (TriggerLink (KeysOf test-atom test-atom2)))
 
 ; We expect 4 unique keys (key1, key2, key3, key4)
 ; Note: key2 appears on both atoms but should only appear once
 (test-assert "multi-keys-count"
 	(equal? (cog-arity all-keys) 4))
 
-(define all-keys-set (cog-execute! (CollectionOf (KeysOf test-atom test-atom2))))
+(define all-keys-set (TriggerLink (CollectionOf (KeysOf test-atom test-atom2))))
 (test-assert "multi-keys-content"
 	(equal? all-keys-set (Set key1 key2 key3 key4)))
 

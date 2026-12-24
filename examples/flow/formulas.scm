@@ -26,8 +26,8 @@
 ; The two component of a FloatValue can be accessed with
 ; the ElementOfLink:
 (cog-set-value! (Concept "A") tvkey (FloatValue 0.8 1.0))
-(cog-execute! (ElementOf (Number 0) (ValueOf (Concept "A") tvkey)))
-(cog-execute! (ElementOf (Number 1) (ValueOf (Concept "A") tvkey)))
+(Trigger (ElementOf (Number 0) (ValueOf (Concept "A") tvkey)))
+(Trigger (ElementOf (Number 1) (ValueOf (Concept "A") tvkey)))
 
 ; The above Atomese is verbose. That's just how Atomese is. To make
 ; the demo easier, its handy to write a bit of scheme to keep focus
@@ -36,14 +36,14 @@
 (define (confidence-of ATOM) (ElementOf (Number 1) (ValueOf ATOM tvkey)))
 
 ; Double-check that this works:
-(cog-execute! (strength-of (Concept "A")))
-(cog-execute! (confidence-of (Concept "A")))
+(Trigger (strength-of (Concept "A")))
+(Trigger (confidence-of (Concept "A")))
 
 ; The demo needs at least one more Atom.
 (cog-set-value! (Concept "B") tvkey (FloatValue 0.6 0.9))
 
 ; Multiply the strength of the TV's of two atoms.
-(cog-execute!
+(Trigger
 	(Times (strength-of (Concept "A")) (strength-of (Concept "B"))))
 
 ; Create a FloatValue with a non-trivial formula:
@@ -51,7 +51,7 @@
 ; and cA, cB are confidence values. The FloatColumn assembles two
 ; floating-point values, and creates a FloatValue out of them.
 ;
-(cog-execute!
+(Trigger
 	(FloatColumn
 		(Minus
 			(Number 1)
@@ -59,7 +59,7 @@
 		(Times (confidence-of (Concept "A")) (confidence-of (Concept "B")))))
 
 ; The values do not need to be formulas; they can be hard-coded numbers.
-(cog-execute!
+(Trigger
 	(FloatColumn (Number 0.7) (Number 0.314)))
 
 ; Typically, one wishes to have a formula with variables in it, so that
@@ -84,7 +84,7 @@
 				(confidence-of (Variable "$Y"))))))
 
 ; Now run the formula, by applying it to some arguments.
-(cog-execute!
+(Trigger
 	(ExecutionOutput my-formula (List (Concept "A") (Concept "B"))))
 
 ; Change the truth value on the two concept nodes ...
@@ -92,14 +92,14 @@
 (cog-set-value! (Concept "B") tvkey (FloatValue 0.4 0.5))
 
 ; Rerun the formula... The computed value changes...
-(cog-execute!
+(Trigger
 	(ExecutionOutput my-formula (List (Concept "A") (Concept "B"))))
 
 ; Do it again, for good luck!
 (cog-set-value! (Concept "A") tvkey (FloatValue 0.1 0.99))
 (cog-set-value! (Concept "B") tvkey (FloatValue 0.1 0.99))
 
-(cog-execute!
+(Trigger
 	(ExecutionOutput my-formula (List (Concept "A") (Concept "B"))))
 
 ; One can also use DefinedProcedure, to give the formula a name.
@@ -109,7 +109,7 @@
 (cog-set-value! (Concept "B") tvkey (FloatValue 0.9 0.98))
 
 ; The will cause the formula to evaluate.
-(cog-execute!
+(Trigger
 	(ExecutionOutput
 		(DefinedProcedure "has a reddish color")
 		(List (Concept "A") (Concept "B"))))

@@ -22,7 +22,7 @@
 		(LinkSignature (Type 'LinkValue)
 			(ValueOf (Concept "a") (Predicate "k")))))
 
-(define e-fthree (cog-execute! fthree))
+(define e-fthree (TriggerLink fthree))
 (test-assert "filter three"
 	(equal? e-fthree (LinkValue
 		(LinkValue (Concept "baz") (Concept "ni") (Concept "goh")))))
@@ -41,7 +41,7 @@
 		(LinkSignature (Type 'LinkValue)
 			(ValueOf (Concept "a") (Predicate "k")))))
 
-(define e-frule (cog-execute! frule))
+(define e-frule (TriggerLink frule))
 (test-assert "filter rule"
 	(equal? e-frule (LinkValue
 		(LinkValue
@@ -53,7 +53,7 @@
 (cog-set-value! (Concept "a") (Predicate "k")
 	(LinkValue (StringValue "first") (StringValue "sec") (StringValue "third")))
 
-(define e-srule (cog-execute! frule))
+(define e-srule (TriggerLink frule))
 (test-assert "filter string rule"
 	(equal? e-srule (LinkValue
 		(LinkValue
@@ -84,7 +84,7 @@
             (Variable "$msg")))
       (Name "input")))
 
-(define e-pipe-rule (cog-execute! pipe-rule))
+(define e-pipe-rule (TriggerLink pipe-rule))
 (test-assert "filter pipe rule"
    (equal? e-pipe-rule (LinkValue
       (LinkValue
@@ -113,7 +113,7 @@
          (DefinedSchema "reply-template"))
       (Name "input")))
 
-(define e-def-rule (cog-execute! def-rule))
+(define e-def-rule (TriggerLink def-rule))
 (test-assert "filter defined-schema rule"
    (equal? e-def-rule (LinkValue
       (LinkValue
@@ -138,7 +138,7 @@
             (DefinedSchema "reply-template")))
       (Name "input")))
 
-(define e-nested-def-rule (cog-execute! nested-def-rule))
+(define e-nested-def-rule (TriggerLink nested-def-rule))
 (test-assert "filter nested defined-schema rule"
    (equal? e-nested-def-rule (LinkValue
       (LinkValue

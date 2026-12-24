@@ -35,10 +35,10 @@
 (cog-set-value! (Concept "foo") tvkey (FloatValue 0.3 0.7))
 
 ; This is how we get it's Value ...
-(cog-execute! (ValueOf (Concept "foo") tvkey))
+(Trigger (ValueOf (Concept "foo") tvkey))
 
 ; Transfer the FloatValue from "foo" to "bar" ... copy it.
-(cog-execute!
+(Trigger
 	(SetValue (Concept "bar") tvkey
 		(ValueOf (Concept "foo") tvkey)))
 
@@ -47,7 +47,7 @@
 
 ; SetValue is interesting because it allows complex arithmetic expressions
 ; to be specified in Atomese. Below, simply take the square of the TV.
-(cog-execute!
+(Trigger
 	(SetValue
 		(Concept "bar") tvkey
 		(Times
@@ -82,7 +82,7 @@
 ; is actually performed, so that the new TV is computed, before being
 ; copied. In general, if the third Atom passed to SetValue is executable,
 ; then it will be executed to obtain the TV.
-(cog-execute!
+(Trigger
 	(SetValue
 		(Concept "bar") tvkey
 		(ExecutionOutput
@@ -93,7 +93,7 @@
 ; be seen by looking at dynamic changes. So -- change the TV on A,
 ; and recompute...
 (cog-set-value! (Concept "A") tvkey (FloatValue 0.8 0.9))
-(cog-execute!
+(Trigger
 	(SetValue
 		(Concept "bar") tvkey
 		(ExecutionOutput
@@ -106,7 +106,7 @@
 ; SetTVLink is similar, except that it couples the predicate to
 ; the target Atom that it should apply to.  This can be seen in
 ; the equivalent form, below.
-(cog-execute!
+(Trigger
 	(SetValue
 		(Concept "bar") tvkey
 		(DefinedProcedure "has a reddish color")
@@ -126,20 +126,20 @@
 (cog-set-value! foo key (FloatValue 1 2 3 4 5))
 
 ; Take a look at it
-(cog-execute! (ValueOf foo key))
+(Trigger (ValueOf foo key))
 
 ; Copy from foo to bar
-(cog-execute! (SetValue bar kee (ValueOf foo key)))
+(Trigger (SetValue bar kee (ValueOf foo key)))
 
 ; Take a look at it
-(cog-execute! (ValueOf bar kee))
+(Trigger (ValueOf bar kee))
 
 ; Try out some math
-(cog-execute! (SetValue bar kee
+(Trigger (SetValue bar kee
 	(Times (FloatValueOf foo key) (FloatValueOf foo key))))
 
 ; Verify
-(cog-execute! (ValueOf bar kee))
+(Trigger (ValueOf bar kee))
 
 ; Define a procedure that computes N(N+1)/2 aka a "triangle number".
 ; A Procedure is used, instead of a DefinedSchema, since, in principle,
@@ -155,7 +155,7 @@
 
 ; Apply the schema to a vector of numbers, and attach the result to
 ; the bar Atom, much as before.
-(cog-execute!
+(Trigger
 	(SetValue bar kee
 		(DefinedProcedure "triangle numbers")
 		(FloatValueOf foo key)))

@@ -22,7 +22,7 @@
 		(List (Concept "a") (Concept "b") (Concept "c"))))
 
 (test-assert "set-abc"
-	(equal? (cog-execute! set-abc)
+	(equal? (TriggerLink set-abc)
 		(Set (Concept "a") (Concept "b") (Concept "c"))))
 
 (define unordered-abc
@@ -31,7 +31,7 @@
 		(List (Concept "a") (Concept "b") (Concept "c"))))
 
 (test-assert "unordered-abc"
-	(equal? (cog-execute! unordered-abc)
+	(equal? (TriggerLink unordered-abc)
 		(Unordered (Concept "a") (Concept "b") (Concept "c"))))
 
 (define link-value-abc
@@ -40,7 +40,7 @@
 		(List (Concept "a") (Concept "b") (Concept "c"))))
 
 (test-assert "link-value-abc"
-	(equal? (cog-execute! link-value-abc)
+	(equal? (TriggerLink link-value-abc)
 		(LinkValue (Concept "a") (Concept "b") (Concept "c"))))
 
 ; -------------------------------------------------------------
@@ -53,7 +53,7 @@
 			(Evaluation (Predicate "foo") (Variable "X")))))
 
 (test-assert "collection set"
-	(equal? (cog-execute! set-qry) (Set (Concept "bar"))))
+	(equal? (TriggerLink set-qry) (Set (Concept "bar"))))
 
 ; -------------------------------------------------------------
 ; Same as above, but do type conversion.
@@ -65,7 +65,7 @@
 			(TypedVariable (Variable "X") (Type 'Concept))
 			(Evaluation (Predicate "foo") (Variable "X")))))
 
-(define meet-edge (cog-execute! meet-qry-edge))
+(define meet-edge (TriggerLink meet-qry-edge))
 (format #t "Meet edge is ~A" meet-edge)
 
 (test-assert "meet edge"

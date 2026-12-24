@@ -55,7 +55,7 @@
 
 
 ; Try it, once
-(define priv-rep (cog-execute! make-private-reply))
+(define priv-rep (TriggerLink make-private-reply))
 (test-assert "response test"
 	(equal? priv-rep
 		(LinkValue
@@ -83,7 +83,7 @@
 					(Item "public message"))))
 		(ValueOf (Anchor "IRC Bot") (Predicate "echo"))))
 
-(define is-pub (cog-execute! is-pub?))
+(define is-pub (TriggerLink is-pub?))
 (format #t "Private reply was ~A\n" is-pub)
 (test-assert "private test"
 	(equal? is-pub

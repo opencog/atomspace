@@ -20,16 +20,16 @@
 
 ; We expect all four above.
 (test-assert "all-inc"
-	(equal? (cog-arity (cog-execute! inc-foo)) 4))
+	(equal? (cog-arity (TriggerLink inc-foo)) 4))
 
 (define inc-evl (IncomingOf (Predicate "foo") (Type 'EvaluationLink)))
 
 ; We expect only two.
 (test-assert "inc-evl"
-	(equal? (cog-arity (cog-execute! inc-evl)) 2))
+	(equal? (cog-arity (TriggerLink inc-evl)) 2))
 
 ; Play a game -- convert it to a set.
-(define super-set (cog-execute! (CollectionOf inc-foo)))
+(define super-set (TriggerLink (CollectionOf inc-foo)))
 (test-assert "inc-super"
 	(equal? super-set (Set ea eb lf inc-foo inc-evl)))
 

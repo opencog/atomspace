@@ -95,7 +95,7 @@
 ; every time that it is evaluated. We repeat this experiment here.
 (cog-set-value! (Concept "A") tvkey (FloatValue 0.3 0.7))
 (cog-set-value! (Concept "B") tvkey (FloatValue 0.4 0.6))
-(cog-execute! exolnk)
+(Trigger exolnk)
 
 ; Now that we've verified that the ExecutionOutputLink works as expected,
 ; it can be deployed in the stream.
@@ -125,7 +125,7 @@
 ; to a specific Atom at some specific key. This can be done by using
 ; the cog-set-value! function. Unfortunately, this requires writing
 ; scheme code, and we would rather not do that. Limiting ourselves
-; to using cog-execute! only, this can be done by re-writing with
+; to using TriggerLink only, this can be done by re-writing with
 ; the CollectionOfLink.
 ;
 ; In this example, when the SetValueLink is executed, whatever was
@@ -134,7 +134,7 @@
 ;
 (define a-implies-b (Implication (Concept "A") (Concept "B")))
 
-(cog-execute!
+(Trigger
 	(SetValue a-implies-b tvkey
 		(CollectionOf (Type 'FormulaStream) (OrderedLink
 			(ExecutionOutput
@@ -179,7 +179,7 @@
 
 ; Verify that it really is a vector, and that it changes with each
 ; access. The StreamValueOfLink will sample from the RandomStream.
-(cog-execute! (StreamValueOf foo akey))
+(Trigger (StreamValueOf foo akey))
 
 ; Apply a formula to that stream, to get a different stream.
 (define fstream (FormulaStream (Plus (Number 10) (FloatValueOf foo akey))))
@@ -187,8 +187,8 @@
 ; Place it on an atom, take a look at it, and make sure that it works.
 (cog-set-value! bar bkey fstream)
 (cog-value bar bkey)
-(cog-execute! (StreamValueOf bar bkey))
-(cog-execute! (StreamValueOf bar bkey))
-(cog-execute! (StreamValueOf bar bkey))
+(Trigger (StreamValueOf bar bkey))
+(Trigger (StreamValueOf bar bkey))
+(Trigger (StreamValueOf bar bkey))
 
 ; ------- THE END -------

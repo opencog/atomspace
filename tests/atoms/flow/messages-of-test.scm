@@ -16,7 +16,7 @@
 ; By default, regular atoms return empty message set
 (define test-atom (Concept "test-atom"))
 
-(define messages-result (cog-execute! (MessagesOf test-atom)))
+(define messages-result (TriggerLink (MessagesOf test-atom)))
 
 ; We expect 0 messages for regular atoms
 (test-assert "no-messages-by-default"
@@ -25,7 +25,7 @@
 ; Test MessagesOfLink with multiple atoms
 ; All should return empty sets by default
 (define test-atom2 (Concept "test-atom-2"))
-(define all-messages (cog-execute! (MessagesOf test-atom test-atom2)))
+(define all-messages (TriggerLink (MessagesOf test-atom test-atom2)))
 
 (test-assert "multi-no-messages"
 	(equal? (cog-arity all-messages) 0))

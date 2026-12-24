@@ -36,7 +36,7 @@
 
 ;; Test harness
 (define (harness DECL MATCH PNAME)
-	(cog-execute!
+	(TriggerLink
 		(Filter
 			(Rule
 				(VariableList

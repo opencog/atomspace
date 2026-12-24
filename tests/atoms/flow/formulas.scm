@@ -126,7 +126,7 @@
 
 ; MeetLink returns a UnisetValue. Unwrap it to get the NumberNode.
 (define (get-sum)
-	(cog-value-ref (cog-execute!
+	(cog-value-ref (TriggerLink
 		(Meet (State (Anchor "sum") (Variable "$x"))))
 		0))
 

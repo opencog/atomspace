@@ -9,7 +9,7 @@
 
 (define tvp (PredicateNode "*-TruthValueKey-*"))
 (define (inc-value! ATOM)
-	(cog-execute! (IncrementValue ATOM tvp (Number 0 0 1))))
+	(TriggerLink (IncrementValue ATOM tvp (Number 0 0 1))))
 
 (define (incr-counts THING-A THING-B)
 	(inc-value! (List THING-A THING-B))

@@ -66,12 +66,12 @@ void SetValueUTest::test_copy()
 
 	TS_ASSERT_EQUALS(tvp, result);
 
-	tvp = _eval->eval_v("(cog-execute! set-value)");
+	tvp = _eval->eval_v("(TriggerLink set-value)");
 	printf("result: %s\n", result->to_string().c_str());
 
 	TS_ASSERT_EQUALS(tvp, result);
 
-	result = _eval->eval_v("(cog-execute! (ValueOf bar kee))");
+	result = _eval->eval_v("(TriggerLink (ValueOf bar kee))");
 	printf("result: %s\n", result->to_string().c_str());
 
 	TS_ASSERT_EQUALS(tvp, result);
@@ -90,7 +90,7 @@ void SetValueUTest::test_square()
 {
 	logger().debug("BEGIN TEST: %s", __FUNCTION__);
 
-	ValuePtr tvp = _eval->eval_v("(cog-execute! square)");
+	ValuePtr tvp = _eval->eval_v("(TriggerLink square)");
 
 	ValuePtr result = _eval->eval_v("squ");
 	printf("expect: %s\n", tvp->to_string().c_str());
@@ -98,7 +98,7 @@ void SetValueUTest::test_square()
 
 	TS_ASSERT(*tvp == *result);
 
-	result = _eval->eval_v("(cog-execute! (ValueOf bar kee))");
+	result = _eval->eval_v("(TriggerLink (ValueOf bar kee))");
 	printf("result: %s\n", result->to_string().c_str());
 
 	TS_ASSERT(*tvp == *result);
@@ -120,12 +120,12 @@ void SetValueUTest::test_triangle()
 	ValuePtr tvp = _eval->eval_v("tri");
 	printf("expect: %s\n", tvp->to_string().c_str());
 
-	ValuePtr result = _eval->eval_v("(cog-execute! triangle)");
+	ValuePtr result = _eval->eval_v("(TriggerLink triangle)");
 	printf("result ex-tri: %s\n", result->to_string().c_str());
 
 	TS_ASSERT(*tvp == *result);
 
-	result = _eval->eval_v("(cog-execute! (ValueOf bar kee))");
+	result = _eval->eval_v("(TriggerLink (ValueOf bar kee))");
 	printf("result val-of: %s\n", result->to_string().c_str());
 
 	TS_ASSERT(*tvp == *result);
@@ -148,7 +148,7 @@ void SetValueUTest::test_copy_on()
 	logger().debug("BEGIN TEST: %s", __FUNCTION__);
 
 	// Execute SetValueOn - should return the Atom (baz), not the Value
-	ValuePtr result = _eval->eval_v("(cog-execute! set-value-on)");
+	ValuePtr result = _eval->eval_v("(TriggerLink set-value-on)");
 	printf("result: %s\n", result->to_string().c_str());
 
 	// Result should be the baz Atom
@@ -171,7 +171,7 @@ void SetValueUTest::test_square_on()
 	logger().debug("BEGIN TEST: %s", __FUNCTION__);
 
 	// Execute SetValueOn with math - should return the Atom (baz)
-	ValuePtr result = _eval->eval_v("(cog-execute! square-on)");
+	ValuePtr result = _eval->eval_v("(TriggerLink square-on)");
 	printf("result: %s\n", result->to_string().c_str());
 
 	// Result should be the baz Atom
@@ -194,7 +194,7 @@ void SetValueUTest::test_triangle_on()
 	logger().debug("BEGIN TEST: %s", __FUNCTION__);
 
 	// Execute SetValueOn with formula - should return the Atom (baz)
-	ValuePtr result = _eval->eval_v("(cog-execute! triangle-on)");
+	ValuePtr result = _eval->eval_v("(TriggerLink triangle-on)");
 	printf("result: %s\n", result->to_string().c_str());
 
 	// Result should be the baz Atom

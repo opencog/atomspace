@@ -46,7 +46,7 @@
 				(List (Variable "$left-word") (Variable "$right-word")))
 			(Predicate "counter") (NumberNode 0 0 1))))
 
-(cog-execute! mtxpr)
+(TriggerLink mtxpr)
 
 (test-assert "Paul" (equal? (FloatValue 1 0)
 	(cog-value (Item "Paul") (Predicate "counter"))))
@@ -93,7 +93,7 @@
 			(Predicate "on-counter") (NumberNode 0 0 1))))
 
 ; Execute the query - returns UnisetValue containing Atoms
-(define incr-on-result (cog-execute! incr-on-query))
+(define incr-on-result (TriggerLink incr-on-query))
 
 ; Verify result is a UnisetValue (Query returns values)
 (test-assert "incr-on-result-is-uniset" (equal? 'UnisetValue (cog-type incr-on-result)))
@@ -116,7 +116,7 @@
 
 ; Test standalone IncrementValueOn execution
 (define test-atom (Item "test-standalone"))
-(define incr-result (cog-execute!
+(define incr-result (TriggerLink
 	(IncrementValueOn test-atom (Predicate "standalone-counter") (Number 5))))
 
 ; Should return the Atom itself

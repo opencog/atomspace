@@ -33,7 +33,7 @@
 ; Use FlatStream to dole out the values one by one.
 ; i.e. to turn the static data above into an actual stream.
 (define (reset-stream)
-	(cog-execute!
+	(TriggerLink
 		(SetValue data-anchor (Predicate "data-stream")
 			(LinkSignature (Type 'FlatStream)
 				(ValueOf data-anchor (Predicate "test-data"))))))
@@ -44,7 +44,7 @@
 (define data-stream
 	(ValueOf data-anchor (Predicate "data-stream")))
 
-; (define strm (cog-execute! data-stream))
+; (define strm (TriggerLink data-stream))
 ; (format #t "It is ~A\n" strm)
 
 ; ------------------------------------------------------------
@@ -71,7 +71,7 @@
 					(Number 1))))
 		data-stream))
 
-; (cog-execute! counter)
+; (TriggerLink counter)
 
 ; ------------------------------------------------------------
 ; Wrap the counter in a DrainLink and execute it
@@ -80,7 +80,7 @@
 (define drainer (Drain counter))
 
 ; Execute the DrainLink - this should process all 5 items
-(cog-execute! drainer)
+(TriggerLink drainer)
 
 ; ------------------------------------------------------------
 ; Verify the counts
@@ -104,7 +104,7 @@
 ; ------------------------------------------------------------
 ; Do it again, but indirectly.
 
-(cog-execute!
+(TriggerLink
 	(SetValue data-anchor (Predicate "counter-stream")
 		(DontExec counter)))
 
@@ -118,7 +118,7 @@
 (define drainer (Drain counter-stream))
 
 ; Execute the DrainLink - this should process all 5 items
-(cog-execute! drainer)
+(TriggerLink drainer)
 
 ; ------------------------------------------------------------
 ; Verify the counts

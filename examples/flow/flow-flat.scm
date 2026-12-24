@@ -54,10 +54,10 @@
 ; not an Atom, it cannot be place there directly. For this, re-wrap
 ; the list into a FlatStream, using the CollectionOfLink utility
 ; to perform the re-wrap.  When executed, the re-write will create
-; the stream. The `cog-execute!` below results in exactly the
+; the stream. The `TriggerLink` below results in exactly the
 ; structure as the `cog-set-value!` above; its just "pure Atomese".
 
-(cog-execute!
+(Trigger
 	(SetValue (Concept "foo") (Predicate "bar")
 		(CollectionOf (Type 'FlatStream) (OrderedLink item-list))))
 
@@ -65,21 +65,21 @@
 (define ostream (ValueOf (Concept "foo") (Predicate "bar")))
 
 ; The Stream now advances by one with each reference to the stream.
-(cog-execute! ostream)
-(cog-execute! ostream)
-(cog-execute! ostream)
-(cog-execute! ostream)
+(Trigger ostream)
+(Trigger ostream)
+(Trigger ostream)
+(Trigger ostream)
 
 ; Reset the stream to the beginning. Earlier, the SetValue result
 ; was printed on the screen, referencing the stream, and advancing
 ; it to the second element. This accidental advance can be avoided
 ; by capturing the result and not printing it. (So, don't print "junk".)
 (define junk
-	(cog-execute!
+	(Trigger
 		(SetValue (Concept "foo") (Predicate "bar")
 			(CollectionOf (Type 'FlatStream) (OrderedLink item-list)))))
 
 ; Verify the stream really does start at the start.
-(cog-execute! ostream)
+(Trigger ostream)
 
 ; ----------------- That's all, Folks! The End! -----------------

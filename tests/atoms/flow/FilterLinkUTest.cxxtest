@@ -88,7 +88,7 @@ void FilterLinkUTest::test_singleton(void)
 
     eval->eval("(load-from-path \"tests/atoms/flow/filter-link.scm\")");
 
-    Handle result = eval->eval_h("(cog-execute! single)");
+    Handle result = eval->eval_h("(TriggerLink single)");
 
     Handle baz = eval->eval_h("(Concept \"baz\")");
     printf("got %s", result->to_string().c_str());
@@ -97,7 +97,7 @@ void FilterLinkUTest::test_singleton(void)
     TS_ASSERT(result == baz);
 
     // -------------------------------------------------
-    result = eval->eval_h("(cog-execute! single-set)");
+    result = eval->eval_h("(TriggerLink single-set)");
 
     Handle set = eval->eval_h(
 		"(SetLink "
@@ -109,7 +109,7 @@ void FilterLinkUTest::test_singleton(void)
 
     // -------------------------------------------------
     // Uses same expected result as above.
-    result = eval->eval_h("(cog-execute! single-set-noscope)");
+    result = eval->eval_h("(TriggerLink single-set-noscope)");
 
     printf("got %s", result->to_string().c_str());
     printf("expected %s\n", set->to_string().c_str());
@@ -117,7 +117,7 @@ void FilterLinkUTest::test_singleton(void)
     TS_ASSERT(result == set);
 
     // -------------------------------------------------
-    result = eval->eval_h("(cog-execute! single-set-filter)");
+    result = eval->eval_h("(TriggerLink single-set-filter)");
 
     set = eval->eval_h(
 		"(SetLink "
@@ -129,7 +129,7 @@ void FilterLinkUTest::test_singleton(void)
 
     // -------------------------------------------------
     // Uses same expected result as above.
-    result = eval->eval_h("(cog-execute! single-set-filter-noscope)");
+    result = eval->eval_h("(TriggerLink single-set-filter-noscope)");
 
     printf("got %s", result->to_string().c_str());
     printf("expected %s\n", set->to_string().c_str());
@@ -137,7 +137,7 @@ void FilterLinkUTest::test_singleton(void)
     TS_ASSERT(result == set);
 
     // -------------------------------------------------
-    result = eval->eval_h("(cog-execute! single-list)");
+    result = eval->eval_h("(TriggerLink single-list)");
 
     Handle list = eval->eval_h(
 		"(ListLink "
@@ -148,7 +148,7 @@ void FilterLinkUTest::test_singleton(void)
     TS_ASSERT(result == list);
 
     // -------------------------------------------------
-    result = eval->eval_h("(cog-execute! single-type)");
+    result = eval->eval_h("(TriggerLink single-type)");
 
     set = eval->eval_h(
 		"(SetLink "
@@ -167,7 +167,7 @@ void FilterLinkUTest::test_signature(void)
 
     eval->eval("(load-from-path \"tests/atoms/flow/filter-link.scm\")");
 
-    Handle result = eval->eval_h("(cog-execute! single-signature)");
+    Handle result = eval->eval_h("(TriggerLink single-signature)");
 
     Handle sete = eval->eval_h("sig-expect");
     printf("got %s", result->to_string().c_str());
@@ -184,7 +184,7 @@ void FilterLinkUTest::test_double_set(void)
 
     eval->eval("(load-from-path \"tests/atoms/flow/filter-link.scm\")");
 
-    Handle result = eval->eval_h("(cog-execute! double-num-set)");
+    Handle result = eval->eval_h("(TriggerLink double-num-set)");
 
     Handle sete = eval->eval_h(
         "(SetLink (ListLink (Concept \"bar\") (Number 3)))");
@@ -194,7 +194,7 @@ void FilterLinkUTest::test_double_set(void)
     TS_ASSERT(result == sete);
 
     // ---------------------------------------------------
-    result = eval->eval_h("(cog-execute! double-con-set)");
+    result = eval->eval_h("(TriggerLink double-con-set)");
 
     sete = eval->eval_h(
         "(SetLink "
@@ -214,7 +214,7 @@ void FilterLinkUTest::test_implication(void)
 
     eval->eval("(load-from-path \"tests/atoms/flow/filter-link.scm\")");
 
-    Handle result = eval->eval_h("(cog-execute! imply-map)");
+    Handle result = eval->eval_h("(TriggerLink imply-map)");
 
     Handle sete = eval->eval_h("imply-expected");
     printf("got %s\n", result->to_string().c_str());
@@ -223,7 +223,7 @@ void FilterLinkUTest::test_implication(void)
     TS_ASSERT(result == sete);
 
     // ---------------------------------------------------
-    result = eval->eval_h("(cog-execute! imply-eval)");
+    result = eval->eval_h("(TriggerLink imply-eval)");
 
     sete = eval->eval_h("eval-expected");
     printf("--------\n");
@@ -241,7 +241,7 @@ void FilterLinkUTest::test_glob(void)
 
     eval->eval("(load-from-path \"tests/atoms/flow/filter-link.scm\")");
 
-    Handle result = eval->eval_h("(cog-execute! glob-simple)");
+    Handle result = eval->eval_h("(TriggerLink glob-simple)");
 
     Handle sete = eval->eval_h("glob-simple-expected");
     printf("simp got %s", result->to_string().c_str());
@@ -250,7 +250,7 @@ void FilterLinkUTest::test_glob(void)
     TS_ASSERT(result == sete);
 
     // ---------------------------------------------------
-    result = eval->eval_h("(cog-execute! glob-simple-tail)");
+    result = eval->eval_h("(TriggerLink glob-simple-tail)");
 
     sete = eval->eval_h("glob-simple-tail-expected");
     printf("tail got %s", result->to_string().c_str());
@@ -259,7 +259,7 @@ void FilterLinkUTest::test_glob(void)
     TS_ASSERT(result == sete);
 
     // ---------------------------------------------------
-    result = eval->eval_h("(cog-execute! glob-double)");
+    result = eval->eval_h("(TriggerLink glob-double)");
 
     sete = eval->eval_h("glob-double-expected");
     printf("double got %s", result->to_string().c_str());
@@ -268,7 +268,7 @@ void FilterLinkUTest::test_glob(void)
     TS_ASSERT(result == sete);
 
     // ---------------------------------------------------
-    result = eval->eval_h("(cog-execute! glob-glob)");
+    result = eval->eval_h("(TriggerLink glob-glob)");
 
     sete = eval->eval_h("glob-glob-expected");
     printf("glob-glob got %s", result->to_string().c_str());
@@ -285,7 +285,7 @@ void FilterLinkUTest::test_implication_nodecl(void)
 
     eval->eval("(load-from-path \"tests/atoms/flow/filter-link.scm\")");
 
-    Handle result = eval->eval_h("(cog-execute! imply-map-nodecl)");
+    Handle result = eval->eval_h("(TriggerLink imply-map-nodecl)");
 
     Handle sete = eval->eval_h("imply-expected");
     printf("nodecl got %s", result->to_string().c_str());
@@ -293,7 +293,7 @@ void FilterLinkUTest::test_implication_nodecl(void)
 
     TS_ASSERT(result == sete);
     // ---------------------------------------------------
-    result = eval->eval_h("(cog-execute! imply-glob-nodecl)");
+    result = eval->eval_h("(TriggerLink imply-glob-nodecl)");
 
     sete = eval->eval_h("imply-glob-expected");
     printf("imply-glob got %s", result->to_string().c_str());
@@ -351,7 +351,7 @@ void FilterLinkUTest::test_dont_exec(void)
 
     eval->eval("(load-from-path \"tests/atoms/flow/filter-link.scm\")");
 
-    Handle dont_exec_get = eval->eval_h("(cog-execute! dont-exec-get)");
+    Handle dont_exec_get = eval->eval_h("(TriggerLink dont-exec-get)");
     Handle dont_expected = eval->eval_h("dont-expected");
 
     printf("dontge %s\n\n", dont_exec_get->to_short_string().c_str());
@@ -365,7 +365,7 @@ void FilterLinkUTest::test_dont_exec(void)
 // broken. We're not going to fix that today. Some other day. The
 // general framework for Quote/Unquote probably merits re-design.
 #if FIXME_SOMEDAY
-    Handle quote_get = eval->eval_h("(cog-execute! quote-get)");
+    Handle quote_get = eval->eval_h("(TriggerLink quote-get)");
     Handle quote_exp = eval->eval_h("quote-expected");
 
     printf("quoget %s\n", quote_get->to_short_string().c_str());
@@ -383,7 +383,7 @@ void FilterLinkUTest::test_naked_signature(void)
 
     eval->eval("(load-from-path \"tests/atoms/flow/filter-link.scm\")");
 
-    Handle siggy_filter = eval->eval_h("(cog-execute! siggy-filter)");
+    Handle siggy_filter = eval->eval_h("(TriggerLink siggy-filter)");
     Handle siggy_expect = eval->eval_h("siggy-expect");
 
     printf("siggy %s\n\n", siggy_filter->to_short_string().c_str());
@@ -400,7 +400,7 @@ void FilterLinkUTest::test_defined_schema(void)
 
     eval->eval("(load-from-path \"tests/atoms/flow/filter-link.scm\")");
 
-    Handle defschm_filter = eval->eval_h("(cog-execute! defschema)");
+    Handle defschm_filter = eval->eval_h("(TriggerLink defschema)");
     Handle defschm_expect = eval->eval_h("defschema-expect");
 
     printf("defschema %s\n\n", defschm_filter->to_short_string().c_str());
@@ -417,7 +417,7 @@ void FilterLinkUTest::test_rule_link(void)
 
     eval->eval("(load-from-path \"tests/atoms/flow/filter-link.scm\")");
 
-    Handle frob_filter = eval->eval_h("(cog-execute! frob-rule)");
+    Handle frob_filter = eval->eval_h("(TriggerLink frob-rule)");
     Handle frob_expect = eval->eval_h("frob-expect");
 
     printf("frob-rule %s\n\n", frob_filter->to_short_string().c_str());
@@ -434,7 +434,7 @@ void FilterLinkUTest::test_sign_node(void)
 
     eval->eval("(load-from-path \"tests/atoms/flow/filter-link.scm\")");
 
-    Handle sign_filter = eval->eval_h("(cog-execute! sign-filter)");
+    Handle sign_filter = eval->eval_h("(TriggerLink sign-filter)");
     Handle sign_expect = eval->eval_h("sign-expect");
 
     printf("sign-rule %s\n\n", sign_filter->to_short_string().c_str());

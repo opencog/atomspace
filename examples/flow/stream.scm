@@ -26,17 +26,17 @@
 
 ; Fetch the value, using the ValueOfLink
 (define vo (ValueOf a k))
-(cog-execute! vo)
+(Trigger vo)
 
 ; Fetch it again, using the FloatValueOfLink. Values can be strings,
 ; lists or other Atoms; asking for FloatValueOf can expose type errors
 ; earlier, making debugging easiesr.
 (define fvo (FloatValueOf a k))
-(cog-execute! fvo)
+(Trigger fvo)
 
 ; Numeric computations can be performed on that value...
 (define tym (Times (Plus fvo (Number 6)) (Number 2)))
-(cog-execute! tym)
+(Trigger tym)
 
 ; Now, do it again, with the RandomStream
 ; The argument to RandomStream is how many random floats it
@@ -47,28 +47,28 @@
 ; There are two ways to work with this stream in Atomese.
 ; First, one can get the stream, as it is. Executing the ValueOf link
 ; just returns the RandomStream itself:
-(cog-execute! (ValueOf b k))
+(Trigger (ValueOf b k))
 
 ; Second, we can draw a sample from it. In this case, the StreamValueOf
 ; will draw a sample from the stream. Samples drawn from RandomStream
 ; are always FloatValues (by definition), and are 24 floats long
 ; (because it was created to be of length 24, above).
-(cog-execute! (StreamValueOf b k))
+(Trigger (StreamValueOf b k))
 
 ; Each sample is different:
-(cog-execute! (StreamValueOf b k))
-(cog-execute! (StreamValueOf b k))
-(cog-execute! (StreamValueOf b k))
+(Trigger (StreamValueOf b k))
+(Trigger (StreamValueOf b k))
+(Trigger (StreamValueOf b k))
 
 ; Every call, the stream generates 24 numbers between 0 and 1.
 ; Add 6 to get a number between 6 and 7.
 ; Then multiply by 2, to get a number between 12 and 14.
 (define tymb (Times (Number 2) (Plus (StreamValueOf b k) (Number 6)) ))
-(cog-execute! tymb)
-(cog-execute! tymb)
-(cog-execute! tymb)
-(cog-execute! tymb)
-(cog-execute! tymb)
+(Trigger tymb)
+(Trigger tymb)
+(Trigger tymb)
+(Trigger tymb)
+(Trigger tymb)
 
 ; -------------------------------------------------------------------
 ; -------------------------------------------------------------------
@@ -81,17 +81,17 @@
 (cog-set-value! c flipkey (GreaterThan (Number 0.5) (FloatValueOf c k)))
 
 ; The flipkey above should generate a stream of true and false BoolValues
-; Note that cog-execute! is being used here, to get bool values.
-(cog-execute! (ValueOf c flipkey))
-(cog-execute! (ValueOf c flipkey))
-(cog-execute! (ValueOf c flipkey))
-(cog-execute! (ValueOf c flipkey))
-(cog-execute! (ValueOf c flipkey))
+; Note that TriggerLink is being used here, to get bool values.
+(Trigger (ValueOf c flipkey))
+(Trigger (ValueOf c flipkey))
+(Trigger (ValueOf c flipkey))
+(Trigger (ValueOf c flipkey))
+(Trigger (ValueOf c flipkey))
 
 ; Its more efficient to do this:
 (define coin-tv (ValueOf c flipkey))
-(cog-execute! coin-tv)
-(cog-execute! coin-tv)
-(cog-execute! coin-tv)
-(cog-execute! coin-tv)
-(cog-execute! coin-tv)
+(Trigger coin-tv)
+(Trigger coin-tv)
+(Trigger coin-tv)
+(Trigger coin-tv)
+(Trigger coin-tv)
