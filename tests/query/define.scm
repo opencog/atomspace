@@ -91,4 +91,4 @@
 			(DefinedPredicateNode "Part-whole Relation"))))
 
 ;; Search the atomspace for electrical things.
-;; (cog-execute! (get-elect))
+;; (TriggerLink (get-elect))

@@ -20,7 +20,7 @@
 		))
 )
 
-; (cog-execute! get-mouse)
+; (TriggerLink get-mouse)
 
 (Inheritance (Concept "snail") (Concept "animal"))
 (Inheritance (Concept "snail") (Concept "gastropod"))

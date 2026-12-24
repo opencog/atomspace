@@ -37,5 +37,5 @@
   (cog-logger-debug "well-formed? P = ~a" P)
   ; Execute the PutLink to check if it's well-formed
   ; Ill-formed PutLinks will throw an exception during execution
-  (cog-execute! P)
+  (TriggerLink P)
   #t)

@@ -13,7 +13,7 @@
 		(Present (List (Variable "$C") (Set (Variable "$X") (Variable "$Y"))))
 		(Implication (Variable "$X") (Variable "$Y"))))
 
-; (cog-execute! embedded-set)
+; (TriggerLink embedded-set)
 
 ; The expected answer from above.
 (define expect-embedded-set
@@ -37,7 +37,7 @@
 			(Implication (Variable "$X") (Variable "$Y"))
 			(Implication (Variable "$Z") (Variable "$W")))))
 
-; (cog-execute! two-x-two)
+; (TriggerLink two-x-two)
 
 (define expect-two-x-two
 	(Set
@@ -74,7 +74,7 @@
 			(Implication (Variable "$X") (Variable "$Y"))
 			(Implication (Variable "$Z") (Variable "$W")))))
 
-; (cog-arity (cog-execute! cube))
+; (cog-arity (TriggerLink cube))
 
 (define expect-cube
 	(Set
@@ -134,6 +134,6 @@
 			(Implication (Variable "$X") (Variable "$Y"))
 			(Implication (Variable "$Z") (Variable "$W")))))
 
-; (cog-arity (cog-execute! tesseract))
+; (cog-arity (TriggerLink tesseract))
 
 ; ----------------------------------------------------

@@ -34,7 +34,7 @@
 ;; Run and-bit-prior rule base over bug-as
 (define (run-bug i)
   (cog-logger-debug "run-bug ~a" i)
-  (cog-execute! query)
+  (TriggerLink query)
   (gc)) ;; <--- precipitate the bug
 
 (for-each run-bug (iota 100))

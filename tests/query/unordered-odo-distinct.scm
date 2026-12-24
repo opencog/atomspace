@@ -19,7 +19,7 @@
 		(Associative
 			(Variable "$X") (Variable "$Y") (Variable "$Z"))))
 
-; (cog-execute! distinct-dim-one)
+; (TriggerLink distinct-dim-one)
 
 ; ----------------------------------------------------
 ; Like above, but 3! * 3! = 36 permutations
@@ -37,7 +37,7 @@
 			(Variable "$U") (Variable "$V") (Variable "$W")
 			(Variable "$X") (Variable "$Y") (Variable "$Z"))))
 
-; (cog-execute! distinct-dim-two)
+; (TriggerLink distinct-dim-two)
 
 ; ----------------------------------------------------
 ; Like above, but 6*6*6 = 216 permutations
@@ -57,7 +57,7 @@
 			(Variable "$U") (Variable "$V") (Variable "$W")
 			(Variable "$X") (Variable "$Y") (Variable "$Z"))))
 
-; (cog-execute! distinct-dim-three)
+; (TriggerLink distinct-dim-three)
 
 ; ----------------------------------------------------
 ; Like above, but 6*6*6*6 = 1296 permutations
@@ -80,6 +80,6 @@
 			(Variable "$U") (Variable "$V") (Variable "$W")
 			(Variable "$X") (Variable "$Y") (Variable "$Z"))))
 
-; (cog-execute! distinct-dim-four)
+; (TriggerLink distinct-dim-four)
 
 ; ----------------------------------------------------

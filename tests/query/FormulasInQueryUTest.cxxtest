@@ -85,7 +85,7 @@ void FormulasInQueryUTest::do_predicate_test(HandleSeq ans)
 	printf("Expecting: %s\n", oc_to_string(ans).c_str());
 
 	// ------------------
-	ValuePtr get = eval->eval_v("(cog-execute! qe1)");
+	ValuePtr get = eval->eval_v("(TriggerLink qe1)");
 	printf("Got qe1: %s\n", get->to_string().c_str());
 
 	TS_ASSERT(nameserver().isA(get->get_type(), LINK_VALUE));
@@ -93,7 +93,7 @@ void FormulasInQueryUTest::do_predicate_test(HandleSeq ans)
 	TSM_ASSERT_EQUALS("Expect list", hget, ans);
 
 	// ------------------
-	get = eval->eval_v("(cog-execute! qe2)");
+	get = eval->eval_v("(TriggerLink qe2)");
 	printf("Got qe2: %s\n", get->to_string().c_str());
 
 	TS_ASSERT(nameserver().isA(get->get_type(), LINK_VALUE));
@@ -101,7 +101,7 @@ void FormulasInQueryUTest::do_predicate_test(HandleSeq ans)
 	TSM_ASSERT_EQUALS("Expect list", hget, ans);
 
 	// ------------------
-	get = eval->eval_v("(cog-execute! qe2i)");
+	get = eval->eval_v("(TriggerLink qe2i)");
 	printf("Got qe2i: %s\n", get->to_string().c_str());
 
 	TS_ASSERT(nameserver().isA(get->get_type(), LINK_VALUE));
@@ -109,7 +109,7 @@ void FormulasInQueryUTest::do_predicate_test(HandleSeq ans)
 	TSM_ASSERT_EQUALS("Expect list", hget, ans);
 
 	// ------------------
-	get = eval->eval_v("(cog-execute! qe3)");
+	get = eval->eval_v("(TriggerLink qe3)");
 	printf("Got qe3: %s\n", get->to_string().c_str());
 
 	TS_ASSERT(nameserver().isA(get->get_type(), LINK_VALUE));
@@ -117,7 +117,7 @@ void FormulasInQueryUTest::do_predicate_test(HandleSeq ans)
 	TSM_ASSERT_EQUALS("Expect list", hget, ans);
 
 	// ------------------
-	get = eval->eval_v("(cog-execute! qe3i)");
+	get = eval->eval_v("(TriggerLink qe3i)");
 	printf("Got qe3i: %s\n", get->to_string().c_str());
 
 	TS_ASSERT(nameserver().isA(get->get_type(), LINK_VALUE));
@@ -125,7 +125,7 @@ void FormulasInQueryUTest::do_predicate_test(HandleSeq ans)
 	TSM_ASSERT_EQUALS("Expect list", hget, ans);
 
 	// ------------------
-	get = eval->eval_v("(cog-execute! qe4)");
+	get = eval->eval_v("(TriggerLink qe4)");
 	printf("Got qe4: %s\n", get->to_string().c_str());
 
 	TS_ASSERT(nameserver().isA(get->get_type(), LINK_VALUE));
@@ -133,7 +133,7 @@ void FormulasInQueryUTest::do_predicate_test(HandleSeq ans)
 	TSM_ASSERT_EQUALS("Expect list", hget, ans);
 
 	// ------------------
-	get = eval->eval_v("(cog-execute! qe5)");
+	get = eval->eval_v("(TriggerLink qe5)");
 	printf("Got qe5: %s\n", get->to_string().c_str());
 
 	TS_ASSERT(nameserver().isA(get->get_type(), LINK_VALUE));
@@ -155,7 +155,7 @@ void FormulasInQueryUTest::test_accept(void)
 	Handle ans = eval->eval_h("ans");
 
 	// ------------------
-	ValuePtr get = eval->eval_v("(cog-execute! q-basic)");
+	ValuePtr get = eval->eval_v("(TriggerLink q-basic)");
 	printf("Got basic: %s\n", get->to_string().c_str());
 
 	TS_ASSERT(nameserver().isA(get->get_type(), LINK_VALUE));
@@ -165,7 +165,7 @@ void FormulasInQueryUTest::test_accept(void)
 	TSM_ASSERT_EQUALS("Expect list", hget[0], ans);
 
 	// ------------------
-	ValuePtr geti = eval->eval_v("(cog-execute! qi-basic)");
+	ValuePtr geti = eval->eval_v("(TriggerLink qi-basic)");
 	printf("Got basic-i: %s\n", geti->to_string().c_str());
 
 	TS_ASSERT(nameserver().isA(geti->get_type(), LINK_VALUE));

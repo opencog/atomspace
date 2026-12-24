@@ -38,7 +38,7 @@
 					(Variable "$X")))))))
 
 (test-assert "get John"
-	(equal?  (cog-execute! get-student) (Set (Concept "John"))))
+	(equal?  (TriggerLink get-student) (Set (Concept "John"))))
 
 (define rewrite-student
 	(CollectionOf (Query
@@ -61,7 +61,7 @@
 				(Variable "$X"))))))
 
 (test-assert "John is student"
-	(equal?  (cog-execute! rewrite-student) (Set
+	(equal?  (TriggerLink rewrite-student) (Set
 		(Evaluation
 			(Predicate "Is student")
 			(List (Concept "John"))))))

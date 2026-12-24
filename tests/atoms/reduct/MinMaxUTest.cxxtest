@@ -82,7 +82,7 @@ void MinMaxUTest::test_minmax(void)
 
 	// ---------
 	Handle minim = eval->eval_h(
-		"(cog-execute! (Min (Number 1 6 7) (Number 2 5 8) (Number 3 4 9)))"
+		"(TriggerLink (Min (Number 1 6 7) (Number 2 5 8) (Number 3 4 9)))"
 	);
 	printf("expecting minim: %s\n", minim->to_short_string().c_str());
 
@@ -91,7 +91,7 @@ void MinMaxUTest::test_minmax(void)
 
 	// ---------
 	Handle maxim = eval->eval_h(
-		"(cog-execute! (Max (Number 1 6 7) (Number 2 5 8) (Number 3 4 9)))"
+		"(TriggerLink (Max (Number 1 6 7) (Number 2 5 8) (Number 3 4 9)))"
 	);
 	printf("expecting maxim: %s\n", maxim->to_short_string().c_str());
 
@@ -111,7 +111,7 @@ void MinMaxUTest::test_infnan(void)
 
 	// ---------
 	Handle inf = eval->eval_h(
-		"(cog-execute! (Min (Number 1 2 3) (Number \"inf -inf inf\")))"
+		"(TriggerLink (Min (Number 1 2 3) (Number \"inf -inf inf\")))"
 	);
 	Handle einf = eval->eval_h("(Number \"1 -inf 3\")");
 	printf("expect: %s\n", einf->to_short_string().c_str());
@@ -122,7 +122,7 @@ void MinMaxUTest::test_infnan(void)
 
 	// ---------
 	Handle xinf = eval->eval_h(
-		"(cog-execute! (Max (Number 1 2 3) (Number \"inf -inf inf\")))"
+		"(TriggerLink (Max (Number 1 2 3) (Number \"inf -inf inf\")))"
 	);
 
 	Handle exinf = eval->eval_h("(Number \"inf 2 inf\")");
@@ -134,7 +134,7 @@ void MinMaxUTest::test_infnan(void)
 
 	// ---------
 	Handle nan = eval->eval_h(
-		"(cog-execute! (Min (Number 1 2 3) (Number \"nan -inf inf\")))"
+		"(TriggerLink (Min (Number 1 2 3) (Number \"nan -inf inf\")))"
 	);
 	Handle enan = eval->eval_h("(Number \"1 -inf 3\")");
 
@@ -144,7 +144,7 @@ void MinMaxUTest::test_infnan(void)
 
 	// ---------
 	Handle xnan = eval->eval_h(
-		"(cog-execute! (Max (Number 1 2 3) (Number \"nan -inf inf\")))"
+		"(TriggerLink (Max (Number 1 2 3) (Number \"nan -inf inf\")))"
 	);
 	Handle exnan = eval->eval_h("(NumberNode \"1 2 inf\")");
 
@@ -165,7 +165,7 @@ void MinMaxUTest::test_reduct(void)
 
 	// ---------
 	Handle mini = eval->eval_h(
-		"(cog-execute! (Min (Number 1 6 7) (Number 2 5 8) (Variable \"$x\")))");
+		"(TriggerLink (Min (Number 1 6 7) (Number 2 5 8) (Variable \"$x\")))");
 	printf("expecting mini: %s\n", mini->to_short_string().c_str());
 
 	Handle emini = eval->eval_h(
@@ -175,7 +175,7 @@ void MinMaxUTest::test_reduct(void)
 
 	// ---------
 	Handle maxi = eval->eval_h(
-		"(cog-execute! (Max (Number 1 6 7) (Number 2 5 8) (Variable \"$x\")))");
+		"(TriggerLink (Max (Number 1 6 7) (Number 2 5 8) (Variable \"$x\")))");
 	printf("expecting maxi: %s\n", maxi->to_short_string().c_str());
 
 	Handle emaxi = eval->eval_h(

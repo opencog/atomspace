@@ -34,7 +34,7 @@
 
 ; Run the query. It should find both Concepts. This is, it should
 ; print out a `SetLink` containing both of the above Concepts.
-(define set-of-both (cog-execute! get-concepts))
+(define set-of-both (TriggerLink get-concepts))
 
 (test-assert "query for both"
 	(equal? set-of-both (Set (Concept "I'm in A") (Concept "I'm in B"))))

@@ -210,7 +210,7 @@ public:
 
         // Test execute -> PythonEval::apply
         scheme->eval_h(
-                "(cog-execute! "
+                "(TriggerLink "
                 "   (ExecutionOutputLink"
                 "       (GroundedSchemaNode \"py: add_link\")"
                 "       (ListLink"
@@ -222,7 +222,7 @@ public:
                 );
         bool error = scheme->eval_error();
         scheme->clear_pending();
-        TSM_ASSERT("Failed cog-execute!", !error);
+        TSM_ASSERT("Failed TriggerLink", !error);
 #endif // HAVE_GUILE
     }
 

@@ -60,4 +60,4 @@
 )
 
 ; Run the query.
-; (cog-execute! query)
+; (TriggerLink query)

@@ -28,7 +28,7 @@
 
 (define exec-plus-size (count-all))
 (test-assert "Exec Plus"
-	(equal? (cog-execute! exec-plus) (Number 5)))
+	(equal? (TriggerLink exec-plus) (Number 5)))
 
 ; The AtomSpace should not have been polluted with scratch results!
 ; (plus one for the funal result)
@@ -44,7 +44,7 @@
 
 (define exec-plus-bare-size (count-all))
 (test-assert "Exec Plus Bare"
-	(equal? (cog-execute! exec-plus-bare) (Number 42)))
+	(equal? (TriggerLink exec-plus-bare) (Number 42)))
 
 ; The AtomSpace should not have been polluted with scratch results!
 ; (plus one for the new number ...)
@@ -62,7 +62,7 @@
 
 (define exec-vec-size (count-all))
 (test-assert "Exec Vec"
-	(equal? (cog-execute! exec-vec) (Number 0 1 1 0)))
+	(equal? (TriggerLink exec-vec) (Number 0 1 1 0)))
 
 ; The AtomSpace should not have been polluted with scratch results!
 ; (plus one for the new number ...)
@@ -80,7 +80,7 @@
 
 (define exec-less-true-size (count-all))
 (test-assert "Exec Less True"
-	(equal? (cog-execute! exec-less-true) (BoolValue #t)))
+	(equal? (TriggerLink exec-less-true) (BoolValue #t)))
 
 ; The AtomSpace should not have been polluted with scratch results!
 (test-assert "Exec Less True Size"
@@ -97,7 +97,7 @@
 
 (define exec-less-false-size (count-all))
 (test-assert "Exec Less False"
-	(equal? (cog-execute! exec-less-false) (BoolValue #f)))
+	(equal? (TriggerLink exec-less-false) (BoolValue #f)))
 
 ; The AtomSpace should not have been polluted with scratch results!
 (test-assert "Exec Less False Size"
@@ -112,7 +112,7 @@
 
 (define exec-less-bare-true-size (count-all))
 (test-assert "Exec Less Bare True"
-	(equal? (cog-execute! exec-less-bare-true) (BoolValue #t)))
+	(equal? (TriggerLink exec-less-bare-true) (BoolValue #t)))
 
 ; The AtomSpace should not have been polluted with scratch results!
 (test-assert "Exec Less Bare True Size"
@@ -127,7 +127,7 @@
 
 (define exec-less-bare-false-size (count-all))
 (test-assert "Exec Less Bare False"
-	(equal? (cog-execute! exec-less-bare-false) (BoolValue #f)))
+	(equal? (TriggerLink exec-less-bare-false) (BoolValue #f)))
 
 ; The AtomSpace should not have been polluted with scratch results!
 (test-assert "Exec Less Bare False Size"

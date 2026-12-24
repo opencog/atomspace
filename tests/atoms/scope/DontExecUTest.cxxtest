@@ -82,13 +82,13 @@ void DontExecUTest::xtest_DontExecLink_simple()
 
 	Handle band = eval->eval_h("bad-and");
 	Handle dand = eval->eval_h("dont-and");
-	Handle want_band = eval->eval_h("(cog-execute! dont-and)");
+	Handle want_band = eval->eval_h("(TriggerLink dont-and)");
 
 	logger().debug() << "simple result = " << oc_to_string(want_band);
 	logger().debug() << "simple expected = " << oc_to_string(band);
 	TS_ASSERT_EQUALS(want_band, band);
 
-	Handle put_band = eval->eval_h("(cog-execute! put-and)");
+	Handle put_band = eval->eval_h("(TriggerLink put-and)");
 
 	logger().debug() << "put result = " << oc_to_string(put_band);
 	logger().debug() << "put expected = " << oc_to_string(band);
@@ -106,7 +106,7 @@ void DontExecUTest::test_DontExecLink_multi()
 	logger().debug("BEGIN TEST: %s", __FUNCTION__);
 	eval->eval("(load-from-path \"tests/atoms/scope/dont-exec-simple.scm\")");
 
-	Handle got = eval->eval_h("(cog-execute! put-eval)");
+	Handle got = eval->eval_h("(TriggerLink put-eval)");
 	Handle want = eval->eval_h("eval-expected");
 
 	TS_ASSERT_EQUALS(got, want);

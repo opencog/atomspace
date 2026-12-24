@@ -73,14 +73,14 @@
 			(Variable "$A")
 			(Variable "$B"))))
 
-(test-assert "vardecl intro" (equal? (cog-execute! (VardeclOf intro)) var-ab))
-(test-assert "premise intro" (equal? (cog-execute! (PremiseOf intro)) lamb-b))
-(test-assert "conclud intro" (equal? (cog-execute! (ConclusionOf intro)) lamb-impl))
+(test-assert "vardecl intro" (equal? (TriggerLink (VardeclOf intro)) var-ab))
+(test-assert "premise intro" (equal? (TriggerLink (PremiseOf intro)) lamb-b))
+(test-assert "conclud intro" (equal? (TriggerLink (ConclusionOf intro)) lamb-impl))
 
-(test-assert "vardecl elim" (equal? (cog-execute! (VardeclOf elim)) var-ab))
-(test-assert "premi-1 elim" (equal? (cog-execute! (PremiseOf elim (Number 0))) lamb-impl))
-(test-assert "premi-2 elim" (equal? (cog-execute! (PremiseOf elim (Number 1))) lamb-b))
-(test-assert "conclud elim" (equal? (cog-execute! (ConclusionOf elim)) lamb-b))
+(test-assert "vardecl elim" (equal? (TriggerLink (VardeclOf elim)) var-ab))
+(test-assert "premi-1 elim" (equal? (TriggerLink (PremiseOf elim (Number 0))) lamb-impl))
+(test-assert "premi-2 elim" (equal? (TriggerLink (PremiseOf elim (Number 1))) lamb-b))
+(test-assert "conclud elim" (equal? (TriggerLink (ConclusionOf elim)) lamb-b))
 
 (test-end tname)
 (opencog-test-end)

@@ -13,4 +13,4 @@
 			(TypedVariableLink (VariableNode "$B") (TypeNode "NumberNode")))
 		(Present (PlusLink (VariableNode "$A") (VariableNode "$B")))))
 
-; (cog-execute! plus-pattern)
+; (TriggerLink plus-pattern)

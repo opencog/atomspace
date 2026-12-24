@@ -22,8 +22,8 @@
 (define tree-query1 (tree-query query1))
 (define tree-query2 (tree-query query2))
 
-; (cog-execute! tree-query1)
-; (cog-execute! tree-query2)
+; (TriggerLink tree-query1)
+; (TriggerLink tree-query2)
 
 (define expect-q1 (Set (List (Concept "A") (Concept "B"))))
 (define expect-q2 (Set (List (Unordered (Concept "A")) (Concept "B"))))
@@ -62,8 +62,8 @@
 (define big-tree-q1 (big-tree-query query1))
 (define big-tree-q2 (big-tree-query query2))
 
-; (cog-execute! big-tree-q1)
-; (cog-execute! big-tree-q2)
+; (TriggerLink big-tree-q1)
+; (TriggerLink big-tree-q2)
 
 (define big-expect1
 	(Set

@@ -97,7 +97,7 @@ void SudokuPuzzle::test_2x2_puzzle(void)
 
 	// Solve the puzzle
 	// Handle puzzle_solution = bindlink(as, puzzle);
-	Handle puzzle_solution = eval->eval_h("(cog-execute! (x2-puzzle))");
+	Handle puzzle_solution = eval->eval_h("(TriggerLink (x2-puzzle))");
 	logger().debug("puzzle solution is %s\n", oc_to_string(puzzle_solution).c_str());
 	TSM_ASSERT_EQUALS("wrong number of solutions found", 1, getarity(puzzle_solution));
 
@@ -146,7 +146,7 @@ void SudokuPuzzle::test_3x3_puzzle(void)
 	logger().debug("puzzle is:\n%s\n", oc_to_string(puzzle).c_str());
 
 	// Solve the puzzle
-	Handle puzzle_solution = eval->eval_h("(cog-execute! (x3-puzzle))");
+	Handle puzzle_solution = eval->eval_h("(TriggerLink (x3-puzzle))");
 	logger().debug("puzzle solution is %s\n", oc_to_string(puzzle_solution).c_str());
 	TSM_ASSERT_EQUALS("wrong number of solutions found", 4, getarity(puzzle_solution));
 

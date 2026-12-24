@@ -59,7 +59,7 @@
 
 (cog-set-value! meet-edges meet-edges group-pairs)
 
-(define meet-results (cog-execute! meet-edges))
+(define meet-results (TriggerLink meet-edges))
 ; (format #t "The meet results are ~A\n" meet-results)
 ; (format #t "There results are ~A\n" (cog-value->list meet-results))
 ; (format #t "There are ~A results\n" (length (cog-value->list meet-results)))
@@ -111,7 +111,7 @@
 
 (cog-set-value! meet-edges meet-edges destructure-filter)
 
-(define meet-destr (cog-execute! meet-edges))
+(define meet-destr (TriggerLink meet-edges))
 
 (test-assert "meet destructure group size"
 	(equal? 3 (length (cog-value->list meet-destr))))
@@ -157,7 +157,7 @@
 
 (cog-set-value! query-edges query-edges group-edges)
 
-(define query-results (cog-execute! query-edges))
+(define query-results (TriggerLink query-edges))
 ; (format #t "The query results are ~A\n" query-results)
 
 (test-assert "query group size"

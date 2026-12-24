@@ -131,7 +131,7 @@ void CacheHitUTest::test_hit(void)
 		for (char j='0'; j<c; j++)
 			add_cruft(j);
 
-		Handle crash = eval->eval_h("(cog-execute! b)");
+		Handle crash = eval->eval_h("(TriggerLink b)");
 
 		// std::cout << "Answer: " << crash->to_string() << std::endl;
 		TS_ASSERT_EQUALS(1, crash->get_arity());

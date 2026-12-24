@@ -45,12 +45,12 @@
 					(Equal (Variable "y") (Concept "mammal")))))))
 
 (test-assert "one mammal"
-	(equal? 1 (length (cog-value->list (cog-execute! get-mammal)))))
+	(equal? 1 (length (cog-value->list (TriggerLink get-mammal)))))
 
 ; Running it again builds a fresh engine and a fresh, lazily created temp
 ; atomspace; the answer must be the same.
 (test-assert "one mammal again"
-	(equal? 1 (length (cog-value->list (cog-execute! get-mammal)))))
+	(equal? 1 (length (cog-value->list (TriggerLink get-mammal)))))
 
 (test-end tname)
 (opencog-test-end)

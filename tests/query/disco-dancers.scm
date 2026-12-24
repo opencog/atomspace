@@ -26,4 +26,4 @@
 (define (get-dancers) (CollectionOf (Meet variables target)))
 
 ; This should work...
-; (cog-execute! (get-dancers))
+; (TriggerLink (get-dancers))

@@ -126,10 +126,10 @@ void ScopeUTest::test_search()
 	eval->eval("(load-from-path \"tests/query/scope-search.scm\")");
 
 	Handle c1 = eval->eval_h("(content-1)");
-	Handle r1 = eval->eval_h("(cog-execute! (member-to-evaluation-2-1-rule))");
+	Handle r1 = eval->eval_h("(TriggerLink (member-to-evaluation-2-1-rule))");
 
 	Handle c2 = eval->eval_h("(content-2)");
-	Handle r2 = eval->eval_h("(cog-execute! (member-to-evaluation-2-1-rule))");
+	Handle r2 = eval->eval_h("(TriggerLink (member-to-evaluation-2-1-rule))");
 
 	TS_ASSERT_EQUALS(c1, c2);
 	TS_ASSERT_EQUALS(r1, r2);
@@ -147,10 +147,10 @@ void ScopeUTest::test_search_reverse()
 	eval->eval("(load-from-path \"tests/query/scope-search.scm\")");
 
 	Handle c2 = eval->eval_h("(content-2)");
-	Handle r2 = eval->eval_h("(cog-execute! (member-to-evaluation-2-1-rule))");
+	Handle r2 = eval->eval_h("(TriggerLink (member-to-evaluation-2-1-rule))");
 
 	Handle c1 = eval->eval_h("(content-1)");
-	Handle r1 = eval->eval_h("(cog-execute! (member-to-evaluation-2-1-rule))");
+	Handle r1 = eval->eval_h("(TriggerLink (member-to-evaluation-2-1-rule))");
 
 	TS_ASSERT_EQUALS(c1, c2);
 	TS_ASSERT_EQUALS(r1, r2);
@@ -167,10 +167,10 @@ void ScopeUTest::test_search_alt()
 	eval->eval("(load-from-path \"tests/query/scope-search.scm\")");
 
 	Handle c1 = eval->eval_h("(content-1)");
-	Handle r1 = eval->eval_h("(cog-execute! (member-to-evaluation-2-1-alt))");
+	Handle r1 = eval->eval_h("(TriggerLink (member-to-evaluation-2-1-alt))");
 
 	Handle c2 = eval->eval_h("(content-2)");
-	Handle r2 = eval->eval_h("(cog-execute! (member-to-evaluation-2-1-rule))");
+	Handle r2 = eval->eval_h("(TriggerLink (member-to-evaluation-2-1-rule))");
 
 	TS_ASSERT_EQUALS(c1, c2);
 	TS_ASSERT_EQUALS(r1, r2);
@@ -192,9 +192,9 @@ void ScopeUTest::test_pushpop()
 	Handle c1 = eval->eval_h("(content-1)");
 	eval->eval_h("(evaluation-to-member-2-rule-loose)");
 	eval->eval_h("(evaluation-to-member-2-rule)");
-	eval->eval_h("(cog-execute! (member-to-evaluation-2-1-rule))");
+	eval->eval_h("(TriggerLink (member-to-evaluation-2-1-rule))");
 
-	Handle em = eval->eval_h("(cog-execute! (evaluation-to-member-2-rule))");
+	Handle em = eval->eval_h("(TriggerLink (evaluation-to-member-2-rule))");
 	TS_ASSERT_EQUALS(1, em->get_arity());
 	Handle c2 = em->getOutgoingAtom(0);
 
@@ -213,8 +213,8 @@ void ScopeUTest::test_quote()
 
 	eval->eval("(load-from-path \"tests/query/scope-quote.scm\")");
 
-	Handle list = eval->eval_h("(cog-execute! blist)");
-	Handle andl = eval->eval_h("(cog-execute! bland)");
+	Handle list = eval->eval_h("(TriggerLink blist)");
+	Handle andl = eval->eval_h("(TriggerLink bland)");
 
 	Handle elist = eval->eval_h("(SetLink (List p-lamb q-lamb))");
 	Handle eandl = eval->eval_h(
@@ -257,7 +257,7 @@ void ScopeUTest::test_hide_1()
 	// and the ground don't happen to have the same variable.
 	TS_ASSERT_EQUALS(varx, patvar);
 
-	Handle result = eval->eval_h("(cog-execute! getx)");
+	Handle result = eval->eval_h("(TriggerLink getx)");
 	TS_ASSERT_EQUALS(1, result->get_arity());
 
 	Handle expected = eval->eval_h(

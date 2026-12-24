@@ -55,7 +55,7 @@
 
 (cog-set-value! meet-edges meet-edges group-by-category)
 
-(define meet-results (cog-execute! meet-edges))
+(define meet-results (TriggerLink meet-edges))
 
 (test-assert "meet key group size"
 	(equal? 3 (length (cog-value->list meet-results))))
@@ -111,7 +111,7 @@
 
 (cog-set-value! query-edges query-edges group-edges)
 
-(define query-results (cog-execute! query-edges))
+(define query-results (TriggerLink query-edges))
 
 (test-assert "query key group size"
 	(equal? 3 (length (cog-value->list query-results))))

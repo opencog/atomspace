@@ -67,7 +67,7 @@
 				(Variable "$cat")))))
 
 ; Accumulate the numeric values: this should return 2+6+12+20+30 = 70.
-(define seventy (cog-execute! (Accumulate qdot-math)))
+(define seventy (TriggerLink (Accumulate qdot-math)))
 
 (test-assert "final dot product" (equal? (FloatValue 70) seventy))
 

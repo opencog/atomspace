@@ -629,7 +629,7 @@ void PutLinkUTest::test_compose()
 	//
 	// (define g (Lambda (Evaluation (Predicate "P") (Variable "X"))))
 	// (define f (Lambda (Inheritance (Variable "X") (Variable "Y"))))
-	// (cog-execute! (Put g f))
+	// (TriggerLink (Put g f))
 	//
 	// We expect the result to be in prenex form.
 	//
@@ -683,7 +683,7 @@ void PutLinkUTest::test_inject_compose()
 	//
 	// (define f (Lambda (VariableList X Y Z) (List X Y Y Z)))
 	//
-	// (cog-execute! (Put g f))
+	// (TriggerLink (Put g f))
 	//
 	// We expect the result to be in prenex form.
 	//
@@ -742,7 +742,7 @@ void PutLinkUTest::test_simple_alpha()
 	//
 	// (define f (List X Y Y Z))
 	//
-	// (cog-execute! (Put g f))
+	// (TriggerLink (Put g f))
 	//
 	// We expect the result to be in prenex form.
 	//
@@ -803,7 +803,7 @@ void PutLinkUTest::test_simple_replace()
 	//
 	// (define f (List A B B C)))
 	//
-	// (cog-execute! (Put g f))
+	// (TriggerLink (Put g f))
 	//
 	Handle X = N(VARIABLE_NODE, "X");
 	Handle Y = N(VARIABLE_NODE, "Y");
@@ -855,7 +855,7 @@ void PutLinkUTest::test_typed_compose()
 	//       (TypedVariable (Variable "Y") (TypeNode "ConceptNode")))
 	//    (Inheritance (Variable "X") (Variable "Y"))))
 	//
-	// (cog-execute! (Put g f))
+	// (TriggerLink (Put g f))
 	//
 	// We expect the result to be in prenex form.
 	//
@@ -941,7 +941,7 @@ void PutLinkUTest::test_ident_compose()
 	//    (Inheritance (Variable "Y")(Variable "Z")) ))
 	//
 	// (define ident (Lambda (Variable "W") (Variable "W")))
-	// (cog-execute! (Put g (List ident f2)))
+	// (TriggerLink (Put g (List ident f2)))
 	//
 	// We expect the result to be in prenex form.
 	//
@@ -1016,7 +1016,7 @@ void PutLinkUTest::test_recursive_compose()
 	//    (List (Concept "junk") (Variable "S")(Variable "T")))
 	//
 	// (define ident (Lambda (Variable "W") (Variable "W")))
-	// (cog-execute! (Put g (List ident (Put f2 inject))))
+	// (TriggerLink (Put g (List ident (Put f2 inject))))
 	//
 	// We expect the result to be in prenex form.
 	//
@@ -2214,7 +2214,7 @@ void PutLinkUTest::test_get_multi()
 	std::string rs = _eval->eval("(load-from-path \"tests/atoms/scope/put-get-multi.scm\")");
 	logger().debug() << "rs = " << rs;
 
-	Handle result = _eval->eval_h("(cog-execute! put-get-multi)");
+	Handle result = _eval->eval_h("(TriggerLink put-get-multi)");
 
 	Handle expected =
 		L(EDGE_LINK,
@@ -2230,7 +2230,7 @@ void PutLinkUTest::test_get_multi()
 	TS_ASSERT_EQUALS(result, expected);
 
 	TS_ASSERT_THROWS_ANYTHING(
-		_eval->eval_h("(cog-execute! put-get-multi-empty)"));
+		_eval->eval_h("(TriggerLink put-get-multi-empty)"));
 
 	logger().info("END TEST: %s", __FUNCTION__);
 }
@@ -2245,7 +2245,7 @@ void PutLinkUTest::test_multi_set()
 	std::string rs = _eval->eval("(load-from-path \"tests/atoms/scope/put-multi-set.scm\")");
 	logger().debug() << "rs = " << rs;
 
-	Handle result = _eval->eval_h("(cog-execute! put-multi-set)");
+	Handle result = _eval->eval_h("(TriggerLink put-multi-set)");
 
 	Handle expected =
 		L(EDGE_LINK,

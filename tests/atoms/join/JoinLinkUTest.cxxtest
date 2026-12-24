@@ -93,7 +93,7 @@ void JoinLinkUTest::test_basic(void)
 	eval->eval("(load-from-path \"tests/atoms/join/join-content.scm\")");
 
 	// ---------------------------------------------
-	ValuePtr vp = eval->eval_v("(cog-execute! min-join)");
+	ValuePtr vp = eval->eval_v("(TriggerLink min-join)");
 	printf("min-join = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	HandleSeq results = LinkValueCast(vp)->to_handle_seq();
@@ -101,7 +101,7 @@ void JoinLinkUTest::test_basic(void)
 	TS_ASSERT_EQUALS(results[0], N(VARIABLE_NODE, "X"));
 
 	// ---------------------------------------------
-	vp = eval->eval_v("(cog-execute! max-join)");
+	vp = eval->eval_v("(TriggerLink max-join)");
 	printf("max-join = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -138,7 +138,7 @@ void JoinLinkUTest::test_basic_implicit(void)
 	eval->eval("(load-from-path \"tests/atoms/join/join-content.scm\")");
 
 	// ---------------------------------------------
-	ValuePtr vp = eval->eval_v("(cog-execute! implicit-min-join)");
+	ValuePtr vp = eval->eval_v("(TriggerLink implicit-min-join)");
 	printf("min-join = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	HandleSeq results = LinkValueCast(vp)->to_handle_seq();
@@ -146,7 +146,7 @@ void JoinLinkUTest::test_basic_implicit(void)
 	TS_ASSERT_EQUALS(results[0], N(VARIABLE_NODE, "X"));
 
 	// ---------------------------------------------
-	vp = eval->eval_v("(cog-execute! implicit-max-join)");
+	vp = eval->eval_v("(TriggerLink implicit-max-join)");
 	printf("max-join = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -182,14 +182,14 @@ void JoinLinkUTest::test_replace(void)
 	eval->eval("(load-from-path \"tests/atoms/join/join.scm\")");
 	eval->eval("(load-from-path \"tests/atoms/join/join-content.scm\")");
 
-	ValuePtr vp = eval->eval_v("(cog-execute! min-replace)");
+	ValuePtr vp = eval->eval_v("(TriggerLink min-replace)");
 	printf("min-replace = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	HandleSeq results = LinkValueCast(vp)->to_handle_seq();
 	TS_ASSERT_EQUALS(results.size(), 1);
 	TS_ASSERT_EQUALS(results[0], N(CONCEPT_NODE, "B"));
 
-	vp = eval->eval_v("(cog-execute! max-replace)");
+	vp = eval->eval_v("(TriggerLink max-replace)");
 	printf("max-replace = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -226,14 +226,14 @@ void JoinLinkUTest::test_replace_implicit(void)
 	eval->eval("(load-from-path \"tests/atoms/join/join.scm\")");
 	eval->eval("(load-from-path \"tests/atoms/join/join-content.scm\")");
 
-	ValuePtr vp = eval->eval_v("(cog-execute! implicit-min-replace)");
+	ValuePtr vp = eval->eval_v("(TriggerLink implicit-min-replace)");
 	printf("min-replace = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	HandleSeq results = LinkValueCast(vp)->to_handle_seq();
 	TS_ASSERT_EQUALS(results.size(), 1);
 	TS_ASSERT_EQUALS(results[0], N(CONCEPT_NODE, "B"));
 
-	vp = eval->eval_v("(cog-execute! implicit-max-replace)");
+	vp = eval->eval_v("(TriggerLink implicit-max-replace)");
 	printf("max-replace = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -269,7 +269,7 @@ void JoinLinkUTest::test_shallow(void)
 	eval->eval("(load-from-path \"tests/atoms/join/join.scm\")");
 	eval->eval("(load-from-path \"tests/atoms/join/join-content.scm\")");
 
-	ValuePtr vp = eval->eval_v("(cog-execute! shallow-join)");
+	ValuePtr vp = eval->eval_v("(TriggerLink shallow-join)");
 	printf("shallow-join = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	HandleSeq results = LinkValueCast(vp)->to_handle_seq();
@@ -305,7 +305,7 @@ void JoinLinkUTest::test_empty(void)
 	eval->eval("(load-from-path \"tests/atoms/join/join.scm\")");
 
 	// ---------------------------------------------
-	ValuePtr vp = eval->eval_v("(cog-execute! min-join)");
+	ValuePtr vp = eval->eval_v("(TriggerLink min-join)");
 	printf("min-join = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	HandleSeq results = LinkValueCast(vp)->to_handle_seq();
@@ -313,7 +313,7 @@ void JoinLinkUTest::test_empty(void)
 	TS_ASSERT_EQUALS(results[0], N(VARIABLE_NODE, "X"));
 
 	// ---------------------------------------------
-	vp = eval->eval_v("(cog-execute! max-join)");
+	vp = eval->eval_v("(TriggerLink max-join)");
 	printf("max-join = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -321,7 +321,7 @@ void JoinLinkUTest::test_empty(void)
 	TS_ASSERT_EQUALS(results[0], N(VARIABLE_NODE, "X"));
 
 	// ---------------------------------------------
-	vp = eval->eval_v("(cog-execute! min-replace)");
+	vp = eval->eval_v("(TriggerLink min-replace)");
 	printf("min-replace = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -329,7 +329,7 @@ void JoinLinkUTest::test_empty(void)
 	TS_ASSERT_EQUALS(results[0], N(CONCEPT_NODE, "B"));
 
 	// ---------------------------------------------
-	vp = eval->eval_v("(cog-execute! max-replace)");
+	vp = eval->eval_v("(TriggerLink max-replace)");
 	printf("max-replace = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -351,7 +351,7 @@ void JoinLinkUTest::test_const(void)
 	eval->eval("(load-from-path \"tests/atoms/join/join-content.scm\")");
 
 	// ---------------------------------------------
-	ValuePtr vp = eval->eval_v("(cog-execute! min-const)");
+	ValuePtr vp = eval->eval_v("(TriggerLink min-const)");
 	printf("min-const = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	HandleSeq results = LinkValueCast(vp)->to_handle_seq();
@@ -361,7 +361,7 @@ void JoinLinkUTest::test_const(void)
 	TS_ASSERT_EQUALS(results[0], A);
 
 	// ---------------------------------------------
-	vp = eval->eval_v("(cog-execute! max-const)");
+	vp = eval->eval_v("(TriggerLink max-const)");
 	printf("max-const = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -383,7 +383,7 @@ void JoinLinkUTest::test_const(void)
 	}
 
 	// ---------------------------------------------
-	vp = eval->eval_v("(cog-execute! min-const-replace)");
+	vp = eval->eval_v("(TriggerLink min-const-replace)");
 	printf("min-const-replace = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -392,7 +392,7 @@ void JoinLinkUTest::test_const(void)
 	Handle B = N(CONCEPT_NODE, "B");
 	TS_ASSERT_EQUALS(results[0], B);
 
-	vp = eval->eval_v("(cog-execute! max-const-replace)");
+	vp = eval->eval_v("(TriggerLink max-const-replace)");
 	printf("max-const-replace = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -427,7 +427,7 @@ void JoinLinkUTest::test_const_empty(void)
 	eval->eval("(load-from-path \"tests/atoms/join/join.scm\")");
 
 	// ---------------------------------------------
-	ValuePtr vp = eval->eval_v("(cog-execute! min-const)");
+	ValuePtr vp = eval->eval_v("(TriggerLink min-const)");
 	printf("min-const = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	HandleSeq results = LinkValueCast(vp)->to_handle_seq();
@@ -437,7 +437,7 @@ void JoinLinkUTest::test_const_empty(void)
 	TS_ASSERT_EQUALS(results[0], A);
 
 	// ---------------------------------------------
-	vp = eval->eval_v("(cog-execute! max-const)");
+	vp = eval->eval_v("(TriggerLink max-const)");
 	printf("max-const = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -445,7 +445,7 @@ void JoinLinkUTest::test_const_empty(void)
 	TS_ASSERT_EQUALS(results[0], A);
 
 	// ---------------------------------------------
-	vp = eval->eval_v("(cog-execute! min-const-replace)");
+	vp = eval->eval_v("(TriggerLink min-const-replace)");
 	printf("min-const-replace = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -453,7 +453,7 @@ void JoinLinkUTest::test_const_empty(void)
 	TS_ASSERT_EQUALS(results[0], N(CONCEPT_NODE, "B"));
 
 	// ---------------------------------------------
-	vp = eval->eval_v("(cog-execute! max-const-replace)");
+	vp = eval->eval_v("(TriggerLink max-const-replace)");
 	printf("max-const-replace = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();

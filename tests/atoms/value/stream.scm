@@ -15,11 +15,11 @@
 
 ; Fetch the value, using the FloatValueOfLink
 (define vo (FloatValueOf a k))
-; (cog-execute! vo)
+; (TriggerLink vo)
 
 ; Numeric computations can be performed on that value...
 (define tym (Times (Plus vo (Number 6 6 6)) (Number 2)))
-; (cog-execute! tym)
+; (TriggerLink tym)
 
 ; Now, do it again, with the RandomStream
 ; The argument to RandomStream is how many random floats it
@@ -32,4 +32,4 @@
 ; Then multiply by 2, to get a number between 12 and 14.
 (define sixes (make-list 24 6))
 (define tymb (Times (Number 2) (Plus (FloatValueOf b k) (Number sixes)) ))
-; (cog-execute! tymb)
+; (TriggerLink tymb)

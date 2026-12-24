@@ -25,7 +25,7 @@
 					(Unquote (Variable "$P"))
 					(Unquote (Variable "$Q")))))))
 
-; (cog-execute! quote-scope)
+; (TriggerLink quote-scope)
 
 (define expect
 	(List

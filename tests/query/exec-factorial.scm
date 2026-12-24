@@ -18,4 +18,4 @@
 			(Number 1)))
 )
 
-; (cog-execute! (ExecutionOutput (DefinedSchema "factorial") (Number 5)))
+; (TriggerLink (ExecutionOutput (DefinedSchema "factorial") (Number 5)))

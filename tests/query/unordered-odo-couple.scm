@@ -25,7 +25,7 @@
 			(Variable "$U") (Variable "$V") (Variable "$W")
 			(Variable "$X") (Variable "$Y"))))
 
-; (cog-execute! couple-dim-two)
+; (TriggerLink couple-dim-two)
 
 ; ----------------------------------------------------
 ; Like above, but 2! * 1! * 2! = 4 permutations
@@ -46,7 +46,7 @@
 			(Variable "$D") (Variable "$E") (Variable "$F")
 			(Variable "$G"))))
 
-; (cog-execute! couple-dim-three)
+; (TriggerLink couple-dim-three)
 
 ; ----------------------------------------------------
 ; Like above, but 2*1*1*2 = 4 permutations
@@ -69,6 +69,6 @@
 			(Variable "$D") (Variable "$E") (Variable "$F")
 			(Variable "$G") (Variable "$H") (Variable "$J"))))
 
-; (cog-execute! couple-dim-four)
+; (TriggerLink couple-dim-four)
 
 ; ----------------------------------------------------

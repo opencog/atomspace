@@ -58,7 +58,7 @@
 
 ; Test 5: Test Carbon14 execution
 (define radioactive (Carbon14Node "wood"))
-(define decay-products (cog-execute! radioactive))
+(define decay-products (TriggerLink radioactive))
 
 (test-assert "Carbon14 execution returns products"
 	(not (nil? decay-products)))

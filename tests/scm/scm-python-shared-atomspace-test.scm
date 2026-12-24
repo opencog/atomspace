@@ -32,7 +32,7 @@ def foo(atom_a, atom_b):
 
 
 ; Call the python func defined above.
-(cog-execute!
+(TriggerLink
 	(ExecutionOutput
 		(GroundedSchema "py:foo")
 		(List (Concept "fruit") (Concept "banana"))))

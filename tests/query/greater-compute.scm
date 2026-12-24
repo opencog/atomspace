@@ -58,7 +58,7 @@
 		(PredicateNode "power")
 		(ListLink
 			who
-			(cog-execute! (TimesLink quant quant quant))
+			(TriggerLink (TimesLink quant quant quant))
 		)
 	)
 )

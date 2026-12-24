@@ -17,7 +17,7 @@
 		(Number 1 2 3)
 		(Number 4 5 6)))
 
-(define nutria (cog-execute! (TransposeColumn numat)))
+(define nutria (TriggerLink (TransposeColumn numat)))
 
 (format #t "Got nutria ~A\n" nutria)
 
@@ -27,7 +27,7 @@
 		(FloatValue 2 5)
 		(FloatValue 3 6))))
 
-(define possum (cog-execute! (TransposeColumn (TransposeColumn numat))))
+(define possum (TriggerLink (TransposeColumn (TransposeColumn numat))))
 
 (format #t "Got possum ~A\n" possum)
 
@@ -43,7 +43,7 @@
 		(List (Item "a") (Item "b") (Item "c"))
 		(List (Item "d") (Item "e") (Item "f"))))
 
-(define atomatic (cog-execute! (TransposeColumn atomat)))
+(define atomatic (TriggerLink (TransposeColumn atomat)))
 
 (format #t "Got atomatic ~A\n" atomatic)
 
@@ -53,7 +53,7 @@
 		(LinkValue (Item "b") (Item "e"))
 		(LinkValue (Item "c") (Item "f")))))
 
-(define vatom (cog-execute! (TransposeColumn (TransposeColumn atomat))))
+(define vatom (TriggerLink (TransposeColumn (TransposeColumn atomat))))
 
 (format #t "Got vatom ~A\n" vatom)
 
@@ -97,10 +97,10 @@
 		(IncrementValue edge-pattern
 			(Predicate "counter") (NumberNode 0 0 1))))
 
-(cog-execute! mtxpr)
-(format #t "matrix is ~A\n" (cog-execute! (ValueOf mtxpr mtxpr)))
+(TriggerLink mtxpr)
+(format #t "matrix is ~A\n" (TriggerLink (ValueOf mtxpr mtxpr)))
 
-(define trannie (cog-execute!
+(define trannie (TriggerLink
 	(TransposeColumn (ValueOf mtxpr mtxpr))))
 
 (format #t "trannie is ~A\n" trannie)
@@ -132,11 +132,11 @@
 		;;; (SexprColumn edge-pattern)
 	))
 
-(cog-execute! labels)
+(TriggerLink labels)
 
-(format #t "labels are ~A\n" (cog-execute! (ValueOf labels labels)))
+(format #t "labels are ~A\n" (TriggerLink (ValueOf labels labels)))
 
-(define arrows (cog-execute!
+(define arrows (TriggerLink
 	(TransposeColumn (ValueOf labels labels))))
 
 (format #t "arrows are ~A\n" arrows)
@@ -189,12 +189,12 @@
 		;;; (SexprColumn edge-pattern)
 	))
 
-(cog-execute! trim-count)
+(TriggerLink trim-count)
 
 (format #t "trim-count gives ~A\n"
-	(cog-execute! (ValueOf trim-count trim-count)))
+	(TriggerLink (ValueOf trim-count trim-count)))
 
-(define skinny (cog-execute!
+(define skinny (TriggerLink
 	(TransposeColumn (ValueOf trim-count trim-count))))
 
 (format #t "skinny is ~A\n" skinny)
@@ -231,14 +231,14 @@
 ; The first test is the easier to debug.
 ;
 (cog-set-value! trim-count (Predicate "transpose") skinny)
-(define getback (cog-execute!
+(define getback (TriggerLink
 	(TransposeColumn (ValueOf trim-count (Predicate "transpose")))))
 
 (format #t "get back ~A\n" getback)
 (define once-belong (cog-value->list getback))
 (test-assert "expect 12 rows" (equal? 12 (length once-belong)))
 
-(define getback2 (cog-execute!
+(define getback2 (TriggerLink
 	(TransposeColumn (TransposeColumn (ValueOf trim-count trim-count)))))
 
 (format #t "once belong ~A\n" getback2)

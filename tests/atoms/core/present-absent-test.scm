@@ -17,7 +17,7 @@
 
 ; Run the EvaluationLink, lambda style
 (define (run-lamb-eval type str)
-	(cog-execute!
+	(TriggerLink
 		(Evaluation
 			(Lambda
 				(VariableList (Variable "this") (Variable "that"))
@@ -25,7 +25,7 @@
 			(List (Concept str) (Concept "chordate")))))
 
 (define (run-lnot-eval type str)
-	(cog-execute!
+	(TriggerLink
 		(Evaluation
 			(Lambda
 				(VariableList (Variable "this") (Variable "that"))
@@ -40,13 +40,13 @@
 
 ; Same as above, bare style
 (define (run-bare-eval type str)
-	(cog-execute!
+	(TriggerLink
 		(Evaluation
 			(type (Inheritance (Variable "this") (Variable "that")))
 			(List (Concept str) (Concept "chordate")))))
 
 (define (run-bnot-eval type str)
-	(cog-execute!
+	(TriggerLink
 		(Evaluation
 			(Not (type (Inheritance (Variable "this") (Variable "that"))))
 			(List (Concept str) (Concept "chordate")))))

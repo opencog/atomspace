@@ -98,7 +98,7 @@ void GetStateUTest::Getter(void)
 	int fail_count = 0;
 	for (int lc=0; lc<LOOP_CNT; lc++)
 	{
-		Handle got = eval->eval_h("(cog-execute! (CollectionOf getter))");
+		Handle got = eval->eval_h("(TriggerLink (CollectionOf getter))");
 
 		TSM_ASSERT("Expected a valid handle", nullptr != got);
 		TSM_ASSERT("Expected a StateLink", got->get_type() == SET_LINK);

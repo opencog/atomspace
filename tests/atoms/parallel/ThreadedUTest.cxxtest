@@ -82,7 +82,7 @@ void ThreadedUTest::test_exec(void)
 
 	eval->eval("(load-from-path \"tests/atoms/parallel/threaded.scm\")");
 
-	ValuePtr vp = eval->eval_v("(cog-execute! pexec)");
+	ValuePtr vp = eval->eval_v("(TriggerLink pexec)");
 
 	TS_ASSERT_EQUALS(vp->get_type(), QUEUE_VALUE);
 
@@ -112,7 +112,7 @@ void ThreadedUTest::test_mixed_executable(void)
 
 	eval->eval("(load-from-path \"tests/atoms/parallel/threaded.scm\")");
 
-	ValuePtr vp = eval->eval_v("(cog-execute! pexec-mixed)");
+	ValuePtr vp = eval->eval_v("(TriggerLink pexec-mixed)");
 
 	TS_ASSERT_EQUALS(vp->get_type(), QUEUE_VALUE);
 
@@ -137,7 +137,7 @@ void ThreadedUTest::test_many(void)
 
 	eval->eval("(load-from-path \"tests/atoms/parallel/threaded.scm\")");
 
-	ValuePtr vp = eval->eval_v("(cog-execute! pmany)");
+	ValuePtr vp = eval->eval_v("(TriggerLink pmany)");
 
 	TS_ASSERT_EQUALS(vp->get_type(), QUEUE_VALUE);
 

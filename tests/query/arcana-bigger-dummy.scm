@@ -34,4 +34,4 @@
 	))
 
 ; This is the test to be done:
-; (equal? (cog-execute! bigger-dummy) stfu)
+; (equal? (TriggerLink bigger-dummy) stfu)

@@ -38,25 +38,25 @@
 
 (test-assert "float-index"
 	(equal? (ListLink (Concept "is") (Concept "test"))
-		(cog-execute! (ElementOf (ValueOf foo key) sent))))
+		(TriggerLink (ElementOf (ValueOf foo key) sent))))
 
 (test-assert "number-index"
 	(equal? (ListLink
 			(Concept "this") (Concept "is")
 			(Concept "test") (Concept "foo"))
-		(cog-execute! (ElementOf (ValueOf bar kee) sent))))
+		(TriggerLink (ElementOf (ValueOf bar kee) sent))))
 
 ; -----------------------------------------------
 
 (test-assert "float-link-index"
 	(equal? (LinkValue (Concept "is") (Concept "test"))
-		(cog-execute! (ElementOf (ValueOf foo key) (ValueOf foo link-key)))))
+		(TriggerLink (ElementOf (ValueOf foo key) (ValueOf foo link-key)))))
 
 (test-assert "number-link-index"
 	(equal? (LinkValue
 			(Concept "this") (Concept "is")
 			(Concept "test") (Concept "foo"))
-		(cog-execute! (ElementOf (ValueOf bar kee) (ValueOf foo link-key)))))
+		(TriggerLink (ElementOf (ValueOf bar kee) (ValueOf foo link-key)))))
 
 (test-end tname)
 

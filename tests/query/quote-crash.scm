@@ -14,7 +14,7 @@
 	)
 	)
 
-; (cog-execute! crasher)
+; (TriggerLink crasher)
 
 ;; This is an infinite loop, because there are no type restrictions on
 ;; the variable, and the instantiator can get confused.
@@ -29,4 +29,4 @@
 	)
 	)
 
-; (cog-execute! infloop)
+; (TriggerLink infloop)

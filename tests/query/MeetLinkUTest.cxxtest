@@ -99,7 +99,7 @@ void MeetLinkUTest::test_unary_get(void)
 	as->clear();
 	eval->eval("(load-from-path \"tests/query/meet-link.scm\")");
 
-	ValuePtr vgnd = eval->eval_v("(cog-execute! is-human)");
+	ValuePtr vgnd = eval->eval_v("(TriggerLink is-human)");
 	ValuePtr vans = eval->eval_v(
 		"(UnisetValue (ConceptNode \"Ben\") (ConceptNode \"Linas\"))");
 
@@ -121,7 +121,7 @@ void MeetLinkUTest::test_binary_get(void)
 	as->clear();
 	eval->eval("(load-from-path \"tests/query/meet-link.scm\")");
 
-	ValuePtr vgnd = eval->eval_v("(cog-execute! is-something)");
+	ValuePtr vgnd = eval->eval_v("(TriggerLink is-something)");
 	ValuePtr vans = eval->eval_v(
 		"(UnisetValue "
 		"(LinkValue (ConceptNode \"Ben\") (ConceptNode \"human\"))"
@@ -146,7 +146,7 @@ void MeetLinkUTest::test_get_ill_typed(void)
 	as->clear();
 	eval->eval("(load-from-path \"tests/query/meet-link.scm\")");
 
-	ValuePtr vgnd = eval->eval_v("(cog-execute! is-nothing)");
+	ValuePtr vgnd = eval->eval_v("(TriggerLink is-nothing)");
 	ValuePtr vans = eval->eval_v("(LinkValue)");
 
 	printf("Expected this: %s\n", vans->to_string().c_str());
@@ -166,7 +166,7 @@ void MeetLinkUTest::test_free_bound(void)
 
 	eval->eval("(load-from-path \"tests/query/meet-link.scm\")");
 
-	ValuePtr vgnd = eval->eval_v("(cog-execute! is-query)");
+	ValuePtr vgnd = eval->eval_v("(TriggerLink is-query)");
 
 	ValuePtr vans = eval->eval_v("(LinkValue (ConceptNode \"human\"))");
 
@@ -188,7 +188,7 @@ void MeetLinkUTest::test_eval_clause(void)
 	as->clear();
 	eval->eval("(load-from-path \"tests/query/meet-link-eval.scm\")");
 
-	ValuePtr vgnd = eval->eval_v("(cog-execute! get)");
+	ValuePtr vgnd = eval->eval_v("(TriggerLink get)");
 
 	ValuePtr vans = eval->eval_v("(LinkValue"
 	                           "   (LinkValue"
@@ -334,7 +334,7 @@ void MeetLinkUTest::test_plus_pattern_get(void)
 	as->clear();
 	eval->eval("(load-from-path \"tests/query/meet-link-exec-pattern.scm\")");
 
-	ValuePtr vgnd = eval->eval_v("(cog-execute! plus-pattern)");
+	ValuePtr vgnd = eval->eval_v("(TriggerLink plus-pattern)");
 	ValuePtr vans = eval->eval_v(
 			"(LinkValue "
 					"(LinkValue (NumberNode 3) (NumberNode 5)))");
@@ -357,7 +357,7 @@ void MeetLinkUTest::test_glob_get(void)
 	as->clear();
 	eval->eval("(load-from-path \"tests/query/meet-link-glob.scm\")");
 
-	ValuePtr vgnd = eval->eval_v("(cog-execute! basic-get)");
+	ValuePtr vgnd = eval->eval_v("(TriggerLink basic-get)");
 	ValuePtr vans =
 			eval->eval_v("(LinkValue"
 			             "  (List"
@@ -382,7 +382,7 @@ void MeetLinkUTest::test_typed_glob_get(void)
 	as->clear();
 	eval->eval("(load-from-path \"tests/query/meet-link-glob.scm\")");
 
-	ValuePtr vgnd = eval->eval_v("(cog-execute! typed-get)");
+	ValuePtr vgnd = eval->eval_v("(TriggerLink typed-get)");
 	ValuePtr vans = eval->eval_v("(LinkValue)");
 
 	printf("Expected this: %s\n", vans->to_string().c_str());
@@ -403,7 +403,7 @@ void MeetLinkUTest::test_type_choice_glob_get(void)
 	as->clear();
 	eval->eval("(load-from-path \"tests/query/meet-link-glob.scm\")");
 
-	ValuePtr vgnd = eval->eval_v("(cog-execute! type-choice-get)");
+	ValuePtr vgnd = eval->eval_v("(TriggerLink type-choice-get)");
 	ValuePtr vans =
 			eval->eval_v("(LinkValue"
 			             "  (List"
@@ -429,7 +429,7 @@ void MeetLinkUTest::test_embed_vardels(void)
 	as->clear();
 	eval->eval("(load-from-path \"tests/query/meet-link-embed.scm\")");
 
-	ValuePtr vgnd = eval->eval_v("(cog-execute! is-human)");
+	ValuePtr vgnd = eval->eval_v("(TriggerLink is-human)");
 	ValuePtr vans = eval->eval_v(
 		"(LinkValue (ConceptNode \"Ben\") (ConceptNode \"Linas\"))");
 
@@ -439,7 +439,7 @@ void MeetLinkUTest::test_embed_vardels(void)
 	TSM_ASSERT("Didn't get the expected grounding", *vans == *vgnd);
 
 	// ----------------------
-	vgnd = eval->eval_v("(cog-execute! is-something)");
+	vgnd = eval->eval_v("(TriggerLink is-something)");
 
 #define REVERSE 1
 #if REVERSE
@@ -464,7 +464,7 @@ void MeetLinkUTest::test_embed_vardels(void)
 	TSM_ASSERT("Didn't get the expected grounding", *vans == *vgnd);
 
 	// ----------------------
-	vgnd = eval->eval_v("(cog-execute! is-nothing)");
+	vgnd = eval->eval_v("(TriggerLink is-nothing)");
 	vans = eval->eval_v("(LinkValue)");
 
 	printf("Expected this: %s\n", vans->to_string().c_str());
@@ -473,7 +473,7 @@ void MeetLinkUTest::test_embed_vardels(void)
 	TSM_ASSERT("Didn't get the expected grounding", *vans == *vgnd);
 
 	// ----------------------
-	vgnd = eval->eval_v("(cog-execute! g-take-contain)");
+	vgnd = eval->eval_v("(TriggerLink g-take-contain)");
 
 	// 32-bit and 64-bit hashes differ because std::hash() returns size_t
 	// As a result, the order is randomly reversed. Hack around this

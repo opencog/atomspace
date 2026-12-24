@@ -32,18 +32,18 @@
 
 ;; Test that #t converts to BoolValue true
 (test-assert "scheme-true-conversion"
-   (equal? (cog-execute! eval-scheme-true) (BoolValue #t)))
+   (equal? (TriggerLink eval-scheme-true) (BoolValue #t)))
 
 ;; Test that #f converts to BoolValue false
 (test-assert "scheme-false-conversion"
-   (equal? (cog-execute! eval-scheme-false) (BoolValue #f)))
+   (equal? (TriggerLink eval-scheme-false) (BoolValue #f)))
 
 ;; Test that results are actually BoolValues by checking the type
 (test-assert "scheme-true-is-bool"
-   (eq? (cog-type (cog-execute! eval-scheme-true)) 'BoolValue))
+   (eq? (cog-type (TriggerLink eval-scheme-true)) 'BoolValue))
 
 (test-assert "scheme-false-is-bool"
-   (eq? (cog-type (cog-execute! eval-scheme-false)) 'BoolValue))
+   (eq? (cog-type (TriggerLink eval-scheme-false)) 'BoolValue))
 
 (test-end tname)
 

@@ -86,7 +86,7 @@ void SequenceUTest::test_sequence(void)
 	bool caught_exception = false;
 	try
 	{
-		eval->eval_v("(cog-execute! (off-road))");
+		eval->eval_v("(TriggerLink (off-road))");
 	}
 	catch (const RuntimeException &e)
 	{
@@ -96,7 +96,7 @@ void SequenceUTest::test_sequence(void)
 	logger().set_level(Logger::DEBUG);
 
 	// This should not throw any exceptions.
-	ValuePtr vp = eval->eval_v("(cog-execute! (traffic-lights))");
+	ValuePtr vp = eval->eval_v("(TriggerLink (traffic-lights))");
 	BoolValuePtr bvp = BoolValueCast(vp);
 	TS_ASSERT(not bvp->get_bit(0));
 
@@ -113,7 +113,7 @@ void SequenceUTest::test_sequence(void)
 
 	// ----------------------------------------------------------
 	// There are two green lights here; the BoolValue should be "true".
-	vp = eval->eval_v("(cog-execute! (all-green))");
+	vp = eval->eval_v("(TriggerLink (all-green))");
 	bvp = BoolValueCast(vp);
 	TS_ASSERT(bvp->get_bit(0));
 
@@ -129,7 +129,7 @@ void SequenceUTest::test_sequence(void)
 	// There are four green lights here; the third one is wrapped
 	// by a NotLink.  That should halt the pregression, and return
 	// false.
-	vp = eval->eval_v("(cog-execute! (anti-green))");
+	vp = eval->eval_v("(TriggerLink (anti-green))");
 	bvp = BoolValueCast(vp);
 	TS_ASSERT(not bvp->get_bit(0));
 
@@ -150,7 +150,7 @@ void SequenceUTest::test_presence(void)
 
 	eval->eval("(load-from-path \"tests/query/seq-presence.scm\")");
 
-	ValuePtr vp = eval->eval_v("(cog-execute! empty-sequence)");
+	ValuePtr vp = eval->eval_v("(TriggerLink empty-sequence)");
 	BoolValuePtr bvp = BoolValueCast(vp);
 	TS_ASSERT(bvp->get_bit(0));
 
@@ -167,7 +167,7 @@ void SequenceUTest::test_fallback(void)
 	eval->eval("(load-from-path \"tests/query/sequence.scm\")");
 
 	// This should not throw any exceptions.
-	ValuePtr vp = eval->eval_v("(cog-execute! drag-race)");
+	ValuePtr vp = eval->eval_v("(TriggerLink drag-race)");
 	BoolValuePtr bvp = BoolValueCast(vp);
 	TS_ASSERT(bvp->get_bit(0));
 
@@ -191,7 +191,7 @@ void SequenceUTest::test_pass_presence(void)
 
 	eval->eval("(load-from-path \"tests/query/seq-absence.scm\")");
 
-	ValuePtr vp = eval->eval_v("(cog-execute! or-presence)");
+	ValuePtr vp = eval->eval_v("(TriggerLink or-presence)");
 	BoolValuePtr bvp = BoolValueCast(vp);
 	TS_ASSERT(bvp->get_bit(0));
 
@@ -200,7 +200,7 @@ void SequenceUTest::test_pass_presence(void)
 	TS_ASSERT_EQUALS(1, ntrig);
 
 	// -------------------------------------------------------
-	vp = eval->eval_v("(cog-execute! and-absence)");
+	vp = eval->eval_v("(TriggerLink and-absence)");
 	bvp = BoolValueCast(vp);
 	TS_ASSERT(bvp->get_bit(0));
 
@@ -209,7 +209,7 @@ void SequenceUTest::test_pass_presence(void)
 	TS_ASSERT_EQUALS(2, ntrig);
 
 	// -------------------------------------------------------
-	vp = eval->eval_v("(cog-execute! and-not-present)");
+	vp = eval->eval_v("(TriggerLink and-not-present)");
 	bvp = BoolValueCast(vp);
 	TS_ASSERT(bvp->get_bit(0));
 
@@ -218,7 +218,7 @@ void SequenceUTest::test_pass_presence(void)
 	TS_ASSERT_EQUALS(3, ntrig);
 
 	// -------------------------------------------------------
-	vp = eval->eval_v("(cog-execute! or-not-absent)");
+	vp = eval->eval_v("(TriggerLink or-not-absent)");
 	bvp = BoolValueCast(vp);
 	TS_ASSERT(bvp->get_bit(0));
 
@@ -234,7 +234,7 @@ void SequenceUTest::test_pass_presence(void)
 	int no_change = 4;
 
 	// ----
-	vp = eval->eval_v("(cog-execute! or-presence)");
+	vp = eval->eval_v("(TriggerLink or-presence)");
 	bvp = BoolValueCast(vp);
 	TS_ASSERT(bvp->get_bit(0)); // return true
 
@@ -242,7 +242,7 @@ void SequenceUTest::test_pass_presence(void)
 	TS_ASSERT_EQUALS(no_change, ntrig);
 
 	// ----
-	vp = eval->eval_v("(cog-execute! and-absence)");
+	vp = eval->eval_v("(TriggerLink and-absence)");
 	bvp = BoolValueCast(vp);
 	TS_ASSERT(not bvp->get_bit(0));  // return false
 
@@ -254,7 +254,7 @@ void SequenceUTest::test_pass_presence(void)
 // pattern matcher fails on these two. Since I'm too lazy to fix,
 // just right now, I'm just gonna stub these out instead.
 	// ----
-	vp = eval->eval_v("(cog-execute! and-not-present)");
+	vp = eval->eval_v("(TriggerLink and-not-present)");
 	bvp = BoolValueCast(vp);
 	TS_ASSERT(not bvp->get_bit(0)); // return false
 
@@ -262,7 +262,7 @@ void SequenceUTest::test_pass_presence(void)
 	TS_ASSERT_EQUALS(no_change, ntrig);
 
 	// ----
-	vp = eval->eval_v("(cog-execute! or-not-absent)");
+	vp = eval->eval_v("(TriggerLink or-not-absent)");
 	bvp = BoolValueCast(vp);
 	TS_ASSERT(bvp->get_bit(0)); // return true
 
@@ -285,16 +285,16 @@ void SequenceUTest::test_trivial(void)
 
 	eval->eval("(load-from-path \"tests/query/seq-trivial.scm\")");
 
-	Handle result = eval->eval_h("(cog-execute! (CollectionOf get-something))");
+	Handle result = eval->eval_h("(TriggerLink (CollectionOf get-something))");
 	TS_ASSERT_EQUALS(result->get_arity(), 1);
 
-	result = eval->eval_h("(cog-execute! (CollectionOf get-nothing))");
+	result = eval->eval_h("(TriggerLink (CollectionOf get-nothing))");
 	TS_ASSERT_EQUALS(result->get_arity(), 0);
 
-	result = eval->eval_h("(cog-execute! (CollectionOf get-not-true))");
+	result = eval->eval_h("(TriggerLink (CollectionOf get-not-true))");
 	TS_ASSERT_EQUALS(result->get_arity(), 0);
 
-	result = eval->eval_h("(cog-execute! (CollectionOf get-not-false))");
+	result = eval->eval_h("(TriggerLink (CollectionOf get-not-false))");
 	TS_ASSERT_EQUALS(result->get_arity(), 1);
 
 	logger().debug("END TEST: %s", __FUNCTION__);
@@ -313,7 +313,7 @@ void SequenceUTest::test_or_put(void)
 	eval->eval_h(
 		"(EvaluationLink (PredicateNode \"yes-visible\")"
 		"	(ListLink (ConceptNode \"is-vis\")))");
-	ValuePtr vp = eval->eval_v("(cog-execute! or-visible-put)");
+	ValuePtr vp = eval->eval_v("(TriggerLink or-visible-put)");
 	BoolValuePtr bvp = BoolValueCast(vp);
 	TS_ASSERT(bvp->get_bit(0));
 
@@ -324,7 +324,7 @@ void SequenceUTest::test_or_put(void)
 	TS_ASSERT_EQUALS(iset, Handle::UNDEFINED);
 
 	// ----
-	vp = eval->eval_v("(cog-execute! or-put)");
+	vp = eval->eval_v("(TriggerLink or-put)");
 	bvp = BoolValueCast(vp);
 	TS_ASSERT(bvp->get_bit(0));
 

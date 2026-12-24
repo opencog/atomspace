@@ -86,7 +86,7 @@ void BlueJoinUTest::test_naming(void)
 
 	eval->eval("(load-from-path \"tests/atoms/join/blue-sky.scm\")");
 
-	ValuePtr vp = eval->eval_v("(cog-execute! min-blue-sky)");
+	ValuePtr vp = eval->eval_v("(TriggerLink min-blue-sky)");
 	printf("min-replace = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	HandleSeq results = LinkValueCast(vp)->to_handle_seq();
@@ -96,7 +96,7 @@ void BlueJoinUTest::test_naming(void)
 	TS_ASSERT_EQUALS(results[0], X);
 
 	// ------------
-	vp = eval->eval_v("(cog-execute! max-blue-sky)");
+	vp = eval->eval_v("(TriggerLink max-blue-sky)");
 	printf("max-replace = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -108,7 +108,7 @@ void BlueJoinUTest::test_naming(void)
 	TS_ASSERT_EQUALS(results[0], M);
 
 	// ------------
-	vp = eval->eval_v("(cog-execute! min-replace)");
+	vp = eval->eval_v("(TriggerLink min-replace)");
 	printf("min-replace = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -118,7 +118,7 @@ void BlueJoinUTest::test_naming(void)
 	TS_ASSERT_EQUALS(results[0], G);
 
 	// ------------
-	vp = eval->eval_v("(cog-execute! max-replace)");
+	vp = eval->eval_v("(TriggerLink max-replace)");
 	printf("max-replace = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -143,7 +143,7 @@ void BlueJoinUTest::test_region(void)
 
 	eval->eval("(load-from-path \"tests/atoms/join/blue-sky.scm\")");
 
-	ValuePtr vp = eval->eval_v("(cog-execute! min-blue-out)");
+	ValuePtr vp = eval->eval_v("(TriggerLink min-blue-out)");
 	printf("min-blue-out = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	HandleSeq results = LinkValueCast(vp)->to_handle_seq();
@@ -153,7 +153,7 @@ void BlueJoinUTest::test_region(void)
 	TS_ASSERT_EQUALS(results[0], X);
 
 	// ------------
-	vp = eval->eval_v("(cog-execute! max-blue-out)");
+	vp = eval->eval_v("(TriggerLink max-blue-out)");
 	printf("max-blue-out = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -165,7 +165,7 @@ void BlueJoinUTest::test_region(void)
 	TS_ASSERT_EQUALS(results[0], MX);
 
 	// ------------
-	vp = eval->eval_v("(cog-execute! min-blue-rep)");
+	vp = eval->eval_v("(TriggerLink min-blue-rep)");
 	printf("min-blue-rep = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -175,7 +175,7 @@ void BlueJoinUTest::test_region(void)
 	TS_ASSERT_EQUALS(results[0], G);
 
 	// ------------
-	vp = eval->eval_v("(cog-execute! max-blue-rep)");
+	vp = eval->eval_v("(TriggerLink max-blue-rep)");
 	printf("max-blue-rep = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -200,7 +200,7 @@ void BlueJoinUTest::test_embed(void)
 
 	eval->eval("(load-from-path \"tests/atoms/join/blue-sky.scm\")");
 
-	ValuePtr vp = eval->eval_v("(cog-execute! min-thing)");
+	ValuePtr vp = eval->eval_v("(TriggerLink min-thing)");
 	printf("min-thing = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	HandleSeq results = LinkValueCast(vp)->to_handle_seq();
@@ -210,7 +210,7 @@ void BlueJoinUTest::test_embed(void)
 	TS_ASSERT_EQUALS(results[0], T);
 
 	// ------------
-	vp = eval->eval_v("(cog-execute! max-thing)");
+	vp = eval->eval_v("(TriggerLink max-thing)");
 	printf("max-thing = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -224,7 +224,7 @@ void BlueJoinUTest::test_embed(void)
 	TS_ASSERT_EQUALS(results[0], MT);
 
 	// ------------
-	vp = eval->eval_v("(cog-execute! min-thing-rep)");
+	vp = eval->eval_v("(TriggerLink min-thing-rep)");
 	printf("min-thing-rep = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -234,7 +234,7 @@ void BlueJoinUTest::test_embed(void)
 	TS_ASSERT_EQUALS(results[0], G);
 
 	// ------------
-	vp = eval->eval_v("(cog-execute! max-thing-rep)");
+	vp = eval->eval_v("(TriggerLink max-thing-rep)");
 	printf("max-thing-rep = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();

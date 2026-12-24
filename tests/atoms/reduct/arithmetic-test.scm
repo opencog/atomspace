@@ -85,32 +85,32 @@
 
 (test-assert "pair sum"
 	(equal? (FloatValue 2 3 4 6 7)
-		(cog-execute! (Plus pair-location))))
+		(TriggerLink (Plus pair-location))))
 
 (test-assert "pair element sum"
 	(equal? (FloatValue 2 3 4 6 7)
-		(cog-execute! (Plus
+		(TriggerLink (Plus
 			(ElementOf (Number 0) pair-location)
 			(ElementOf (Number 1) pair-location)))))
 
 (define (wtf x) (format #t "Minus: ~A\n" x) x)
 (test-assert "pair diff"
 	(equal? (FloatValue 0 1 2 2 3)
-		(wtf (cog-execute! (Minus pair-location)))))
+		(wtf (TriggerLink (Minus pair-location)))))
 
 (test-assert "pair element diff"
 	(equal? (FloatValue 0 1 2 2 3)
-		(cog-execute! (Minus
+		(TriggerLink (Minus
 			(ElementOf (Number 0) pair-location)
 			(ElementOf (Number 1) pair-location)))))
 
 (test-assert "pair times"
 	(equal? (FloatValue 1 2 3 8 10)
-		(cog-execute! (Times pair-location))))
+		(TriggerLink (Times pair-location))))
 
 (test-assert "pair divide"
 	(equal? (FloatValue 1 2 3 2 2.5)
-		(cog-execute! (Divide pair-location))))
+		(TriggerLink (Divide pair-location))))
 
 ; Slightly more complex division
 (cog-set-value! (Anchor "location") (Predicate "vector-pairs")
@@ -120,7 +120,7 @@
 
 (test-assert "pair fraction"
 	(equal? (FloatValue 1 0.5 (/ 1.0 3.0) 0.5 0.4)
-		(cog-execute! (Divide pair-location))))
+		(TriggerLink (Divide pair-location))))
 
 ; -----------------------------------------------
 (test-end tname)

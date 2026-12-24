@@ -11,7 +11,7 @@
 
 ; Helper function to get numeric size of an atom
 (define (get-size atom)
-	(car (cog-value->list (cog-execute! (SizeOf atom)))))
+	(car (cog-value->list (TriggerLink (SizeOf atom)))))
 
 ; ---------------------------------------------------------------
 ; Test greater-or-equal ordering (descending by size)

@@ -106,10 +106,10 @@ void SCMExecutionOutputUTest::test_execute(void)
 	// There is no king yet
 	TS_ASSERT_EQUALS(king->getIncomingSetSize(), 0);
 
-	// Use the "cog-execute!" command to fire an ExecutionOutputLink directly
+	// Use the "TriggerLink" command to fire an ExecutionOutputLink directly
 	// from the Scheme shell, containing a GroundedSchemaNode referring to
 	// the previously defined procedure
-	eval->eval("(cog-execute! (ExecutionOutputLink "
+	eval->eval("(TriggerLink (ExecutionOutputLink "
 	           "(GroundedSchemaNode \"scm: make-king\") (ListLink "
 	           "(ConceptNode \"julian\"))))");
 	CHKEV(eval);
@@ -152,11 +152,11 @@ void SCMExecutionOutputUTest::threadedAdd(int thread_id, int N)
 		CHKEV(ev);
 		TSM_ASSERT("Failed to create atom", Handle::UNDEFINED != h);
 
-		// Use the "cog-execute!" command to fire an ExecutionOutputLink directly
+		// Use the "TriggerLink" command to fire an ExecutionOutputLink directly
 		// from the Scheme shell, containing a GroundedSchemaNode referring to
 		// the previously defined procedure
 		std::ostringstream ess;
-		ess << "(cog-execute! (ExecutionOutputLink "
+		ess << "(TriggerLink (ExecutionOutputLink "
 		       "(GroundedSchemaNode \"scm: make-king\") "
              "(ListLink (ConceptNode " << jules.str() << "))))";
 		ev->eval(ess.str());
@@ -209,7 +209,7 @@ void SCMExecutionOutputUTest::test_multi_threads(void)
 }
 
 // This tests a tail-recursive invocation of nested
-// ExectutionOutputLinks, with an intervening cog-execute! at each step.
+// ExectutionOutputLinks, with an intervening TriggerLink at each step.
 // Thus, this winds up the C++ stack for the recursion.
 void SCMExecutionOutputUTest::test_recursive(void)
 {
@@ -262,7 +262,7 @@ void SCMExecutionOutputUTest::test_recursive(void)
 	// recursive calls before Barbie marries the prince.  That is,
 	// 0.9 / 0.01 = 90.  Although this is tail-recursive from the
 	// scheme point of view, the C++ stack will grow, because each
-	// invocation of cog-execute! pushes a stack frame for
+	// invocation of TriggerLink pushes a stack frame for
 	// ExecutionOutputLink::do_execute() onto the stack.
 	eval->eval(
 		"(define (promote x)"
@@ -275,7 +275,7 @@ void SCMExecutionOutputUTest::test_recursive(void)
 	// Wrap royalize with an execution link
 	eval->eval(
 		"(define (exe-royalize princess)"
-		"   (cog-execute! "
+		"   (TriggerLink "
 		"      (ExecutionOutputLink "
 		"         (GroundedSchemaNode \"scm: promote\")"
 		"         (ListLink princess))))"
@@ -346,7 +346,7 @@ void SCMExecutionOutputUTest::test_numeric(void)
 	CHKEV(eval);
 
 	// Evaluate the numeric expreson; it should be 24
-	Handle nexp = eval->eval_h("(cog-execute! expr)");
+	Handle nexp = eval->eval_h("(TriggerLink expr)");
 	CHKEV(eval);
 	Handle twntyfour = eval->eval_h("(NumberNode 24)");
 	std::cout << "Expression is " << nexp->to_string() << std::endl;
@@ -377,7 +377,7 @@ void SCMExecutionOutputUTest::test_boolean(void)
 	CHKEV(eval);
 
 	// Evaluate the boolean expreson; it should be true.
-	ValuePtr vp = eval->eval_v("(cog-execute! expr)");
+	ValuePtr vp = eval->eval_v("(TriggerLink expr)");
 	CHKEV(eval);
 	BoolValuePtr bvp = BoolValueCast(vp);
 	TS_ASSERT(bvp->get_bit(0));
@@ -419,7 +419,7 @@ void SCMExecutionOutputUTest::test_dsn(void)
 
 	// Execute the DSN.
 	Handle result = eval->eval_h(
-	   "(cog-execute!"
+	   "(TriggerLink"
 	   "   (ExecutionOutputLink"
 	   "      (DefinedSchemaNode \"x+y*10\")"
 	   "      (ListLink"
@@ -435,7 +435,7 @@ void SCMExecutionOutputUTest::test_dsn(void)
 
 	// Same as above, but without the define.
 	result = eval->eval_h(
-	   "(cog-execute!"
+	   "(TriggerLink"
 	   "   (ExecutionOutputLink"
 	   "      (LambdaLink"
 	   "         (VariableList"
@@ -474,7 +474,7 @@ void SCMExecutionOutputUTest::test_execute_single_arg(void)
 	CHKEV(eval);
 
 	Handle result = eval->eval_h(
-	   "(cog-execute!"
+	   "(TriggerLink"
 	   "   (ExecutionOutputLink"
 	   "      (GroundedSchema \"scm: single-arg-fun\")"
 	   "      (Concept \"B\")))"
@@ -497,7 +497,7 @@ void SCMExecutionOutputUTest::test_bad_gsn(void)
 
 	eval->eval(
 	   "(define (call-gsn str)"
-	   "   (cog-execute!"
+	   "   (TriggerLink"
 	   "      (ExecutionOutputLink"
 	   "         (GroundedSchema str)"
 	   "         (Concept \"A\"))))"
@@ -543,7 +543,7 @@ void SCMExecutionOutputUTest::test_bad_gpn(void)
 
 	eval->eval(
 	   "(define (call-gpn str)"
-	   "   (cog-execute!"
+	   "   (TriggerLink"
 	   "      (EvaluationLink"
 	   "         (GroundedPredicate str)"
 	   "         (Concept \"A\"))))"

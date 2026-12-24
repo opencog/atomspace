@@ -26,7 +26,7 @@
 		(Edge (Predicate "foo") (List (Variable "$x")(Item "right"))))))
 
 (format #t "Meet keys ~A\n" (cog-keys m))
-(cog-execute! m)
+(TriggerLink m)
 (format #t "Meet grnd ~A\n" (cog-value m m))
 (format #t "Meet vars ~A\n" (cog-value m (Variable "$x")))
 
@@ -45,7 +45,7 @@
 	(Link (Item "fumble") (Variable "$x"))))
 
 (format #t "Query keys ~A\n" (cog-keys q))
-(cog-execute! q)
+(TriggerLink q)
 
 (format #t "Query results ~A\n" (cog-value q q))
 (format #t "Query vars ~A\n" (cog-value q (Variable "$x")))
@@ -69,7 +69,7 @@
 	(Link (Item "borat") (Variable "$x") (Item "culture"))))
 
 (format #t "Query keys ~A\n" (cog-keys q2))
-(cog-execute! q2)
+(TriggerLink q2)
 
 (format #t "Query results ~A\n" (cog-value q2 q2))
 (format #t "Query vars ~A\n" (cog-value q2 (Variable "$x")))
@@ -98,7 +98,7 @@
 	(Present
 		(Edge (Predicate "foo") (List (Variable "$x")(Item "right"))))))
 
-(cog-execute! m2)
+(TriggerLink m2)
 
 (test-assert "m2 keynum" (equal? 2 (length (cog-keys m2))))
 (test-assert "m2 grnds" (equal? 3 (length (cog-value->list
@@ -113,7 +113,7 @@
 	(Present
 		(Edge (Predicate "foo") (List (Variable "$x")(Item "right"))))))
 
-(cog-execute! m3)
+(TriggerLink m3)
 (test-assert "m3 keynum" (equal? 3 (length (cog-keys m3))))
 (test-assert "m3 grnds" (equal? 3 (length (cog-value->list
 	(cog-value m3 m3 )))))
@@ -129,7 +129,7 @@
 	(Present
 		(Edge (Predicate "foo") (List (Variable "$x")(Item "right"))))))
 
-(cog-execute! m4)
+(TriggerLink m4)
 (test-assert "m4 keynum" (equal? 3 (length (cog-keys m4))))
 (test-assert "m4 grnds" (equal? 3 (length (cog-value->list
 	(cog-value m4 m4 )))))
@@ -149,7 +149,7 @@
 			(List (Variable "$loo")(Variable "$ro"))))))
 
 (format #t "Meet5 keys ~A\n" (cog-keys m5))
-(cog-execute! m5)
+(TriggerLink m5)
 
 (format #t "M5 results ~A\n" (cog-value m5 m5))
 (format #t "M5 left vars ~A\n" (cog-value m5 (Variable "$loo")))

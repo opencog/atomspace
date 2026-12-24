@@ -31,7 +31,7 @@
 		(DefinedSchema "is-a relation")
 		(List (Concept "human") (Concept "chordate"))))
 
-(cog-execute! is-it)
+(TriggerLink is-it)
 
 ; If we reached this part without crashing, we're good.
 (test-assert "no crash" #t)

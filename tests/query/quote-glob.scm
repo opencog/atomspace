@@ -16,4 +16,4 @@
 (define expect
 	(PlusLink (Number 1) (Number 2) (Number 10)))
 
-; (cog-execute! quote-glob)
+; (TriggerLink quote-glob)

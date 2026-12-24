@@ -85,5 +85,5 @@
 )
 
 ; Running the implication should return only one answer!
-; (cog-execute! (impy))
+; (TriggerLink (impy))
 

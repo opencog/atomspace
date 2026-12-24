@@ -187,7 +187,7 @@ void DisconnectedUTest::test_dancers(void)
 	Handle h = eval->eval_h("(get-dancers)");
 	TSM_ASSERT("Failed to create CollectionOf(MeetLink)", Handle::UNDEFINED != h);
 
-	h = eval->eval_h("(cog-execute! (get-dancers))");
+	h = eval->eval_h("(TriggerLink (get-dancers))");
 
 	Handle a(createNode(CONCEPT_NODE, "alice"));
 	Handle b(createNode(CONCEPT_NODE, "bob"));

@@ -89,7 +89,7 @@
               (VariableNode "$body")))))))
 )
 
-; (cog-execute! gl)
+; (TriggerLink gl)
 
 (define expect
   (SetLink

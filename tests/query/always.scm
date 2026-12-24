@@ -55,7 +55,7 @@
 		(Variable "basket"))
 )
 
-;;; (cog-execute! baskets-with-red-balls-only)
+;;; (TriggerLink baskets-with-red-balls-only)
 
 (define baskets-with-same-color
 (Query

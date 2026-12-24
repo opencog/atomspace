@@ -78,7 +78,7 @@ void CondLinkUTest::test_singleton()
 
 	eval->eval("(load-from-path \"tests/atoms/core/condlink.scm\")");
 
-	Handle result = eval->eval_h("(cog-execute! single)");
+	Handle result = eval->eval_h("(TriggerLink single)");
 
 	Handle baz = eval->eval_h("(Number -1)");
 	printf("got %s", result->to_string().c_str());
@@ -95,7 +95,7 @@ void CondLinkUTest::test_nondefault_exp()
 
 	eval->eval("(load-from-path \"tests/atoms/core/condlink.scm\")");
 
-	Handle result = eval->eval_h("(cog-execute! nondefault)");
+	Handle result = eval->eval_h("(TriggerLink nondefault)");
 
 	Handle baz = eval->eval_h("(Number 5)");
 	printf("got %s", result->to_string().c_str());
@@ -112,7 +112,7 @@ void CondLinkUTest::test_wrapped_exp()
 
 	eval->eval("(load-from-path \"tests/atoms/core/condlink.scm\")");
 
-	Handle result = eval->eval_h("(cog-execute! listwrapped)");
+	Handle result = eval->eval_h("(TriggerLink listwrapped)");
 
 	Handle baz = eval->eval_h("(NumberNode 1)");
 	printf("got %s", result->to_string().c_str());
@@ -129,7 +129,7 @@ void CondLinkUTest::test_grounded_cond()
 
 	eval->eval("(load-from-path \"tests/atoms/core/condlink.scm\")");
 
-	Handle result = eval->eval_h("(cog-execute! grounded-cond)");
+	Handle result = eval->eval_h("(TriggerLink grounded-cond)");
 
 	Handle baz = eval->eval_h("(NumberNode 2)");
 	printf("got %s", result->to_string().c_str());
@@ -192,7 +192,7 @@ void CondLinkUTest::xxxtest_knobs()
 
 	eval->eval("(load-from-path \"tests/atoms/core/condlink.scm\")");
 
-	Handle result = eval->eval_h("(cog-execute! put-00)");
+	Handle result = eval->eval_h("(TriggerLink put-00)");
 	result = HandleCast(result->execute(as.get()));
 
 	Handle baz = eval->eval_h("(Not (And (Predicate \"$a\") (Not (Predicate \"$b\"))))");
@@ -201,7 +201,7 @@ void CondLinkUTest::xxxtest_knobs()
 
 	TS_ASSERT(result == baz);
 
-	result = eval->eval_h("(cog-execute! put-01)");
+	result = eval->eval_h("(TriggerLink put-01)");
 	result = HandleCast(result->execute(as.get()));
 
 	baz = eval->eval_h("(Not (And (Predicate \"$a\") (Predicate \"$b\")))");
@@ -210,7 +210,7 @@ void CondLinkUTest::xxxtest_knobs()
 
 	TS_ASSERT(result == baz);
 
-	result = eval->eval_h("(cog-execute! put-10)");
+	result = eval->eval_h("(TriggerLink put-10)");
 	result = HandleCast(result->execute(as.get()));
 
 	baz = eval->eval_h("(And (Predicate \"$a\") (Not (Predicate \"$b\")))");
@@ -219,7 +219,7 @@ void CondLinkUTest::xxxtest_knobs()
 
 	TS_ASSERT(result == baz);
 
-	result = eval->eval_h("(cog-execute! put-11)");
+	result = eval->eval_h("(TriggerLink put-11)");
 	result = HandleCast(result->execute(as.get()));
 
 	baz = eval->eval_h("(And (Predicate \"$a\") (Predicate \"$b\"))");

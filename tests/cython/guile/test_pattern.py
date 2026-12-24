@@ -96,7 +96,7 @@ class SchemeTest(TestCase):
         self.assertTrue(question)
         print ("\nThe question is:", question)
 
-        answer = scheme_eval_v("(cog-execute! find-animals)")
+        answer = scheme_eval_v("(TriggerLink find-animals)")
         self.assertTrue(answer)
         print ("\nThe answer is:", answer)
         self.assertEqual(answer.type, types.SetLink)

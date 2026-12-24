@@ -96,9 +96,9 @@ void AbsentUTest::test_single(void)
 	TS_ASSERT_EQUALS(state, empty);
 
 	// Make the golem come alive
-	eval->eval_h("(cog-execute! create)");
-	eval->eval_h("(cog-execute! is-visible)");
-	eval->eval_h("(cog-execute! is-invisible)");
+	eval->eval_h("(TriggerLink create)");
+	eval->eval_h("(TriggerLink is-visible)");
+	eval->eval_h("(TriggerLink is-invisible)");
 
 	state = eval->eval_h("(show-room-state)");
 	printf("Expecting: %s\n", full->to_string().c_str());
@@ -106,26 +106,26 @@ void AbsentUTest::test_single(void)
 	TS_ASSERT_EQUALS(state, full);
 
 	// Kill the golem
-	eval->eval_h("(cog-execute! destroy)");
-	eval->eval_h("(cog-execute! is-visible)");
-	eval->eval_h("(cog-execute! is-invisible)");
+	eval->eval_h("(TriggerLink destroy)");
+	eval->eval_h("(TriggerLink is-visible)");
+	eval->eval_h("(TriggerLink is-invisible)");
 
 	state = eval->eval_h("(show-room-state)");
 	TS_ASSERT_EQUALS(state, empty);
 
 	// Once more, for good luck.
-	eval->eval_h("(cog-execute! create)");
-	eval->eval_h("(cog-execute! is-visible)");
-	eval->eval_h("(cog-execute! is-invisible)");
+	eval->eval_h("(TriggerLink create)");
+	eval->eval_h("(TriggerLink is-visible)");
+	eval->eval_h("(TriggerLink is-invisible)");
 
 	state = eval->eval_h("(show-room-state)");
 	printf("Expecting: %s\n", full->to_string().c_str());
 	printf("Got: %s\n\n", state->to_string().c_str());
 	TS_ASSERT_EQUALS(state, full);
 
-	eval->eval_h("(cog-execute! destroy)");
-	eval->eval_h("(cog-execute! is-visible)");
-	eval->eval_h("(cog-execute! is-invisible)");
+	eval->eval_h("(TriggerLink destroy)");
+	eval->eval_h("(TriggerLink is-visible)");
+	eval->eval_h("(TriggerLink is-invisible)");
 
 	state = eval->eval_h("(show-room-state)");
 	TS_ASSERT_EQUALS(state, empty);
@@ -148,73 +148,73 @@ void AbsentUTest::test_double(void)
 	TS_ASSERT_EQUALS(state, exists);
 
 	// Mulder and Scully not around; UFO should be.
-	eval->eval_h("(cog-execute! is-visible)");
-	eval->eval_h("(cog-execute! is-invisible)");
-	eval->eval_h("(cog-execute! is-proven)");
+	eval->eval_h("(TriggerLink is-visible)");
+	eval->eval_h("(TriggerLink is-invisible)");
+	eval->eval_h("(TriggerLink is-proven)");
 
 	state = eval->eval_h("(show-ufo-state)");
 	TS_ASSERT_EQUALS(state, exists);
 
 	// Get Mulder on the scene
-	eval->eval_h("(cog-execute! call-mulder)");
-	eval->eval_h("(cog-execute! is-visible)");
-	eval->eval_h("(cog-execute! is-invisible)");
-	eval->eval_h("(cog-execute! is-proven)");
+	eval->eval_h("(TriggerLink call-mulder)");
+	eval->eval_h("(TriggerLink is-visible)");
+	eval->eval_h("(TriggerLink is-invisible)");
+	eval->eval_h("(TriggerLink is-proven)");
 
 	state = eval->eval_h("(show-ufo-state)");
 	TS_ASSERT_EQUALS(state, denied);
 
 	// Discredit Mulder
-	eval->eval_h("(cog-execute! discredit-mulder)");
-	eval->eval_h("(cog-execute! is-visible)");
-	eval->eval_h("(cog-execute! is-invisible)");
-	eval->eval_h("(cog-execute! is-proven)");
+	eval->eval_h("(TriggerLink discredit-mulder)");
+	eval->eval_h("(TriggerLink is-visible)");
+	eval->eval_h("(TriggerLink is-invisible)");
+	eval->eval_h("(TriggerLink is-proven)");
 
 	state = eval->eval_h("(show-ufo-state)");
 	TS_ASSERT_EQUALS(state, exists);
 
 	// Get Scully on the scene
-	eval->eval_h("(cog-execute! call-scully)");
-	eval->eval_h("(cog-execute! is-visible)");
-	eval->eval_h("(cog-execute! is-invisible)");
-	eval->eval_h("(cog-execute! is-proven)");
+	eval->eval_h("(TriggerLink call-scully)");
+	eval->eval_h("(TriggerLink is-visible)");
+	eval->eval_h("(TriggerLink is-invisible)");
+	eval->eval_h("(TriggerLink is-proven)");
 
 	state = eval->eval_h("(show-ufo-state)");
 	TS_ASSERT_EQUALS(state, denied);
 
 	// Discredit Scully
-	eval->eval_h("(cog-execute! discredit-scully)");
-	eval->eval_h("(cog-execute! is-visible)");
-	eval->eval_h("(cog-execute! is-invisible)");
-	eval->eval_h("(cog-execute! is-proven)");
+	eval->eval_h("(TriggerLink discredit-scully)");
+	eval->eval_h("(TriggerLink is-visible)");
+	eval->eval_h("(TriggerLink is-invisible)");
+	eval->eval_h("(TriggerLink is-proven)");
 
 	state = eval->eval_h("(show-ufo-state)");
 	TS_ASSERT_EQUALS(state, exists);
 
 	// Get both Mulder and Scully on the job
-	eval->eval_h("(cog-execute! call-mulder)");
-	eval->eval_h("(cog-execute! call-scully)");
-	eval->eval_h("(cog-execute! is-visible)");
-	eval->eval_h("(cog-execute! is-invisible)");
-	eval->eval_h("(cog-execute! is-proven)");
+	eval->eval_h("(TriggerLink call-mulder)");
+	eval->eval_h("(TriggerLink call-scully)");
+	eval->eval_h("(TriggerLink is-visible)");
+	eval->eval_h("(TriggerLink is-invisible)");
+	eval->eval_h("(TriggerLink is-proven)");
 
 	state = eval->eval_h("(show-ufo-state)");
 	TS_ASSERT_EQUALS(state, proven);
 
 	// Discredit Scully
-	eval->eval_h("(cog-execute! discredit-scully)");
-	eval->eval_h("(cog-execute! is-visible)");
-	eval->eval_h("(cog-execute! is-invisible)");
-	eval->eval_h("(cog-execute! is-proven)");
+	eval->eval_h("(TriggerLink discredit-scully)");
+	eval->eval_h("(TriggerLink is-visible)");
+	eval->eval_h("(TriggerLink is-invisible)");
+	eval->eval_h("(TriggerLink is-proven)");
 
 	state = eval->eval_h("(show-ufo-state)");
 	TS_ASSERT_EQUALS(state, denied);
 
 	// Discredit Mulder too
-	eval->eval_h("(cog-execute! discredit-mulder)");
-	eval->eval_h("(cog-execute! is-visible)");
-	eval->eval_h("(cog-execute! is-invisible)");
-	eval->eval_h("(cog-execute! is-proven)");
+	eval->eval_h("(TriggerLink discredit-mulder)");
+	eval->eval_h("(TriggerLink is-visible)");
+	eval->eval_h("(TriggerLink is-invisible)");
+	eval->eval_h("(TriggerLink is-proven)");
 
 	state = eval->eval_h("(show-ufo-state)");
 	TS_ASSERT_EQUALS(state, exists);
@@ -228,14 +228,14 @@ void AbsentUTest::test_connect_exist(void)
 
 	eval->eval("(load-from-path \"tests/query/absent-conn1.scm\")");
 
-	Handle rtn = eval->eval_h("(cog-execute! (CollectionOf test-absent))");
+	Handle rtn = eval->eval_h("(TriggerLink (CollectionOf test-absent))");
 
 	Handle soln = eval->eval_h("soln");
 
 	TSM_ASSERT_EQUALS("Wrong number of solutions", getarity(rtn), 0);
 	TS_ASSERT_EQUALS(rtn, soln);
 
-	Handle npr = eval->eval_h("(cog-execute! (CollectionOf test-not-present))");
+	Handle npr = eval->eval_h("(TriggerLink (CollectionOf test-not-present))");
 
 	TSM_ASSERT_EQUALS("Wrong number of solutions", getarity(npr), 0);
 	TS_ASSERT_EQUALS(npr, soln);
@@ -249,14 +249,14 @@ void AbsentUTest::test_connect_not_exist(void)
 
 	eval->eval("(load-from-path \"tests/query/absent-conn2.scm\")");
 
-	Handle rtn = eval->eval_h("(cog-execute! (CollectionOf test-absent))");
+	Handle rtn = eval->eval_h("(TriggerLink (CollectionOf test-absent))");
 
 	Handle soln = eval->eval_h("soln");
 
 	TSM_ASSERT_EQUALS("Wrong number of solutions", getarity(rtn), 1);
 	TS_ASSERT_EQUALS(rtn, soln);
 
-	Handle npr = eval->eval_h("(cog-execute! (CollectionOf test-not-present))");
+	Handle npr = eval->eval_h("(TriggerLink (CollectionOf test-not-present))");
 
 	TSM_ASSERT_EQUALS("Wrong number of solutions", getarity(npr), 1);
 	TS_ASSERT_EQUALS(npr, soln);
@@ -270,7 +270,7 @@ void AbsentUTest::test_discon_exist(void)
 
 	eval->eval("(load-from-path \"tests/query/absent-disconn1.scm\")");
 
-	Handle rtn = eval->eval_h("(cog-execute! (CollectionOf test))");
+	Handle rtn = eval->eval_h("(TriggerLink (CollectionOf test))");
 
 	Handle soln = eval->eval_h("soln");
 
@@ -286,7 +286,7 @@ void AbsentUTest::test_discon_not_exist(void)
 
 	eval->eval("(load-from-path \"tests/query/absent-disconn2.scm\")");
 
-	Handle rtn = eval->eval_h("(cog-execute! (CollectionOf test))");
+	Handle rtn = eval->eval_h("(TriggerLink (CollectionOf test))");
 
 	Handle soln = eval->eval_h("soln");
 
@@ -304,7 +304,7 @@ void AbsentUTest::test_bridges(void)
 
 	eval->eval("(load-from-path \"tests/query/absent-pets.scm\")");
 
-	Handle rtn = eval->eval_h("(cog-execute! (CollectionOf pet-keepers))");
+	Handle rtn = eval->eval_h("(TriggerLink (CollectionOf pet-keepers))");
 
 	Handle soln = eval->eval_h("expected-result");
 

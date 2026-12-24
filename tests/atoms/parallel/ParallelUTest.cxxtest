@@ -124,7 +124,7 @@ void ParallelUTest::test_parallel(void)
     // eye for the measurement.  Note that, on a busy system, these
     // timing windows can fail, if the OS muffs the sleeps.  Which does
     // seem to happen; see bug #517 on github.
-    eval->eval_v("(cog-execute! pllel)");
+    eval->eval_v("(TriggerLink pllel)");
 
     struct timeval tv;
     gettimeofday(&tv, nullptr);
@@ -185,7 +185,7 @@ void ParallelUTest::test_join(void)
 
     // This should take exactly 5 seconds to run.
     // In particular, this thread should be blocked for 5 seconds.
-    eval->eval("(cog-value->list (cog-execute! wait))");
+    eval->eval("(cog-value->list (TriggerLink wait))");
 
     gettimeofday(&tv, nullptr);
     double end = tv.tv_sec + 1.0e-6 * tv.tv_usec;
@@ -221,10 +221,10 @@ void ParallelUTest::test_throw(void)
     // and re-route them to here. So this is .. I dunno, not quite
     // a good situation, but ... whatever. Not sure why we are even
     // testing this ...
-    TS_ASSERT_THROWS_NOTHING(eval->eval_v("(cog-execute! pllel-bad)"));
+    TS_ASSERT_THROWS_NOTHING(eval->eval_v("(TriggerLink pllel-bad)"));
     TS_ASSERT_EQUALS(false, eval->eval_error());
 
-    TS_ASSERT_THROWS_NOTHING(eval->eval_v("(cog-execute! wait-bad)"));
+    TS_ASSERT_THROWS_NOTHING(eval->eval_v("(TriggerLink wait-bad)"));
     TS_ASSERT_EQUALS(false, eval->eval_error());
 
     // Let everything settle down, here.

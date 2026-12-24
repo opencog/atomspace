@@ -28,7 +28,7 @@
 			(Variable "$U") (Variable "$V") (Variable "$W")
 			(Variable "$X") (Variable "$Y") (Variable "$Z"))))
 
-; (cog-execute! equ-dim-two)
+; (TriggerLink equ-dim-two)
 
 ; ----------------------------------------------------
 ; Like above, but 2! * 1! * 2! = 4 permutations
@@ -52,7 +52,7 @@
 			(Variable "$U") (Variable "$V") (Variable "$W")
 			(Variable "$X") (Variable "$Y") (Variable "$Z"))))
 
-; (cog-execute! equ-dim-three)
+; (TriggerLink equ-dim-three)
 
 ; ----------------------------------------------------
 ; Like above, but 2*1*1*2 = 4 permutations
@@ -80,6 +80,6 @@
 			(Variable "$U") (Variable "$V") (Variable "$W")
 			(Variable "$X") (Variable "$Y") (Variable "$Z"))))
 
-; (cog-execute! equ-dim-four)
+; (TriggerLink equ-dim-four)
 
 ; ----------------------------------------------------

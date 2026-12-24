@@ -40,7 +40,7 @@ def scm_test_create_marker():
 
 ; Call Python function that creates an atom with a value
 (define py-result
-    (cog-execute!
+    (TriggerLink
         (ExecutionOutput
             (GroundedSchema "py:scm_test_create_marker")
             (List))))
@@ -111,7 +111,7 @@ def scm_test_read_and_modify():
 
 ; Call Python to read and modify
 (define modify-result
-    (cog-execute!
+    (TriggerLink
         (ExecutionOutput
             (GroundedSchema "py:scm_test_read_and_modify")
             (List))))

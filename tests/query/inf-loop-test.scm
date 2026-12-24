@@ -21,7 +21,7 @@
 
 (test-assert "query queries"
 	(equal?
-		(cog-execute! get-all-queries)
+		(TriggerLink get-all-queries)
 		(UnisetValue get-all-queries)))
 
 (define get-all-types
@@ -33,7 +33,7 @@
 
 (Plus (Number 2) (Divide (Number 1) (Number 2)))
 
-(define all-types (cog-execute! get-all-types))
+(define all-types (TriggerLink get-all-types))
 (format #t "The types: ~A\n" all-types)
 
 ; The result should include ... everything.
@@ -57,7 +57,7 @@
 (test-assert "query types"
 	(equal? all-types all-types-result))
 
-(define all-types-again (cog-execute! get-all-types))
+(define all-types-again (TriggerLink get-all-types))
 (format #t "The types, again: ~A\n" all-types-again)
 
 (test-end tname)

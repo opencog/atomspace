@@ -18,7 +18,7 @@
 		(Associative
 			(Variable "$X") (Variable "$Y") (Variable "$Z"))))
 
-; (cog-execute! layer-dim-one)
+; (TriggerLink layer-dim-one)
 
 ; ----------------------------------------------------
 ; Like above, but 2!* (3! * 3!) = 72 permutations
@@ -36,7 +36,7 @@
 			(Variable "$U") (Variable "$V") (Variable "$W")
 			(Variable "$X") (Variable "$Y") (Variable "$Z"))))
 
-; (cog-execute! layer-dim-two)
+; (TriggerLink layer-dim-two)
 
 ; ----------------------------------------------------
 ; Like above, but 3! * (6*6*6) = 1296 permutations
@@ -56,7 +56,7 @@
 			(Variable "$U") (Variable "$V") (Variable "$W")
 			(Variable "$X") (Variable "$Y") (Variable "$Z"))))
 
-; (cog-execute! layer-dim-three)
+; (TriggerLink layer-dim-three)
 
 ; ----------------------------------------------------
 ; Like above, but 4! * (6*6*6*6) = 24 * 1296 = 31104 permutations
@@ -79,6 +79,6 @@
 			(Variable "$U") (Variable "$V") (Variable "$W")
 			(Variable "$X") (Variable "$Y") (Variable "$Z"))))
 
-; (cog-execute! layer-dim-four)
+; (TriggerLink layer-dim-four)
 
 ; ----------------------------------------------------

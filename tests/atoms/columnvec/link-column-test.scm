@@ -20,7 +20,7 @@
 	(Item "c")
 	(Item "d")))
 (define itcol (LinkColumn (List itli)))
-(define itvec (cog-execute! itcol))
+(define itvec (TriggerLink itcol))
 (format #t "Item list vect: ~A\n" itvec)
 (test-assert "Item list vect" (equal? itvec (LinkValue itli)))
 
@@ -28,7 +28,7 @@
 ; Serialize numbers, in direct form.
 
 (define dircol (LinkColumn itli))
-(define dirvec (cog-execute! dircol))
+(define dirvec (TriggerLink dircol))
 (format #t "Direct item vect: ~A\n" dirvec)
 (test-assert "Direct vect" (equal? dirvec (LinkValue itli)))
 

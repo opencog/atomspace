@@ -59,7 +59,7 @@
 )
 
 ; Perform the search. Should return only the foo-inheritance.
-; (cog-execute! get-foo)
+; (TriggerLink get-foo)
 
 ; Define a search that should return the first two inheritance links.
 (define get-foobar
@@ -75,7 +75,7 @@
 )
 
 ; Perform the search. Should return both foo and bar-inheritance.
-; (cog-execute! get-foobar)
+; (TriggerLink get-foobar)
 
 ; =============================================================
 ; A more complex example
@@ -124,7 +124,7 @@
 			(DefinedType "predicate-type"))
 		(AndLink (Variable "$x"))))
 
-; (cog-execute! predicate-search)
+; (TriggerLink predicate-search)
 ; =============================================================
 ; A somewhat silly special case involving a constant
 
@@ -146,7 +146,7 @@
 (Evaluation (Predicate "Aybe Sea")
 	(ListLink (Concept "A") (Concept "B") (Concept "C")))
 
-; (cog-execute! constant-zappa)
+; (TriggerLink constant-zappa)
 
 ; =============================================================
 ; Disconennted components with deep types.
@@ -160,6 +160,6 @@
          (Present (Variable "X"))
          (Present (Variable "Y")))))
 
-; (cog-execute! deep-disconnect)
+; (TriggerLink deep-disconnect)
 
 ; =============================================================

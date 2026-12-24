@@ -27,7 +27,7 @@
 		))))
 
 (test-assert "alice at home"
-	(equal? (cog-execute! who-is-hungry-1?)
+	(equal? (TriggerLink who-is-hungry-1?)
 		(Set (List (Concept "alice") (Concept "at home")))))
 
 ; -----------------
@@ -45,7 +45,7 @@
 ; is sinfully ugly, but its associated with a clause that never actually
 ; grounds y. C'est la vie.
 (test-assert "alice y at home"
-	(equal? (cog-execute! who-is-hungry-2?)
+	(equal? (TriggerLink who-is-hungry-2?)
 		(Set
 			(List (Concept "alice") (Concept "at home"))
 			(List (Concept "alice") (Variable "y")))))
@@ -65,7 +65,7 @@
 ; is sinfully ugly, but its associated with a clause that never actually
 ; grounds y. C'est la vie.
 (test-assert "alice why at home"
-	(equal? (cog-execute! who-is-hungry-3?)
+	(equal? (TriggerLink who-is-hungry-3?)
 		(Set
 			(List (Concept "alice") (Concept "at home"))
 			(List (Concept "alice") (Variable "y")))))
@@ -104,7 +104,7 @@
 ; is sinfully ugly, but its associated with a clause that never actually
 ; grounds y. C'est la vie.
 (test-assert "whats on first"
-	(equal? (cog-execute! whos-on-first?)
+	(equal? (TriggerLink whos-on-first?)
 		(Set
 			(List (Concept "alice") (Variable "y"))
 			(List (Concept "bob") (Variable "y"))

@@ -33,7 +33,7 @@ def foo(atom_a, atom_b) :
 
 ; Call the python func defined above.
 (define returned-bool
-	(cog-execute!
+	(TriggerLink
 		(Evaluation
 			(GroundedPredicate "py:foo")
 			(List (Concept "fruit") (Concept "banana")))))
@@ -67,7 +67,7 @@ def foo(atom_a, atom_b) :
 (test-assert "Threw exception even when given the right number of arguments"
 	(equal? (BoolValue #t)
 		(catch-wrong-args (lambda ()
-			(cog-execute!
+			(TriggerLink
 				(Evaluation
 					(GroundedPredicate "py:foo")
 					(List (Concept "fruit") (Concept "banana"))))))))
@@ -75,7 +75,7 @@ def foo(atom_a, atom_b) :
 (test-assert "Failed to throw when given too few arguments"
 	(string=? "woo-hooo!!"
 		(catch-wrong-args (lambda ()
-			(cog-execute!
+			(TriggerLink
 				(Evaluation
 					(GroundedPredicate "py:foo")
 					(List (Concept "fruit"))))))))
@@ -83,7 +83,7 @@ def foo(atom_a, atom_b) :
 (test-assert "Failed to throw when given too many arguments"
 	(string=? "woo-hooo!!"
 		(catch-wrong-args (lambda ()
-			(cog-execute!
+			(TriggerLink
 				(Evaluation
 					(GroundedPredicate "py:foo")
 					(List

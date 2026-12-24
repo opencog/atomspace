@@ -238,7 +238,7 @@ void ConstantClausesUTest::test_mixed_clauses_1()
 
 	eval->eval("(load-from-path \"constant-clauses.scm\")");
 
-	Handle result = eval->eval_h("(cog-execute! mixed-clauses)"),
+	Handle result = eval->eval_h("(TriggerLink mixed-clauses)"),
 		expected = al(SET_LINK, edward, mary);
 
 	TS_ASSERT_EQUALS(result, expected);

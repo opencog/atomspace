@@ -13,4 +13,4 @@
          (GroundedSchemaNode "scm: get-timestamp")
          (ListLink))))
 
-; (cog-execute! (DefinedSchemaNode "set timestamp"))
+; (TriggerLink (DefinedSchemaNode "set timestamp"))

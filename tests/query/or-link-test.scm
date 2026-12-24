@@ -30,7 +30,7 @@
 			(Present (State (Variable "someone") (Concept "thirsty")))))))
 
 (test-assert "hungry or thirsty"
-	(equal? (cog-execute! qr2) (Set (Concept "you") (Concept "me"))))
+	(equal? (TriggerLink qr2) (Set (Concept "you") (Concept "me"))))
 
 ; ------------
 ; As above, but with EvaulationLink
@@ -44,7 +44,7 @@
 
 
 (test-assert "thirsty or cold"
-	(equal? (cog-execute! qr4) (Set (Concept "you") (Concept "me"))))
+	(equal? (TriggerLink qr4) (Set (Concept "you") (Concept "me"))))
 
 ; ------------
 ; Same as above, but with implicit PresentLink
@@ -56,7 +56,7 @@
 				(is-true (Edge (Predicate "cold") (Variable "someone"))))))))
 
 (test-assert "thirsty or cold"
-	(equal? (cog-execute! qr5) (Set (Concept "you") (Concept "me"))))
+	(equal? (TriggerLink qr5) (Set (Concept "you") (Concept "me"))))
 
 ; ------------
 (define qr6
@@ -70,7 +70,7 @@
 	tvkey (BoolValue #f))
 
 (test-assert "thirsty or cold but not tired"
-	(equal? (cog-execute! qr6) (Set (Concept "you") (Concept "me"))))
+	(equal? (TriggerLink qr6) (Set (Concept "you") (Concept "me"))))
 
 ; ------------
 ; Add the stv to force it to be strictly true.
@@ -78,7 +78,7 @@
 	tvkey (BoolValue #t))
 
 (test-assert "thirsty or cold or tired"
-	(equal? (cog-execute! qr6)
+	(equal? (TriggerLink qr6)
 		(Set (Concept "you") (Concept "me") (Concept "her"))))
 
 ; ------------
@@ -101,7 +101,7 @@
 				(Number 0.5))))))
 
 (test-assert "strong tired no confidence"
-	(equal? (cog-execute! qr7)
+	(equal? (TriggerLink qr7)
 		(Set (Concept "you") (Concept "me") (Concept "her"))))
 
 (define qr8
@@ -114,7 +114,7 @@
 				(Edge (Predicate "tired") (Variable "someone")))))))))
 
 (test-assert "not strong tired no confidence"
-	(equal? (cog-execute! qr8)
+	(equal? (TriggerLink qr8)
 		(Set (Concept "you") (Concept "me") (Concept "her"))))
 
 (test-end tname)

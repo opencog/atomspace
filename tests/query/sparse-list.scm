@@ -32,7 +32,7 @@
 	(List (Anchor "G") (Anchor "F"))
 )
 
-; (cog-execute! est)
+; (TriggerLink est)
 ; ---------------------------------------------------------------------
 
 ; Palindrome matching.

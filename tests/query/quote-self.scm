@@ -20,4 +20,4 @@
 (define expect
 	(Plus (Unquote (Glob "$op")) (Number 10)))
 
-; (cog-execute! self-ground)
+; (TriggerLink self-ground)

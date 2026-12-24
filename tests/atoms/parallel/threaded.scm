@@ -21,7 +21,7 @@
 				(Inheritance (Variable "X") (Concept "plant"))))
 	))
 
-; (cog-execute! pexec)
+; (TriggerLink pexec)
 
 ; One-hundred things to do in two threads.
 ;
@@ -54,7 +54,7 @@
 				(iota 50))
 	)))
 
-; (cog-execute! pmany)
+; (TriggerLink pmany)
 
 ; A mixed work set: one non-executable item followed by one executable
 ; item, run on a single thread. The worker must skip the non-executable
@@ -70,4 +70,4 @@
 				(TypedVariable (Variable "X") (Type 'Concept))
 				(Inheritance (Variable "X") (Concept "mineral"))))))
 
-; (cog-execute! pexec-mixed)
+; (TriggerLink pexec-mixed)

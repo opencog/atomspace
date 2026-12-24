@@ -70,7 +70,7 @@ def py_call_scm_with_idx(idx):
 
 ; Basic test: Single ExecutionOutput calling Python
 (test-assert "basic-scm-to-python"
-    (let ((result (cog-execute!
+    (let ((result (TriggerLink
             (ExecutionOutput
                 (GroundedSchema "py:py_simple")
                 (List)))))
@@ -78,7 +78,7 @@ def py_call_scm_with_idx(idx):
 
 ; Basic test with arguments
 (test-assert "scm-to-python-with-args"
-    (let ((result (cog-execute!
+    (let ((result (TriggerLink
             (ExecutionOutput
                 (GroundedSchema "py:py_with_args")
                 (List (Concept "alpha") (Concept "beta"))))))
@@ -97,7 +97,7 @@ def py_call_scm_with_idx(idx):
                         (List (Number n))))
                 (iota 10)))))
 
-(define threaded-py-results (cog-execute! threaded-py-calls))
+(define threaded-py-results (TriggerLink threaded-py-calls))
 
 ; Use cog-value->list which blocks until queue is closed
 (define py-call-results (cog-value->list threaded-py-results))
@@ -133,7 +133,7 @@ def py_call_scm_with_idx(idx):
                         (List (Number n))))
                 (iota 10)))))
 
-(define py-to-scm-results (cog-execute! threaded-py-to-scm))
+(define py-to-scm-results (TriggerLink threaded-py-to-scm))
 (define py-to-scm-collected (cog-value->list py-to-scm-results))
 
 (test-assert "threaded-python-results-count"
@@ -159,7 +159,7 @@ def py_call_scm_with_idx(idx):
 
 ; Check what atomspace Python sees when called from Scheme
 (define py-atomspace-check
-    (cog-execute!
+    (TriggerLink
         (ExecutionOutput
             (GroundedSchema "py:py_check_atomspace")
             (List))))
@@ -184,7 +184,7 @@ def py_call_scm_with_idx(idx):
                         (List)))
                 (iota 6)))))
 
-(define as-check-results (cog-execute! threaded-as-check))
+(define as-check-results (TriggerLink threaded-as-check))
 (define as-check-collected (cog-value->list as-check-results))
 
 (test-assert "threaded-atomspace-visibility-count"
@@ -220,7 +220,7 @@ def py_call_scm_with_idx(idx):
                               (Concept (format #f "arg_~a_2" n)))))
                 (iota 30)))))  ; 30 tasks
 
-(define intensive-results (cog-execute! intensive-test))
+(define intensive-results (TriggerLink intensive-test))
 (define intensive-collected (cog-value->list intensive-results))
 
 (test-assert "intensive-threading-count"
@@ -310,7 +310,7 @@ def py_modify_value(atom, key, new_value_str):
     (StringValue "hello from scheme"))
 
 (define py-read-scm-value
-    (cog-execute!
+    (TriggerLink
         (ExecutionOutput
             (GroundedSchema "py:py_get_string_value")
             (List (Concept "scm-created-atom-1") (Predicate "scm-key-1")))))
@@ -321,7 +321,7 @@ def py_modify_value(atom, key, new_value_str):
 ; ----------------------------------------------------------------------------
 ; Test: Python creates atom and sets value, Scheme reads it
 ; ----------------------------------------------------------------------------
-(cog-execute!
+(TriggerLink
     (ExecutionOutput
         (GroundedSchema "py:py_create_atom_with_value")
         (List (Concept "py-created-atom-1")
@@ -344,7 +344,7 @@ def py_modify_value(atom, key, new_value_str):
     (FloatValue 1.5 2.5 3.5))
 
 (define py-read-float-sum
-    (cog-execute!
+    (TriggerLink
         (ExecutionOutput
             (GroundedSchema "py:py_get_float_value_sum")
             (List (Concept "float-test-atom") (Predicate "float-key")))))
@@ -356,7 +356,7 @@ def py_modify_value(atom, key, new_value_str):
 ; ----------------------------------------------------------------------------
 ; Test: Python creates FloatValue, Scheme reads it
 ; ----------------------------------------------------------------------------
-(cog-execute!
+(TriggerLink
     (ExecutionOutput
         (GroundedSchema "py:py_set_float_value")
         (List (Concept "py-float-atom")
@@ -381,7 +381,7 @@ def py_modify_value(atom, key, new_value_str):
     (StringValue "from-scheme"))
 
 ; Python adds a different key to the same atom
-(cog-execute!
+(TriggerLink
     (ExecutionOutput
         (GroundedSchema "py:py_set_string_value")
         (List (Concept "identity-atom")
@@ -415,7 +415,7 @@ def py_modify_value(atom, key, new_value_str):
     (string=? "original-from-scheme" (cog-value-ref orig-val 0)))
 
 ; Python overwrites
-(cog-execute!
+(TriggerLink
     (ExecutionOutput
         (GroundedSchema "py:py_modify_value")
         (List (Concept "overwrite-atom")
@@ -476,7 +476,7 @@ def py_thread_read_value(atom, key):
                               (Number n))))
                 (iota 10)))))
 
-(define modify-results (cog-execute! threaded-modify))
+(define modify-results (TriggerLink threaded-modify))
 (define modify-collected (cog-value->list modify-results))
 
 (test-assert "threaded-sharing-modify-count"

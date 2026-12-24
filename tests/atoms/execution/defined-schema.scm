@@ -34,7 +34,7 @@
 			(List (Variable "$h") (Variable "$t")))))
 
 ; Lets try it out. Does it work? Yes.
-; (cog-execute!
+; (TriggerLink
 (define mk-edge
 	(ExecutionOutput
 		(DefinedSchemaNode "make-an-edge")
@@ -56,7 +56,7 @@
 			get-form)))
 
 ; Does it work as expected? Yes.
-;(cog-execute!
+;(TriggerLink
 (define get-tl
 	(ExecutionOutput
 		(DefinedSchemaNode "get-the-tail")
@@ -78,7 +78,7 @@
 					(List (Variable "$hd")))))))
 
 ; Does it work? Yes it does.
-; (cog-execute!
+; (TriggerLink
 (define rw-one
 	(ExecutionOutput
 		(DefinedSchemaNode "rewrite-one")
@@ -113,7 +113,7 @@
 
 
 ; Does it work?
-; (cog-execute!
+; (TriggerLink
 (define nest
 	(ExecutionOutput
 		(DefinedSchema "test-rewrite")
@@ -161,7 +161,7 @@
 							(Variable "$out"))))))))
 
 
-; (cog-execute!
+; (TriggerLink
 (define reversive
 	(ExecutionOutput
 		(DefinedSchema "reversive-rewrite")
@@ -204,7 +204,7 @@
 				(Equal (Variable "$set") (Set (Glob "$elts")))
 				(List (Glob "$elts"))))))
 
-; (cog-execute!
+; (TriggerLink
 (define unwrap-set
 	(ExecutionOutput
 		(DefinedSchema "unwrap")
@@ -235,7 +235,7 @@
 					(Variable "$set"))))))
 
 ; Lets try it out. Does it work? Yes.
-; (cog-execute!
+; (TriggerLink
 (define mk-tree
 	(ExecutionOutput
 		(DefinedSchemaNode "make-a-tree")
@@ -281,7 +281,7 @@
 								(List
 									(Variable "$hd"))))))))))
 
-; (cog-execute!
+; (TriggerLink
 (define recursive
 	(ExecutionOutput
 		(DefinedSchema "recursive-rewrite")

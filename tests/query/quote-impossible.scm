@@ -19,4 +19,4 @@
             (VariableNode "$x") 
             (ConceptNode "criminal")))))))
 
-; (define (sat-imp) (cog-execute! imp))
+; (define (sat-imp) (TriggerLink imp))

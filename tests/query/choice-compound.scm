@@ -68,4 +68,4 @@
 						(Concept "true")))
 			))))
 
-; (cog-execute! who-needs-help?)
+; (TriggerLink who-needs-help?)

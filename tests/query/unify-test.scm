@@ -51,7 +51,7 @@
 ; --------------------------------------
 (test-begin "UnifyTest::test_unify_basic_4")
 (define tub4
-	(cog-execute!
+	(TriggerLink
 		(CollectionOf (Meet
 			(VariableList (Variable "$X") (Variable "$Y"))
 			(Identical
@@ -68,7 +68,7 @@
 ; --------------------------------------
 (test-begin "UnifyTest::test_unify_basic_5")
 (define tub5
-	(cog-execute!
+	(TriggerLink
 		(CollectionOf (Meet
 			(Variable "$X")
 			(Identical
@@ -88,7 +88,7 @@
 ; --------------------------------------
 (test-begin "UnifyTest::test_unify_basic_8")
 (define tub8
-	(cog-execute!
+	(TriggerLink
 		(CollectionOf (Meet
 			(VariableList (Variable "$X") (Variable "$Y"))
 			(Identical
@@ -107,7 +107,7 @@
 ;  The variable (VariableNode "$Y") does not appear (unquoted) in any clause!
 ;;;(test-begin "UnifyTest::test_unify_undeclared_var_1")
 ;;;(define tuuv1
-;;;	(cog-execute!
+;;;	(TriggerLink
 ;;;		(Meet
 ;;;			(Variable "$Y")
 ;;;			(Identical
@@ -131,7 +131,7 @@
 ; So port this test to an alternate form, below.
 ;;;(test-begin "UnifyTest::test_unify_undeclared_var_2")
 ;;;(define tuuv2
-;;;	(cog-execute!
+;;;	(TriggerLink
 ;;;		(Meet
 ;;;			(Variable "$Y")
 ;;;			(Identical
@@ -146,7 +146,7 @@
 
 (test-begin "UnifyTest::test_unify_undeclared_var_2_alt")
 (define tuuv2
-	(cog-execute!
+	(TriggerLink
 		(CollectionOf (Query
 			(Variable "$X")
 			(Identical
@@ -185,7 +185,7 @@
 ; --------------------------------------
 (test-begin "UnifyTest::test_unify_unordered_2")
 (define tun2
-	(cog-execute!
+	(TriggerLink
 		(CollectionOf (Meet
 			(Variable "$Y")
 			(Identical
@@ -203,7 +203,7 @@
 ; --------------------------------------
 (test-begin "UnifyTest::test_unify_unordered_5")
 (define tun5
-	(cog-execute!
+	(TriggerLink
 		(CollectionOf (Meet
 			(VariableList (Variable "$X") (Variable "$Y"))
 			(Identical

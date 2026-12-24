@@ -33,26 +33,26 @@
 
 (test-assert "or-link"
 	(equal? (BoolValue 1 1 0 1 1)
-		(cog-execute! (BoolOr (BoolValueOf foo key) (BoolValueOf bar kee)))))
+		(TriggerLink (BoolOr (BoolValueOf foo key) (BoolValueOf bar kee)))))
 
 (test-assert "and-link"
 	(equal? (BoolValue 0 1 0 1 0)
-		(cog-execute! (BoolAnd (BoolValueOf foo key) (BoolValueOf bar kee)))))
+		(TriggerLink (BoolAnd (BoolValueOf foo key) (BoolValueOf bar kee)))))
 
 (test-assert "not-link"
 	(equal? (BoolValue 1 0 1 0 1)
-		(cog-execute! (BoolNot (BoolValueOf foo key)))))
+		(TriggerLink (BoolNot (BoolValueOf foo key)))))
 
 (test-assert "or-not-link"
 	(equal? (BoolValue 1 1 1 1 1)
-		(cog-execute!
+		(TriggerLink
 			(BoolOr
 				(BoolValueOf foo key)
 				(BoolNot (BoolValueOf foo key))))))
 
 (test-assert "and-not-link"
 	(equal? (BoolValue 0 0 0 0 0)
-		(cog-execute!
+		(TriggerLink
 			(BoolAnd
 				(BoolValueOf foo key)
 				(BoolNot (BoolValueOf foo key))))))
@@ -61,11 +61,11 @@
 
 (test-assert "impulse-link"
 	(equal? (FloatValue 1 0 1 0 1)
-		(cog-execute! (Impulse (BoolNot (BoolValueOf foo key))))))
+		(TriggerLink (Impulse (BoolNot (BoolValueOf foo key))))))
 
 (test-assert "impulse and-not-link"
 	(equal? (FloatValue 0 0 0 0 0)
-		(cog-execute!
+		(TriggerLink
 			(Impulse
 				(BoolAnd
 					(BoolValueOf foo key)
@@ -73,7 +73,7 @@
 
 (test-assert "impulse or-not-link"
 	(equal? (FloatValue 1 1 1 1 1)
-		(cog-execute!
+		(TriggerLink
 			(Impulse
 				(BoolOr
 					(BoolValueOf foo key)
@@ -83,37 +83,37 @@
 
 (test-assert "float-decimate-key"
 	(equal? (FloatValue 2 4)
-		(cog-execute! (Decimate (ValueOf foo key) (ValueOf foo float-key)))))
+		(TriggerLink (Decimate (ValueOf foo key) (ValueOf foo float-key)))))
 
 (test-assert "float-decimate-key-not"
 	(equal? (FloatValue 1 3 5)
-		(cog-execute! (Decimate (BoolNot (BoolValueOf foo key)) (ValueOf foo float-key)))))
+		(TriggerLink (Decimate (BoolNot (BoolValueOf foo key)) (ValueOf foo float-key)))))
 
 (test-assert "float-decimate-kee"
 	(equal? (FloatValue 1 2 4 5)
-		(cog-execute! (Decimate (ValueOf bar kee) (ValueOf foo float-key)))))
+		(TriggerLink (Decimate (ValueOf bar kee) (ValueOf foo float-key)))))
 
 (test-assert "float-decimate-kee-not"
 	(equal? (FloatValue 3)
-		(cog-execute! (Decimate (BoolNot (BoolValueOf bar kee)) (ValueOf foo float-key)))))
+		(TriggerLink (Decimate (BoolNot (BoolValueOf bar kee)) (ValueOf foo float-key)))))
 
 ; --------
 
 (test-assert "string-decimate-key"
 	(equal? (StringValue "b" "d")
-		(cog-execute! (Decimate (ValueOf foo key) (ValueOf foo string-key)))))
+		(TriggerLink (Decimate (ValueOf foo key) (ValueOf foo string-key)))))
 
 (test-assert "string-decimate-key-not"
 	(equal? (StringValue "a" "c" "e")
-		(cog-execute! (Decimate (BoolNot (BoolValueOf foo key)) (ValueOf foo string-key)))))
+		(TriggerLink (Decimate (BoolNot (BoolValueOf foo key)) (ValueOf foo string-key)))))
 
 (test-assert "string-decimate-kee"
 	(equal? (StringValue "a" "b" "d" "e")
-		(cog-execute! (Decimate (ValueOf bar kee) (ValueOf foo string-key)))))
+		(TriggerLink (Decimate (ValueOf bar kee) (ValueOf foo string-key)))))
 
 (test-assert "string-decimate-kee-not"
 	(equal? (StringValue "c")
-		(cog-execute! (Decimate (BoolNot (BoolValueOf bar kee)) (ValueOf foo string-key)))))
+		(TriggerLink (Decimate (BoolNot (BoolValueOf bar kee)) (ValueOf foo string-key)))))
 
 
 ; --------
@@ -129,37 +129,37 @@
 
 (test-assert "and-1bit-true-and-1bit-true"
 	(equal? (BoolValue #t)
-		(cog-execute! (BoolAnd (BoolValueOf foo one-true)
+		(TriggerLink (BoolAnd (BoolValueOf foo one-true)
 		                       (BoolValueOf foo one-true)))))
 
 (test-assert "and-1bit-true-and-5bit"
 	(equal? (BoolValue 0 1 0 1 0)
-		(cog-execute! (BoolAnd (BoolValueOf foo one-true)
+		(TriggerLink (BoolAnd (BoolValueOf foo one-true)
 		                       (BoolValueOf foo key)))))
 
 (test-assert "and-1bit-false-and-5bit"
 	(equal? (BoolValue 0 0 0 0 0)
-		(cog-execute! (BoolAnd (BoolValueOf foo one-false)
+		(TriggerLink (BoolAnd (BoolValueOf foo one-false)
 		                       (BoolValueOf foo key)))))
 
 (test-assert "or-1bit-true-and-5bit"
 	(equal? (BoolValue 1 1 1 1 1)
-		(cog-execute! (BoolOr (BoolValueOf foo one-true)
+		(TriggerLink (BoolOr (BoolValueOf foo one-true)
 		                      (BoolValueOf foo key)))))
 
 (test-assert "or-1bit-false-and-5bit"
 	(equal? (BoolValue 0 1 0 1 0)
-		(cog-execute! (BoolOr (BoolValueOf foo one-false)
+		(TriggerLink (BoolOr (BoolValueOf foo one-false)
 		                      (BoolValueOf foo key)))))
 
 (test-assert "or-1bit-true-and-1bit-false"
 	(equal? (BoolValue #t)
-		(cog-execute! (BoolOr (BoolValueOf foo one-true)
+		(TriggerLink (BoolOr (BoolValueOf foo one-true)
 		                      (BoolValueOf foo one-false)))))
 
 (test-assert "not-1bit"
 	(equal? (BoolValue #f)
-		(cog-execute! (BoolNot (BoolValueOf foo one-true)))))
+		(TriggerLink (BoolNot (BoolValueOf foo one-true)))))
 
 
 (test-end tname)

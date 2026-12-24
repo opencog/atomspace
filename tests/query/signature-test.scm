@@ -58,23 +58,23 @@
 			(Signature (List (Type 'Number) (Type 'Number))))))
 
 (test-assert "got meet-b"
-	(equal? (cog-execute! (CollectionOf meet-b))
+	(equal? (TriggerLink (CollectionOf meet-b))
 		(Set (Concept "B"))))
 
 (test-assert "got meet-bd"
-	(equal? (cog-execute! (CollectionOf meet-bd))
+	(equal? (TriggerLink (CollectionOf meet-bd))
 		(Set (Concept "B") (Concept "D"))))
 
 (test-assert "got meet-foon"
-	(equal? (cog-execute! (CollectionOf meet-foon))
+	(equal? (TriggerLink (CollectionOf meet-foon))
 		(Set (Predicate "foo"))))
 
 (test-assert "got meet-soon"
-	(equal? (cog-execute! (CollectionOf meet-soon))
+	(equal? (TriggerLink (CollectionOf meet-soon))
 		(Set (Predicate "foo"))))
 
 (test-assert "got meet-sfoon"
-	(equal? (cog-execute! (CollectionOf meet-sfoon))
+	(equal? (TriggerLink (CollectionOf meet-sfoon))
 		(Set (Predicate "foo"))))
 
 (test-end tname)

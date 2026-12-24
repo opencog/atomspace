@@ -302,7 +302,7 @@ void QuoteUTest::test_crash(void)
     eval->eval("(load-from-path \"tests/query/quote-crash.scm\")");
 
     // If we can execute this without crashing, the test is successful.
-    Handle cr = eval->eval_h("(cog-execute! crasher)");
+    Handle cr = eval->eval_h("(TriggerLink crasher)");
     TS_ASSERT_EQUALS(1, getarity(cr));
 
     // inf loops should no longer occur.
@@ -331,7 +331,7 @@ void QuoteUTest::test_exec_getlink(void)
 
     eval->eval("(load-from-path \"tests/query/quote-exec-getlink.scm\")");
 
-    Handle exe = eval->eval_h("(cog-execute! z-get)");
+    Handle exe = eval->eval_h("(TriggerLink z-get)");
     TS_ASSERT_EQUALS(1, getarity(exe));
 
     logger().debug("END TEST: %s", __FUNCTION__);
@@ -344,7 +344,7 @@ void QuoteUTest::test_quote_self(void)
 
     eval->eval("(load-from-path \"tests/query/quote-self.scm\")");
 
-    ValuePtr vp = eval->eval_v("(cog-execute! self-ground)");
+    ValuePtr vp = eval->eval_v("(TriggerLink self-ground)");
     TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 
     HandleSeq hs(LinkValueCast(vp)->to_handle_seq());
@@ -365,7 +365,7 @@ void QuoteUTest::test_quote_glob(void)
 
     eval->eval("(load-from-path \"tests/query/quote-glob.scm\")");
 
-    ValuePtr vp = eval->eval_v("(cog-execute! quote-glob)");
+    ValuePtr vp = eval->eval_v("(TriggerLink quote-glob)");
     TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 
     HandleSeq hs(LinkValueCast(vp)->to_handle_seq());
@@ -386,7 +386,7 @@ void QuoteUTest::test_quote_scope(void)
 
     eval->eval("(load-from-path \"tests/query/quote-scope.scm\")");
 
-    ValuePtr vp = eval->eval_v("(cog-execute! quote-scope)");
+    ValuePtr vp = eval->eval_v("(TriggerLink quote-scope)");
     TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 
     HandleSeq hs(LinkValueCast(vp)->to_handle_seq());

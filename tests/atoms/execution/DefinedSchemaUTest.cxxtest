@@ -80,7 +80,7 @@ void DefinedSchemaUTest::test_make_edge(void)
 {
 	logger().debug("BEGIN TEST: %s", __FUNCTION__);
 
-	Handle result = eval->eval_h("(cog-execute! mk-edge)");
+	Handle result = eval->eval_h("(TriggerLink mk-edge)");
 
 	Handle edge = eval->eval_h(
 	"	(Edge"
@@ -102,7 +102,7 @@ void DefinedSchemaUTest::test_get_tail(void)
 {
 	logger().debug("BEGIN TEST: %s", __FUNCTION__);
 
-	ValuePtr result = eval->eval_v("(cog-execute! get-tl)");
+	ValuePtr result = eval->eval_v("(TriggerLink get-tl)");
 
 	ValuePtr tail = eval->eval_v("(LinkValue (Concept \"B\"))");
 
@@ -118,7 +118,7 @@ void DefinedSchemaUTest::test_compose(void)
 {
 	logger().debug("BEGIN TEST: %s", __FUNCTION__);
 
-	Handle result = eval->eval_h("(cog-execute! rw-one)");
+	Handle result = eval->eval_h("(TriggerLink rw-one)");
 
 	Handle edge = eval->eval_h(
 	"	(Edge"
@@ -140,7 +140,7 @@ void DefinedSchemaUTest::test_nest(void)
 {
 	logger().debug("BEGIN TEST: %s", __FUNCTION__);
 
-	Handle result = eval->eval_h("(cog-execute! nest)");
+	Handle result = eval->eval_h("(TriggerLink nest)");
 
 	Handle edge = eval->eval_h(
 	"(List"
@@ -171,7 +171,7 @@ void DefinedSchemaUTest::xtest_reversive(void)
 {
 	logger().debug("BEGIN TEST: %s", __FUNCTION__);
 
-	Handle result = eval->eval_h("(cog-execute! reversive)");
+	Handle result = eval->eval_h("(TriggerLink reversive)");
 
 	printf("got %s\n", result->to_string().c_str());
 
@@ -190,7 +190,7 @@ void DefinedSchemaUTest::xtest_recursive(void)
 {
 	logger().debug("BEGIN TEST: %s", __FUNCTION__);
 
-	Handle result = eval->eval_h("(cog-execute! recursive)");
+	Handle result = eval->eval_h("(TriggerLink recursive)");
 
 	printf("got %s\n", result->to_string().c_str());
 

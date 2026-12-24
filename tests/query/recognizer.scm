@@ -43,7 +43,7 @@
 
 ;; Search for patterns that match the sentence. Both of the above
 ;; should match.
-; (cog-execute! (DualLink sent))
+; (TriggerLink (DualLink sent))
 
 ;-------------------------------------------------------
 ;; Another sentence, but with adverbs.  It will match one of the

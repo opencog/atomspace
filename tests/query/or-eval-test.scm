@@ -87,10 +87,10 @@
 (test-begin tname)
 
 (test-assert "human-plain"
-   (equal? (cog-execute! query-plain) (Set (Concept "human"))))
+   (equal? (TriggerLink query-plain) (Set (Concept "human"))))
 
 (test-assert "human-present"
-   (equal? (cog-execute! query-present) (Set (Concept "human"))))
+   (equal? (TriggerLink query-present) (Set (Concept "human"))))
 
 (test-end tname)
 

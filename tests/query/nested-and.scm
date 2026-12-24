@@ -32,4 +32,4 @@
 					(Evaluation (Predicate "state")
 						(List (Variable "$component") (Concept "dead"))))))))
 
-; (cog-execute! nestand)
+; (TriggerLink nestand)

@@ -14,7 +14,7 @@
 ; --------------------------------------------------------
 ; Basic test - convert list of atoms to list of strings
 (define scol (SexprColumn (List (Concept "foo") (Concept "bar"))))
-(define svec (cog-execute! scol))
+(define svec (TriggerLink scol))
 (format #t "foobar is ~A\n" svec)
 
 (test-assert "foobar-list" (equal? svec
@@ -23,7 +23,7 @@
 ; --------------------------------------------------------
 ; Serialize a single node. Trival case but needs testing.
 (define scolnode (SexprColumn (Concept "foo")))
-(define snode (cog-execute! scolnode))
+(define snode (TriggerLink scolnode))
 (format #t "Single node is ~A\n" snode)
 (test-assert "foo-node" (equal? snode
 	(StringValue "(Concept \"foo\")")))
@@ -35,7 +35,7 @@
 (cog-set-value! (Anchor "heavy") (Predicate "place") lv)
 (define slv
 	(SexprColumn (ValueOf (Anchor "heavy") (Predicate "place"))))
-(define slvec (cog-execute! slv))
+(define slvec (TriggerLink slv))
 (format #t "LinkValue vec ~A\n" slvec)
 (test-assert "foobar-lv" (equal? slvec
 	(StringValue
@@ -66,12 +66,12 @@
 			(Edge (Predicate "word-pair")
 				(List (Variable "$left-word") (Variable "$right-word"))))))
 
-(cog-execute! mtx)
-(define mtxgnd (cog-execute! (ValueOf mtx mtx)))
+(TriggerLink mtx)
+(define mtxgnd (TriggerLink (ValueOf mtx mtx)))
 (format #t "Matrix ground ~A\n" mtxgnd)
 
 (define smtx (SexprColumn (ValueOf mtx mtx)))
-(define mtxvec (cog-execute! smtx))
+(define mtxvec (TriggerLink smtx))
 (format #t "Matrix vec ~A\n" mtxvec)
 (test-assert "matrix size" (equal? 12 (length (cog-value->list mtxvec))))
 
@@ -86,9 +86,9 @@
 		(Edge (Predicate "word-pair")
 			(List (Variable "$left-word") (Variable "$right-word")))))
 
-(cog-execute! mtxpr)
+(TriggerLink mtxpr)
 (define smtxpr (SexprColumn (ValueOf mtxpr mtxpr)))
-(define prvec (cog-execute! smtxpr))
+(define prvec (TriggerLink smtxpr))
 (format #t "Pair vec ~A\n" prvec)
 (test-assert "Pair size" (equal? 12 (length (cog-value->list prvec))))
 

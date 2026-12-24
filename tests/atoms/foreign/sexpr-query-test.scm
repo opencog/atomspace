@@ -35,7 +35,7 @@
 			(SexprAst (Variable "$x") (SexprAst 'stunk)))))
 
 (test-assert "pair query" (equal? 1
-	(length (cog-value->list (cog-execute! qry-pair)))))
+	(length (cog-value->list (TriggerLink qry-pair)))))
 
 ; Search for lists containing 'stunk in the last position.
 ; Return only the items that come before.
@@ -45,7 +45,7 @@
 			(SexprAst (Glob "$x") (SexprAst 'stunk)))))
 
 (test-assert "list query" (equal? 4
-	(length (cog-value->list (cog-execute! qry-list)))))
+	(length (cog-value->list (TriggerLink qry-list)))))
 
 (test-end tname)
 

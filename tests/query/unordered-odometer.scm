@@ -18,7 +18,7 @@
 		(Associative
 			(Variable "$X") (Variable "$Y") (Variable "$Z"))))
 
-; (cog-execute! odo-dim-one)
+; (TriggerLink odo-dim-one)
 
 ; ----------------------------------------------------
 ; Like above, but 3! * 3! = 36 permutations
@@ -36,7 +36,7 @@
 			(Variable "$U") (Variable "$V") (Variable "$W")
 			(Variable "$X") (Variable "$Y") (Variable "$Z"))))
 
-; (cog-execute! odo-dim-two)
+; (TriggerLink odo-dim-two)
 
 ; ----------------------------------------------------
 ; Like above, but 6*6*6 = 216 permutations
@@ -56,7 +56,7 @@
 			(Variable "$U") (Variable "$V") (Variable "$W")
 			(Variable "$X") (Variable "$Y") (Variable "$Z"))))
 
-; (cog-execute! odo-dim-three)
+; (TriggerLink odo-dim-three)
 
 ; ----------------------------------------------------
 ; Like above, but 6*6*6*6 = 1296 permutations
@@ -79,6 +79,6 @@
 			(Variable "$U") (Variable "$V") (Variable "$W")
 			(Variable "$X") (Variable "$Y") (Variable "$Z"))))
 
-; (cog-execute! odo-dim-four)
+; (TriggerLink odo-dim-four)
 
 ; ----------------------------------------------------

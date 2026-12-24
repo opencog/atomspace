@@ -58,7 +58,7 @@
 			(count-of (Variable "$cat")))))
 
 ; Accumulate the numeric values: this should return 1+4+9+16+25 = 55.
-(define five-five (cog-execute! (Accumulate qdot-math)))
+(define five-five (TriggerLink (Accumulate qdot-math)))
 
 (test-assert "final dot product" (equal? (FloatValue 55) five-five))
 

@@ -39,7 +39,7 @@
 		(Present
 			(Edge (Variable "$prop") (Variable "$cpt")))))
 
-(define qvalue (cog-execute! flow-pairs))
+(define qvalue (TriggerLink flow-pairs))
 
 (test-assert "Return value is a container value"
 	(cog-subtype? 'ContainerValue (cog-type qvalue)))

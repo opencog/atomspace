@@ -78,25 +78,25 @@ void RandomUTest::test_weights(void)
 
     eval->eval("(load-from-path \"tests/atoms/random-choice.scm\")");
 
-    eval->eval_v("(cog-execute! (DefinedPredicate \"loop a lot of times\"))");
+    eval->eval_v("(TriggerLink (DefinedPredicate \"loop a lot of times\"))");
 
     ValuePtr vcountA = eval->eval_v(
-        "(cog-execute! (Meet (State (Anchor \"sum-A\") (Variable \"$x\"))))");
+        "(TriggerLink (Meet (State (Anchor \"sum-A\") (Variable \"$x\"))))");
     LinkValuePtr lvcountA = LinkValueCast(vcountA);
     Handle countA = HandleCast(lvcountA->value()[0]);
     printf("A-count = %s\n", countA->to_string().c_str());
 
     ValuePtr vcountB = eval->eval_v(
-        "(cog-execute! (Meet (State (Anchor \"sum-B\") (Variable \"$x\"))))");
+        "(TriggerLink (Meet (State (Anchor \"sum-B\") (Variable \"$x\"))))");
     LinkValuePtr lvcountB = LinkValueCast(vcountB);
     Handle countB = HandleCast(lvcountB->value()[0]);
     printf("B-count = %s\n", countB->to_string().c_str());
 
     Handle ratio = eval->eval_h(
-        "(cog-execute! (DefinedProcedure \"ratio\"))");
+        "(TriggerLink (DefinedProcedure \"ratio\"))");
     printf("ratio = %s\n", ratio->to_string().c_str());
 
-    ValuePtr vp = eval->eval_v("(cog-execute! (DefinedPredicate \"test\"))");
+    ValuePtr vp = eval->eval_v("(TriggerLink (DefinedPredicate \"test\"))");
     BoolValuePtr bvp = BoolValueCast(vp);
     TS_ASSERT(bvp->get_bit(0));
 
@@ -128,7 +128,7 @@ void RandomUTest::test_pairs(void)
     for (int i=0; i<1000; i++)
     {
         Handle pick = eval->eval_h(
-            "(cog-execute! (DefinedProcedure \"pairs\"))");
+            "(TriggerLink (DefinedProcedure \"pairs\"))");
 
         if (pick == A) cntA++;
         if (pick == B) cntB++;

@@ -135,15 +135,15 @@
 ; Use SetValue with CollectionOf to create stream in "pure Atomese"
 ; Capture as "junk" to avoid accidental stream deref.
 (define junk
-	(cog-execute!
+	(TriggerLink
 		(SetValue (Concept "stream-test") (Predicate "location")
 			(LinkSignature (Type 'FlatStream) simple-list))))
 
 ; Create ValueOf reference to the stream
 (define stream
-	(cog-execute! (ValueOf (Concept "stream-test") (Predicate "location"))))
+	(TriggerLink (ValueOf (Concept "stream-test") (Predicate "location"))))
 
-; Test that cog-execute! advances the stream (returns FlatStream that wraps LinkValues)
+; Test that TriggerLink advances the stream (returns FlatStream that wraps LinkValues)
 (define stream-ref (cog-value-ref stream 0))
 (format #t "SetValue test first: ~A\n" stream-ref)
 (test-assert "setvalue-first"

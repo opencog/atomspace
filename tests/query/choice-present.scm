@@ -20,7 +20,7 @@
 				(State (List (Variable "x") (Predicate "hungry")) (Concept "TRUE"))
 			))))
 
-; (cog-execute! who-is-hungry?)
+; (TriggerLink who-is-hungry?)
 
 ; Above should result in this:
 (define expected (Set (List (Concept "alice") (Concept "at home"))))

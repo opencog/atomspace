@@ -88,7 +88,7 @@ void TrueJoinUTest::test_filter(void)
 	eval->eval("(load-from-path \"tests/atoms/join/true-join.scm\")");
 
 	// ----------------------------------
-	ValuePtr vp = eval->eval_v("(cog-execute! min-filter-ab)");
+	ValuePtr vp = eval->eval_v("(TriggerLink min-filter-ab)");
 	printf("min-filter-ab = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	HandleSeq results = LinkValueCast(vp)->to_handle_seq();
@@ -112,7 +112,7 @@ void TrueJoinUTest::test_filter(void)
 	}
 
 	// ----------------------------------
-	vp = eval->eval_v("(cog-execute! max-filter-ab)");
+	vp = eval->eval_v("(TriggerLink max-filter-ab)");
 	printf("max-filter-ab = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -146,7 +146,7 @@ void TrueJoinUTest::test_filter_again(void)
 	eval->eval("(load-from-path \"tests/atoms/join/true-join.scm\")");
 
 	// ----------------------------------
-	ValuePtr vp = eval->eval_v("(cog-execute! min-filter-ap)");
+	ValuePtr vp = eval->eval_v("(TriggerLink min-filter-ap)");
 	printf("min-filter-ap = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	HandleSeq results = LinkValueCast(vp)->to_handle_seq();
@@ -173,7 +173,7 @@ void TrueJoinUTest::test_filter_again(void)
 	}
 
 	// ----------------------------------
-	vp = eval->eval_v("(cog-execute! max-filter-ap)");
+	vp = eval->eval_v("(TriggerLink max-filter-ap)");
 	printf("max-filter-ap = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -204,14 +204,14 @@ void TrueJoinUTest::test_top_type(void)
 	eval->eval("(load-from-path \"tests/atoms/join/true-container.scm\")");
 
 	// ----------------------------------
-	ValuePtr vp = eval->eval_v("(cog-execute! min-top)");
+	ValuePtr vp = eval->eval_v("(TriggerLink min-top)");
 	printf("min-top = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	HandleSeq results = LinkValueCast(vp)->to_handle_seq();
 	TS_ASSERT_EQUALS(results.size(), 0);
 
 	// ----------------------------------
-	vp = eval->eval_v("(cog-execute! max-top)");
+	vp = eval->eval_v("(TriggerLink max-top)");
 	printf("max-top = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -236,7 +236,7 @@ void TrueJoinUTest::test_const(void)
 	eval->eval("(load-from-path \"tests/atoms/join/true-join.scm\")");
 
 	// ----------------------------------
-	ValuePtr vp = eval->eval_v("(cog-execute! min-const-ab)");
+	ValuePtr vp = eval->eval_v("(TriggerLink min-const-ab)");
 	printf("min-const-ab = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	HandleSeq results = LinkValueCast(vp)->to_handle_seq();
@@ -260,7 +260,7 @@ void TrueJoinUTest::test_const(void)
 	}
 
 	// ----------------------------------
-	vp = eval->eval_v("(cog-execute! max-const-ab)");
+	vp = eval->eval_v("(TriggerLink max-const-ab)");
 	printf("max-const-ab = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -281,7 +281,7 @@ void TrueJoinUTest::test_const(void)
 	}
 
 	// ----------------------------------
-	vp = eval->eval_v("(cog-execute! min-const-ap)");
+	vp = eval->eval_v("(TriggerLink min-const-ap)");
 	printf("min-const-ap = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -290,7 +290,7 @@ void TrueJoinUTest::test_const(void)
 	TS_ASSERT_EQUALS(results[0], B);
 
 	// ----------------------------------
-	vp = eval->eval_v("(cog-execute! max-const-ap)");
+	vp = eval->eval_v("(TriggerLink max-const-ap)");
 	printf("max-const-ap = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -325,7 +325,7 @@ void TrueJoinUTest::test_upper(void)
 	eval->eval("(load-from-path \"tests/atoms/join/true-upper.scm\")");
 
 	// ----------------------------------
-	ValuePtr vp = eval->eval_v("(cog-execute! min-join)");
+	ValuePtr vp = eval->eval_v("(TriggerLink min-join)");
 	printf("min-join = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	HandleSeq results = LinkValueCast(vp)->to_handle_seq();
@@ -338,7 +338,7 @@ void TrueJoinUTest::test_upper(void)
 	TS_ASSERT_EQUALS(results[0], M);
 
 	// ----------------------------------
-	vp = eval->eval_v("(cog-execute! max-join)");
+	vp = eval->eval_v("(TriggerLink max-join)");
 	printf("max-join = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();
@@ -350,7 +350,7 @@ void TrueJoinUTest::test_upper(void)
 	TS_ASSERT_EQUALS(results[0], E);
 
 	// ----------------------------------
-	vp = eval->eval_v("(cog-execute! upper-set)");
+	vp = eval->eval_v("(TriggerLink upper-set)");
 	printf("max-join = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();

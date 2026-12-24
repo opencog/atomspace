@@ -82,7 +82,7 @@ void ReductUTest::test_arithmetic(void)
 
 	// ---------
 	Handle zero = eval->eval_h(
-		"(cog-execute! (PlusLink (NumberNode 0)))"
+		"(TriggerLink (PlusLink (NumberNode 0)))"
 	);
 	printf("expecting zero: %s\n", zero->to_short_string().c_str());
 
@@ -91,7 +91,7 @@ void ReductUTest::test_arithmetic(void)
 
 	// ---------
 	Handle two = eval->eval_h(
-		"(cog-execute! (PlusLink (NumberNode 2)))"
+		"(TriggerLink (PlusLink (NumberNode 2)))"
 	);
 	printf("expecting two: %s\n", two->to_short_string().c_str());
 
@@ -100,7 +100,7 @@ void ReductUTest::test_arithmetic(void)
 
 	// ---------
 	Handle four = eval->eval_h(
-		"(cog-execute! (PlusLink (NumberNode 2) (NumberNode 2)))"
+		"(TriggerLink (PlusLink (NumberNode 2) (NumberNode 2)))"
 	);
 	printf("expecting four: %s\n", four->to_short_string().c_str());
 
@@ -109,7 +109,7 @@ void ReductUTest::test_arithmetic(void)
 
 	// ---------
 	zero = eval->eval_h(
-		"(cog-execute! (PlusLink (NumberNode 2) (NumberNode -2)))"
+		"(TriggerLink (PlusLink (NumberNode 2) (NumberNode -2)))"
 	);
 	printf("expecting zero: %s\n", zero->to_short_string().c_str());
 
@@ -118,7 +118,7 @@ void ReductUTest::test_arithmetic(void)
 
 	// ---------
 	Handle xplus0 = eval->eval_h(
-		"(cog-execute! (PlusLink "
+		"(TriggerLink (PlusLink "
 		"	(VariableNode \"$x\") (NumberNode 0)))"
 	);
 	printf("expecting x: %s\n", xplus0->to_short_string().c_str());
@@ -128,7 +128,7 @@ void ReductUTest::test_arithmetic(void)
 
 	// ---------
 	Handle Oplusx = eval->eval_h(
-		"(cog-execute! (PlusLink "
+		"(TriggerLink (PlusLink "
 		"	(NumberNode 0) (VariableNode \"$x\")))"
 	);
 	printf("expecting x: %s\n", Oplusx->to_short_string().c_str());
@@ -136,7 +136,7 @@ void ReductUTest::test_arithmetic(void)
 
 	// ---------
 	Handle xplus5 = eval->eval_h(
-		"(cog-execute! (PlusLink "
+		"(TriggerLink (PlusLink "
 		"	(NumberNode 2) (VariableNode \"$x\") (NumberNode 3)))"
 	);
 	printf("expecting x+5: %s\n", xplus5->to_short_string().c_str());
@@ -147,7 +147,7 @@ void ReductUTest::test_arithmetic(void)
 
 	// ---------
 	Handle x = eval->eval_h(
-		"(cog-execute! (PlusLink "
+		"(TriggerLink (PlusLink "
 		"	(NumberNode 2) (VariableNode \"$x\") (NumberNode -2)))"
 	);
 	printf("expecting $x: %s\n", x->to_short_string().c_str());
@@ -155,7 +155,7 @@ void ReductUTest::test_arithmetic(void)
 
 	// ---------
 	Handle twox = eval->eval_h(
-		"(cog-execute! (PlusLink "
+		"(TriggerLink (PlusLink "
 		"	(VariableNode \"$x\") (VariableNode \"$x\")))"
 	);
 	printf("expecting 2x: %s\n", twox->to_short_string().c_str());
@@ -166,7 +166,7 @@ void ReductUTest::test_arithmetic(void)
 
 	// ---------
 	Handle threex = eval->eval_h(
-		"(cog-execute! (PlusLink (VariableNode \"$x\") "
+		"(TriggerLink (PlusLink (VariableNode \"$x\") "
 		"	(VariableNode \"$x\") (VariableNode \"$x\")))"
 	);
 	printf("expecting 3x: %s\n", threex->to_short_string().c_str());
@@ -178,7 +178,7 @@ void ReductUTest::test_arithmetic(void)
 	// ---------
 
 	Handle xtimes42 = eval->eval_h(
-		"(cog-execute! (PlusLink "
+		"(TriggerLink (PlusLink "
 		"	(VariableNode \"$x\")"
 		"	(TimesLink (NumberNode 38) (VariableNode \"$x\"))"
 		"	(TimesLink (VariableNode \"$x\") (NumberNode 3))))"
@@ -191,7 +191,7 @@ void ReductUTest::test_arithmetic(void)
 
 	// ---------
 	Handle six = eval->eval_h(
-		"(cog-execute! (TimesLink (NumberNode 2) (NumberNode 3)))"
+		"(TriggerLink (TimesLink (NumberNode 2) (NumberNode 3)))"
 	);
 	printf("expecting six: %s\n", six->to_short_string().c_str());
 
@@ -201,7 +201,7 @@ void ReductUTest::test_arithmetic(void)
 	// ---------
 
 	Handle sixex = eval->eval_h(
-		"(cog-execute! (TimesLink "
+		"(TriggerLink (TimesLink "
 		"	(NumberNode 2) (VariableNode \"$x\") (NumberNode 3)))"
 	);
 	printf("expecting x * 6: %s\n", sixex->to_short_string().c_str());
@@ -223,7 +223,7 @@ void ReductUTest::test_arithmetic_inf(void)
 
 	// ---------
 	Handle inf = eval->eval_h(
-			"(cog-execute! (PlusLink (NumberNode 0) (NumberNode \"inf\")))"
+			"(TriggerLink (PlusLink (NumberNode 0) (NumberNode \"inf\")))"
 	);
 	printf("expecting inf: %s\n", inf->to_short_string().c_str());
 
@@ -232,7 +232,7 @@ void ReductUTest::test_arithmetic_inf(void)
 
 	// ---------
 	Handle pninf4 = eval->eval_h(
-			"(cog-execute! "
+			"(TriggerLink "
 			"   (PlusLink"
 			"      (NumberNode \"inf 0 3.0\")"
 			"      (NumberNode \"inf -inf 1.0\")))"
@@ -255,7 +255,7 @@ void ReductUTest::test_arithmetic_nan(void)
 
 	// ---------
 	Handle nan = eval->eval_h(
-			"(cog-execute! (PlusLink (NumberNode 0) (NumberNode \"nan\")))"
+			"(TriggerLink (PlusLink (NumberNode 0) (NumberNode \"nan\")))"
 	);
 	printf("expecting nan: %s\n", nan->to_short_string().c_str());
 
@@ -264,7 +264,7 @@ void ReductUTest::test_arithmetic_nan(void)
 
 	// ---------
 	Handle nn4 = eval->eval_h(
-			"(cog-execute! "
+			"(TriggerLink "
 			"   (PlusLink"
 			"      (NumberNode \"nan nan 3.0\")"
 			"      (NumberNode \"inf -inf 1.0\")))"
@@ -285,7 +285,7 @@ void ReductUTest::test_setlink(void)
 
 	// ---------
 	Handle one = eval->eval_h(
-		"(cog-execute! (Plus (Set (NumberNode 0)) (NumberNode  1)))"
+		"(TriggerLink (Plus (Set (NumberNode 0)) (NumberNode  1)))"
 	);
 	printf("expecting one: %s\n", one->to_short_string().c_str());
 
@@ -294,7 +294,7 @@ void ReductUTest::test_setlink(void)
 
 	// ---------
 	Handle four = eval->eval_h(
-		"(cog-execute! (Plus "
+		"(TriggerLink (Plus "
 		"   (Set (NumberNode 1) (NumberNode 1) (NumberNode 1))"
 		"   (NumberNode  1)))"
 	);
@@ -316,7 +316,7 @@ void ReductUTest::test_minus(void)
 
 	// ---------
 	Handle zero = eval->eval_h(
-		"(cog-execute! (Minus (Number 0)))"
+		"(TriggerLink (Minus (Number 0)))"
 	);
 	printf("expecting zero: %s\n", zero->to_short_string().c_str());
 
@@ -325,7 +325,7 @@ void ReductUTest::test_minus(void)
 
 	// ---------
 	Handle mone = eval->eval_h(
-		"(cog-execute! (Minus (Number 1)))"
+		"(TriggerLink (Minus (Number 1)))"
 	);
 	printf("expecting minus one: %s\n", mone->to_short_string().c_str());
 
@@ -334,14 +334,14 @@ void ReductUTest::test_minus(void)
 
 	// ---------
 	mone = eval->eval_h(
-		"(cog-execute! (Minus (Number 0) (Number 1)))"
+		"(TriggerLink (Minus (Number 0) (Number 1)))"
 	);
 	printf("expecting minus one: %s\n", mone->to_short_string().c_str());
 	TS_ASSERT_EQUALS(mone, emone);
 
 	// ---------
 	Handle x = eval->eval_h(
-		"(cog-execute! (Minus (Variable \"$x\") (Number 0)))"
+		"(TriggerLink (Minus (Variable \"$x\") (Number 0)))"
 	);
 	printf("expecting x: %s\n", x->to_short_string().c_str());
 
@@ -350,7 +350,7 @@ void ReductUTest::test_minus(void)
 
 	// ---------
 	Handle mx = eval->eval_h(
-		"(cog-execute! (Minus (Number 0) (Variable \"$x\")))"
+		"(TriggerLink (Minus (Number 0) (Variable \"$x\")))"
 	);
 	printf("expecting minus x: %s\n", mx->to_string().c_str());
 
@@ -361,14 +361,14 @@ void ReductUTest::test_minus(void)
 
 	// ---------
 	x = eval->eval_h(
-		"(cog-execute! (Divide (Variable \"$x\") (Number 1)))"
+		"(TriggerLink (Divide (Variable \"$x\") (Number 1)))"
 	);
 	printf("expecting x: %s\n", x->to_short_string().c_str());
 	TS_ASSERT_EQUALS(x, ex);
 
 	// ---------
 	Handle dx = eval->eval_h(
-		"(cog-execute! (Divide (Number 1) (Variable \"$x\")))"
+		"(TriggerLink (Divide (Number 1) (Variable \"$x\")))"
 	);
 	printf("expecting 1/x: %s\n", dx->to_short_string().c_str());
 
@@ -390,7 +390,7 @@ void ReductUTest::test_plus_minus(void)
 
 	// ---------
 	Handle p43m1 = eval->eval_h(
-		"(cog-execute! (Plus (Number 43) (Minus (Variable \"x\") (Number 1))))"
+		"(TriggerLink (Plus (Number 43) (Minus (Variable \"x\") (Number 1))))"
 	);
 	printf("expecting x+42: %s\n", p43m1->to_short_string().c_str());
 
@@ -399,7 +399,7 @@ void ReductUTest::test_plus_minus(void)
 
 	// ---------
 	Handle p41p1 = eval->eval_h(
-		"(cog-execute! (Plus (Number 41) (Minus (Number 1) (Variable \"x\"))))"
+		"(TriggerLink (Plus (Number 41) (Minus (Number 1) (Variable \"x\"))))"
 	);
 	printf("expecting 42-x: %s\n", p41p1->to_short_string().c_str());
 
@@ -408,7 +408,7 @@ void ReductUTest::test_plus_minus(void)
 
 	// ---------
 	Handle zero = eval->eval_h(
-		"(cog-execute! (Plus (Number 2) (Minus (Variable \"x\") (Number 2))))"
+		"(TriggerLink (Plus (Number 2) (Minus (Variable \"x\") (Number 2))))"
 	);
 	printf("expecting x: %s\n", zero->to_short_string().c_str());
 
@@ -418,7 +418,7 @@ void ReductUTest::test_plus_minus(void)
 	// ========================================================
 
 	Handle m43p1 = eval->eval_h(
-		"(cog-execute! (Minus (Number 43) (Plus (Variable \"x\") (Number 1))))"
+		"(TriggerLink (Minus (Number 43) (Plus (Variable \"x\") (Number 1))))"
 	);
 	printf("expecting 42-x: %s\n", m43p1->to_short_string().c_str());
 
@@ -427,7 +427,7 @@ void ReductUTest::test_plus_minus(void)
 
 	// ---------
 	Handle p1m43 = eval->eval_h(
-		"(cog-execute! (Minus (Plus (Number 1) (Variable \"x\")) (Number 43)))"
+		"(TriggerLink (Minus (Plus (Number 1) (Variable \"x\")) (Number 43)))"
 	);
 	printf("expecting x-42: %s\n", p1m43->to_short_string().c_str());
 
@@ -436,7 +436,7 @@ void ReductUTest::test_plus_minus(void)
 
 	// ---------
 	Handle mpzero = eval->eval_h(
-		"(cog-execute! (Minus (Plus (Variable \"x\") (Number 2)) (Number 2)))"
+		"(TriggerLink (Minus (Plus (Variable \"x\") (Number 2)) (Number 2)))"
 	);
 	printf("expecting x: %s\n", mpzero->to_short_string().c_str());
 
@@ -445,7 +445,7 @@ void ReductUTest::test_plus_minus(void)
 
 	// ========================================================
 	Handle t6d2 = eval->eval_h(
-		"(cog-execute! (Times (Number 6) (Divide (Variable \"x\") (Number 2))))"
+		"(TriggerLink (Times (Number 6) (Divide (Variable \"x\") (Number 2))))"
 	);
 	printf("expecting 3x: %s\n", t6d2->to_short_string().c_str());
 
@@ -454,7 +454,7 @@ void ReductUTest::test_plus_minus(void)
 
 	// ---------
 	Handle t6t2 = eval->eval_h(
-		"(cog-execute! (Times (Number 6) (Divide (Number 2) (Variable \"x\"))))"
+		"(TriggerLink (Times (Number 6) (Divide (Number 2) (Variable \"x\"))))"
 	);
 	printf("expecting 12/x: %s\n", t6t2->to_short_string().c_str());
 
@@ -463,7 +463,7 @@ void ReductUTest::test_plus_minus(void)
 
 	// ---------
 	Handle one = eval->eval_h(
-		"(cog-execute! (Times (Number 5) (Divide (Variable \"x\") (Number 5))))"
+		"(TriggerLink (Times (Number 5) (Divide (Variable \"x\") (Number 5))))"
 	);
 	printf("expecting x: %s\n", one->to_short_string().c_str());
 
@@ -472,7 +472,7 @@ void ReductUTest::test_plus_minus(void)
 
 	// ========================================================
 	Handle d6t2 = eval->eval_h(
-		"(cog-execute! (Divide (Number 6) (Times (Variable \"x\") (Number 2))))"
+		"(TriggerLink (Divide (Number 6) (Times (Variable \"x\") (Number 2))))"
 	);
 	printf("expecting 3/x: %s\n", d6t2->to_short_string().c_str());
 
@@ -481,7 +481,7 @@ void ReductUTest::test_plus_minus(void)
 
 	// ---------
 	Handle d6x2 = eval->eval_h(
-		"(cog-execute! (Divide (Times (Number 6) (Variable \"x\")) (Number 2)))"
+		"(TriggerLink (Divide (Times (Number 6) (Variable \"x\")) (Number 2)))"
 	);
 	printf("expecting 3x: %s\n", d6x2->to_short_string().c_str());
 
@@ -490,7 +490,7 @@ void ReductUTest::test_plus_minus(void)
 
 	// ---------
 	Handle done = eval->eval_h(
-		"(cog-execute! (Divide (Times (Variable \"x\") (Number 5)) (Number 5)))"
+		"(TriggerLink (Divide (Times (Variable \"x\") (Number 5)) (Number 5)))"
 	);
 	printf("expecting x: %s\n", done->to_short_string().c_str());
 
@@ -510,7 +510,7 @@ void ReductUTest::test_execution(void)
 
 	// ---------
 	Handle fife = eval->eval_h(
-		"(cog-execute! (Plus (Number 10) "
+		"(TriggerLink (Plus (Number 10) "
 		"    (RandomNumber (Number 5) (Number 9))))"
 	);
 	printf("expecting 15 to 19: %s\n", fife->to_short_string().c_str());
@@ -537,7 +537,7 @@ void ReductUTest::test_recursion(void)
 
 	// ---------
 	Handle sxp5 = eval->eval_h(
-		"(cog-execute! (Plus"
+		"(TriggerLink (Plus"
 		"   (Times (Variable \"$x\") (Number 3))"
 		"   (Times (Variable \"$x\") (Number 4))"
 		"   (Number 5)))"
@@ -554,7 +554,7 @@ void ReductUTest::test_recursion(void)
 
 	// ---------
 	sxp5 = eval->eval_h(
-		"(cog-execute! (Plus"
+		"(TriggerLink (Plus"
 		"   (Times (Variable \"$x\") (Number 3))"
 		"   (Times (Variable \"$x\") (Number 4))"
 		"   (Times (Variable \"$y\") (Number 6))"
@@ -573,7 +573,7 @@ void ReductUTest::test_recursion(void)
 
 	// ---------
 	sxp5 = eval->eval_h(
-		"(cog-execute! (Plus"
+		"(TriggerLink (Plus"
 		"   (Times (Variable \"$y\") (Number 6))"
 		"   (Times (Variable \"$x\") (Number 3))"
 		"   (Times (Variable \"$x\") (Number 4))"
@@ -592,7 +592,7 @@ void ReductUTest::test_recursion(void)
 
 	// ---------
 	sxp5 = eval->eval_h(
-		"(cog-execute! (Plus"
+		"(TriggerLink (Plus"
 		"   (Times (Variable \"$x\") (Number 3))"
 		"   (Times (Variable \"$y\") (Number 6))"
 		"   (Times (Variable \"$x\") (Number 4))"
@@ -607,7 +607,7 @@ void ReductUTest::test_recursion(void)
 
 	// ---------
 	sxp5 = eval->eval_h(
-			"(cog-execute! (Times"
+			"(TriggerLink (Times"
 					"   (Plus (Variable \"$x\") (Number 3))"
 					"   (Plus (Variable \"$y\") (Number 6))"
 					"   (Plus (Variable \"$x\") (Number 4))"

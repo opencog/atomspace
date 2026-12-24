@@ -24,7 +24,7 @@
 
 (define caught #f)
 (catch #t
-	(lambda () (cog-execute! ungrounded))
+	(lambda () (TriggerLink ungrounded))
 	(lambda args (set! caught #t)))
 
 (test-assert "ungrounded var-schema execution raises an error"
@@ -37,7 +37,7 @@
 
 (set! caught #f)
 (catch #t
-	(lambda () (cog-execute! unquoted))
+	(lambda () (TriggerLink unquoted))
 	(lambda args (set! caught #t)))
 
 (test-assert "unquote-schema execution raises an error"

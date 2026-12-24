@@ -97,7 +97,7 @@ void QueryUTest::test_basic(void)
 	TS_ASSERT_EQUALS(LinkValueCast(sv)->value().size(), 0);
 
 	// A more complex query
-	ValuePtr v = eval->eval_v("(cog-execute! query)");
+	ValuePtr v = eval->eval_v("(TriggerLink query)");
 	TS_ASSERT(nameserver().isA(v->get_type(), LINK_VALUE));
 	TS_ASSERT_EQUALS(LinkValueCast(v)->value().size(), 3);
 	printf("Got: %s\n", v->to_string().c_str());
@@ -126,7 +126,7 @@ void QueryUTest::test_meet(void)
 	TS_ASSERT_EQUALS(LinkValueCast(sv)->value().size(), 0);
 
 	// A more complex query
-	ValuePtr v = eval->eval_v("(cog-execute! meet)");
+	ValuePtr v = eval->eval_v("(TriggerLink meet)");
 	TS_ASSERT(nameserver().isA(v->get_type(), LINK_VALUE));
 	LinkValuePtr lv(LinkValueCast(v));
 	printf("Got: %s\n", v->to_string().c_str());
@@ -158,17 +158,17 @@ void QueryUTest::test_exclusive(void)
 	TS_ASSERT_EQUALS(false, eval->eval_error());
 
 	// expect empty set.
-	ValuePtr v = eval->eval_v("(cog-execute! exclude-red)");
+	ValuePtr v = eval->eval_v("(TriggerLink exclude-red)");
 	TS_ASSERT(nameserver().isA(v->get_type(), LINK_VALUE));
 	TS_ASSERT_EQUALS(LinkValueCast(v)->value().size(), 0);
 
-	v = eval->eval_v("(cog-execute! not-red)");
+	v = eval->eval_v("(TriggerLink not-red)");
 	TS_ASSERT(nameserver().isA(v->get_type(), LINK_VALUE));
 	TS_ASSERT_EQUALS(LinkValueCast(v)->value().size(), 0);
 
 	eval->eval_h("(State (Concept \"stop light\") (Concept \"green\"))");
 
-	v = eval->eval_v("(cog-execute! exclude-red)");
+	v = eval->eval_v("(TriggerLink exclude-red)");
 	TS_ASSERT(nameserver().isA(v->get_type(), LINK_VALUE));
 	TS_ASSERT_EQUALS(LinkValueCast(v)->value().size(), 1);
 	printf("Got: %s\n", v->to_string().c_str());
@@ -180,7 +180,7 @@ void QueryUTest::test_exclusive(void)
 	LinkValuePtr lev(LinkValueCast(ev));
 	TS_ASSERT_EQUALS(*lev, *lv);
 
-	v = eval->eval_v("(cog-execute! not-red)");
+	v = eval->eval_v("(TriggerLink not-red)");
 	TS_ASSERT(nameserver().isA(v->get_type(), LINK_VALUE));
 	TS_ASSERT_EQUALS(LinkValueCast(v)->value().size(), 1);
 

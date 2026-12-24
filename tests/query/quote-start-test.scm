@@ -21,7 +21,7 @@
 		(Unquote (Variable "X")))))))
 
 (test-assert "query for both"
-	(equal? (cog-execute! qry) (Set (Concept "bar"))))
+	(equal? (TriggerLink qry) (Set (Concept "bar"))))
 
 (test-end tname)
 

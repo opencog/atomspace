@@ -83,7 +83,7 @@ void RecognizerUTest::test_single_word(void)
 
 	eval->eval("(load-from-path \"tests/query/recognizer.scm\")");
 
-	Handle love = eval->eval_h("(cog-execute! (DualLink sent))");
+	Handle love = eval->eval_h("(TriggerLink (DualLink sent))");
 	printf("love-you %s\n", love->to_string().c_str());
 	TS_ASSERT_EQUALS(2, getarity(love));
 
@@ -103,7 +103,7 @@ void RecognizerUTest::test_word_phrase(void)
 
 	eval->eval("(load-from-path \"tests/query/recognizer.scm\")");
 
-	Handle love = eval->eval_h("(cog-execute! (DualLink adv-sent))");
+	Handle love = eval->eval_h("(TriggerLink (DualLink adv-sent))");
 	printf("super-love %s\n", love->to_string().c_str());
 	TS_ASSERT_EQUALS(1, getarity(love));
 
@@ -123,7 +123,7 @@ void RecognizerUTest::test_double_glob(void)
 
 	eval->eval("(load-from-path \"tests/query/recognizer.scm\")");
 
-	Handle hate = eval->eval_h("(cog-execute! (DualLink hate-speech))");
+	Handle hate = eval->eval_h("(TriggerLink (DualLink hate-speech))");
 	printf("haters hating %s\n", hate->to_string().c_str());
 	TS_ASSERT_EQUALS(1, getarity(hate));
 
@@ -140,7 +140,7 @@ void RecognizerUTest::test_generic(void)
 
 	eval->eval("(load-from-path \"tests/query/recognizer.scm\")");
 
-	Handle anb = eval->eval_h("(cog-execute! (DualLink a-and-b))");
+	Handle anb = eval->eval_h("(TriggerLink (DualLink a-and-b))");
 	printf("A and B %s\n", anb->to_string().c_str());
 	TS_ASSERT_EQUALS(2, getarity(anb));
 
@@ -161,7 +161,7 @@ void RecognizerUTest::test_zero_to_many(void)
 
 	eval->eval("(load-from-path \"tests/query/recognizer.scm\")");
 
-	Handle ztm = eval->eval_h("(cog-execute! (DualLink ztm))");
+	Handle ztm = eval->eval_h("(TriggerLink (DualLink ztm))");
 	printf("Zero to many %s\n", ztm->to_string().c_str());
 	TS_ASSERT_EQUALS(7, getarity(ztm));
 

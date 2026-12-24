@@ -151,7 +151,7 @@ class Test_1a_SchemeToPython(ThreadTestCase):
         # Execute Scheme code that calls Python - test both variants
         # First with explicit atomspace
         result = scheme_eval_v(atomspace, '''
-            (cog-execute!
+            (TriggerLink
                 (ExecutionOutput
                     (GroundedSchema "py:crosslang_py_simple")
                     (List)))
@@ -162,7 +162,7 @@ class Test_1a_SchemeToPython(ThreadTestCase):
 
         # Then without explicit atomspace (uses thread atomspace)
         result2 = scheme_eval_v('''
-            (cog-execute!
+            (TriggerLink
                 (ExecutionOutput
                     (GroundedSchema "py:crosslang_py_simple")
                     (List)))
@@ -182,7 +182,7 @@ class Test_1a_SchemeToPython(ThreadTestCase):
 
         # Test with explicit atomspace
         result = scheme_eval_v(atomspace, '''
-            (cog-execute!
+            (TriggerLink
                 (ExecutionOutput
                     (GroundedSchema "py:crosslang_py_with_args")
                     (List (Concept "foo") (Concept "bar"))))
@@ -193,7 +193,7 @@ class Test_1a_SchemeToPython(ThreadTestCase):
 
         # Test without explicit atomspace
         result2 = scheme_eval_v('''
-            (cog-execute!
+            (TriggerLink
                 (ExecutionOutput
                     (GroundedSchema "py:crosslang_py_with_args")
                     (List (Concept "baz") (Concept "qux"))))
@@ -224,7 +224,7 @@ class Test_1a_SchemeToPython(ThreadTestCase):
 
                 # Execute Scheme that calls Python with thread-specific args
                 result = scheme_eval_v(thread_atomspace, f'''
-                    (cog-execute!
+                    (TriggerLink
                         (ExecutionOutput
                             (GroundedSchema "py:crosslang_py_with_args")
                             (List (Concept "thread_{thread_id}_a")
@@ -279,7 +279,7 @@ class Test_1a_SchemeToPython(ThreadTestCase):
 
                 for call_idx in range(calls_per_thread):
                     result = scheme_eval_v(thread_atomspace, f'''
-                        (cog-execute!
+                        (TriggerLink
                             (ExecutionOutput
                                 (GroundedSchema "py:crosslang_py_simple")
                                 (List)))
@@ -521,7 +521,7 @@ class Test_1c_CrossLangWithAtomspaceSwitch(ThreadTestCase):
 
         # Execute Scheme that calls Python to check atomspace
         result = scheme_eval_v(atomspace, '''
-            (cog-execute!
+            (TriggerLink
                 (ExecutionOutput
                     (GroundedSchema "py:crosslang_py_get_atomspace_name")
                     (List)))
@@ -911,9 +911,9 @@ class Test_1d_CrossLangPushPopVisibility(ThreadTestCase):
             (define base-as (cog-push-atomspace))
 
             ; Call Python function that creates an atom with a value
-            ; Use cog-execute! on Evaluation link
+            ; Use TriggerLink on Evaluation link
             (define py-succeeded
-                (cog-execute!
+                (TriggerLink
                     (Evaluation
                         (GroundedPredicate "py:crosslang_py_create_atom_with_value_pred")
                         (List))))

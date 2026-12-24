@@ -58,7 +58,7 @@
  ; These are the accept values
  (cog-set-value! (Concept "node1") tvkey (FloatValue 0.5 0.6))
  (cog-set-value! (Concept "name1") tvkey (FloatValue 0.5 0.6))
- (cog-execute! (ExecutionOutput fumbula
+ (TriggerLink (ExecutionOutput fumbula
     (List (Concept "node1") (Concept "name1"))))
 
  ; Returns (FloatValue 0.75 0.36)
@@ -88,7 +88,7 @@
 		evol)
   (Variable "Y")))
 
-; (cog-execute! qe1)
+; (TriggerLink qe1)
 
 ; Same as above, but with multiple components (equal link)
 (define qe2 (Query
@@ -101,7 +101,7 @@
 		evol)
   (Variable "Y")))
 
-; (cog-execute! qe2)
+; (TriggerLink qe2)
 
 ; Same as above, but with IdenticalLink
 (define qe2i (Query
@@ -114,7 +114,7 @@
 		evol)
   (Variable "Y")))
 
-; (cog-execute! qe2i)
+; (TriggerLink qe2i)
 
 (define evodef
 	(GreaterThan
@@ -146,7 +146,7 @@
 ; The definition needed for the above.
 (DefineLink (DefinedSchema "reddish") fumbula)
 
-; (cog-execute! qe3)
+; (TriggerLink qe3)
 
 ; Like above, but without the EqualLink
 (define qe4 (Query
@@ -159,7 +159,7 @@
 		evodef)
   (Variable "Y")))
 
-; (cog-execute! qe4)
+; (TriggerLink qe4)
 
 
 ; A simpler more direct version
@@ -174,4 +174,4 @@
 			(strength-of (Variable "Y")) (Number 0.5)))
   (Variable "Y")))
 
-; (cog-execute! qe5)
+; (TriggerLink qe5)

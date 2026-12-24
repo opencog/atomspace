@@ -84,7 +84,7 @@ void CompoundJoinUTest::test_compound(void)
 	eval->eval("(load-from-path \"tests/atoms/join/compound-join.scm\")");
 
 	// ----------------------------------
-	ValuePtr vp = eval->eval_v("(cog-execute! min-compound)");
+	ValuePtr vp = eval->eval_v("(TriggerLink min-compound)");
 	printf("min-compound = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	HandleSeq results = LinkValueCast(vp)->to_handle_seq();
@@ -96,7 +96,7 @@ void CompoundJoinUTest::test_compound(void)
 	TS_ASSERT_EQUALS(results[0], LXY);
 
 	// ----------------------------------
-	vp = eval->eval_v("(cog-execute! max-compound)");
+	vp = eval->eval_v("(TriggerLink max-compound)");
 	printf("max-compound = %s\n", vp->to_string().c_str());
 	TS_ASSERT(nameserver().isA(vp->get_type(), LINK_VALUE));
 	results = LinkValueCast(vp)->to_handle_seq();

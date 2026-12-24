@@ -12,7 +12,7 @@
 	(Meet
 		(Present (Inheritance (Variable "$H") (Concept "human")))))
 
-; (cog-execute! is-human)
+; (TriggerLink is-human)
 
 ;; Two variables, including type restrictions
 (define is-something
@@ -22,7 +22,7 @@
 			(TypedVariable (Variable "$A") (Type 'Concept))
 		)))
 
-; (cog-execute! is-something)
+; (TriggerLink is-something)
 
 ;; An empty TypeChoice means the variable can have no type at all.
 ;; This is the same as the bottom type. It's also the same as
@@ -35,7 +35,7 @@
 			(TypedVariable (Variable "$H") (TypeChoice))
 		)))
 
-; (cog-execute! is-nothing)
+; (TriggerLink is-nothing)
 
 ;; --------------------------------------------------------------
 
@@ -54,7 +54,7 @@
 			(TypedVariable (Variable "$Z") (Type "Concept"))
 		)))
 
-; (cog-execute! g-take-contain)
+; (TriggerLink g-take-contain)
 
 (Edge
 	(Predicate "take")

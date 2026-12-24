@@ -99,8 +99,8 @@
 			(Concept "also"))))
 
 ;; Both of these patterns should "work as expected".
-; (cog-execute! glob-you)
-; (cog-execute! love-glob)
+; (TriggerLink glob-you)
+; (TriggerLink love-glob)
 
 ; -----------------------------------------------------------------
 ; Globs can be typed, just like variables:

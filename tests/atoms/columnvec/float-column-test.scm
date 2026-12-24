@@ -20,7 +20,7 @@
 
 (define num (NumberNode 1 2 3 4))
 (define ncol (FloatColumn num))
-(define nvec (cog-execute! ncol))
+(define nvec (TriggerLink ncol))
 (format #t "number vect: ~A\n" nvec)
 (test-assert "number vect" (equal? nvec (FloatValue 1 2 3 4)))
 
@@ -33,7 +33,7 @@
 	(NumberNode 3)
 	(NumberNode 4)))
 (define nlicol (FloatColumn numli))
-(define nlivec (cog-execute! nlicol))
+(define nlivec (TriggerLink nlicol))
 (format #t "number list vect: ~A\n" nlivec)
 (test-assert "number list vect" (equal? nlivec (FloatValue 1 2 3 4)))
 
@@ -46,7 +46,7 @@
 	(NumberNode 3)
 	(NumberNode 4)))
 (define nsetcol (FloatColumn numset))
-(define nsetvec (cog-execute! nsetcol))
+(define nsetvec (TriggerLink nsetcol))
 (format #t "number set vect: ~A\n" nsetvec)
 (test-assert "number set vect" (equal? nlivec (FloatValue 1 2 3 4)))
 
@@ -63,7 +63,7 @@
 (define flocol
 	(FloatColumn (ValueOf (Anchor "heavy") (Predicate "weight"))))
 
-(define flovec (cog-execute! flocol))
+(define flovec (TriggerLink flocol))
 (format #t "Float vect: ~A\n" flovec)
 (test-assert "float list vect" (equal? flovec (FloatValue 1 2 3 4)))
 
@@ -96,7 +96,7 @@
 		(Edge (Predicate "word-pair")
 			(List (Variable "$left-word") (Variable "$right-word")))))
 
-(cog-execute! mtxpr)
+(TriggerLink mtxpr)
 
 ; -------
 ; Stick some random numbers onto the raw data. These will be our
@@ -113,7 +113,7 @@
 				(StreamValueOf (Anchor "heavy") (Predicate "randgen 1"))))
 		(ValueOf mtxpr mtxpr)))
 
-(cog-execute! tag-pairs-randomly)
+(TriggerLink tag-pairs-randomly)
 ; -------
 ; Go grab numbers off the data, and convert it to a column
 
@@ -126,7 +126,7 @@
 				(FloatValueOf (Variable "$edge") (Predicate "weight")))
 		(ValueOf mtxpr mtxpr))))
 
-(define datavec (cog-execute! datacol))
+(define datavec (TriggerLink datacol))
 (format #t "Data vect: ~A\n" datavec)
 
 ; Twelve data items, so twelve numbers
@@ -153,7 +153,7 @@
 					(Times edge-weight edge-weight edge-weight))))
 		(ValueOf mtxpr mtxpr)))
 
-(cog-execute! tag-pairs-w-stats)
+(TriggerLink tag-pairs-w-stats)
 
 ; -------
 ; Go grab the third number from the stats vec, and convert it to a column
@@ -169,7 +169,7 @@
 		(ValueOf mtxpr mtxpr))))
 
 (define cubecol (grab-col 2))
-(define cubevec (cog-execute! cubecol))
+(define cubevec (TriggerLink cubecol))
 (format #t "Cube vect: ~A\n" cubevec)
 
 ; Twelve data items, so twelve numbers
@@ -177,7 +177,7 @@
 	(length (cog-value->list cubevec))))
 
 (define squarecol (grab-col 1))
-(define squarevec (cog-execute! squarecol))
+(define squarevec (TriggerLink squarecol))
 (format #t "Square vect: ~A\n" squarevec)
 
 ; Twelve data items, so twelve numbers
@@ -185,7 +185,7 @@
 	(length (cog-value->list squarevec))))
 
 (define origcol (grab-col 0))
-(define origvec (cog-execute! origcol))
+(define origvec (TriggerLink origcol))
 (format #t "Orig vect: ~A\n" origvec)
 
 ; Twelve data items, so twelve numbers
@@ -203,7 +203,7 @@
 		(SexprColumn (ValueOf mtxpr mtxpr))
 		(grab-col 0) (grab-col 1) (grab-col 2)))
 
-(define four-vec (cog-execute! four-col))
+(define four-vec (TriggerLink four-col))
 (format #t "Four vect: ~A\n" four-vec)
 
 (define four-list (cog-value->list four-vec))
@@ -211,7 +211,7 @@
 
 ; First item should be the s-expressions
 (test-assert "s-expressions" (equal? (list-ref four-list 0)
-	(cog-execute! (SexprColumn (ValueOf mtxpr mtxpr)))))
+	(TriggerLink (SexprColumn (ValueOf mtxpr mtxpr)))))
 
 ; The next three should be the earlier number columns
 (test-assert "orig col" (equal? (list-ref four-list 1) datavec))

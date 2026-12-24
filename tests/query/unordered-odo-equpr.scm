@@ -44,7 +44,7 @@
 			(Variable "$U") (Variable "$V") (Variable "$W")
 			(Variable "$X") (Variable "$Y") (Variable "$Z"))))
 
-; (cog-execute! epr-dim-two)
+; (TriggerLink epr-dim-two)
 
 ; ----------------------------------------------------
 ; Like above, but 2! * 1! * 2! = 4 permutations
@@ -70,7 +70,7 @@
 			(Variable "$U") (Variable "$V") (Variable "$W")
 			(Variable "$X") (Variable "$Y") (Variable "$Z"))))
 
-; (cog-execute! epr-dim-three)
+; (TriggerLink epr-dim-three)
 
 ; ----------------------------------------------------
 ; Like above, but 2*1*1*2 = 4 permutations
@@ -101,6 +101,6 @@
 			(Variable "$U") (Variable "$V") (Variable "$W")
 			(Variable "$X") (Variable "$Y") (Variable "$Z"))))
 
-; (cog-execute! epr-dim-four)
+; (TriggerLink epr-dim-four)
 
 ; ----------------------------------------------------

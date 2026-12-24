@@ -57,10 +57,10 @@
 			(count-of (Edge (Variable "$prop") (Concept "cat"))))))
 
 ; Dry run -- this should return a list of numbers 1,4,9,16,25
-; (cog-execute! qdot-math)
+; (TriggerLink qdot-math)
 
 ; Accumulate the numeric values: this should return 1+4+9+16+25 = 55.
-(define five-five (cog-execute! (Accumulate qdot-math)))
+(define five-five (TriggerLink (Accumulate qdot-math)))
 
 (test-assert "final dot product" (equal? (FloatValue 55) five-five))
 

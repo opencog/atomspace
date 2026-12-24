@@ -32,7 +32,7 @@
      (List kp vA vX))))
 
 ; This:
-; (cog-execute! pet-keepers)
+; (TriggerLink pet-keepers)
 ; should return German-cat, German-dog and American-dog
 ; It must NOT return German-dog.
 

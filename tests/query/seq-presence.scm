@@ -50,6 +50,6 @@
 				(ListLink (VariableNode "$x")))
 		)))
 
-; (cog-execute! empty-sequence)
+; (TriggerLink empty-sequence)
 
 ; ------------------------------------------------------

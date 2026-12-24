@@ -85,27 +85,27 @@ void ClassicalBooleanUTest::test_double_clause(void)
 	Handle hans = eval->eval_h("(Set (Concept \"you\") (Concept \"her\"))");
 	printf("Expected this: %s\n", hans->to_string().c_str());
 
-	Handle hgnd = eval->eval_h("(cog-execute! double-a)");
+	Handle hgnd = eval->eval_h("(TriggerLink double-a)");
 	printf("Found double-a: %s\n", hgnd->to_string().c_str());
 	TSM_ASSERT("double-a bad grounding", hans == hgnd);
 
-	hgnd = eval->eval_h("(cog-execute! double-b)");
+	hgnd = eval->eval_h("(TriggerLink double-b)");
 	printf("Found double-b: %s\n", hgnd->to_string().c_str());
 	TSM_ASSERT("double-b bad grounding", hans == hgnd);
 
-	hgnd = eval->eval_h("(cog-execute! double-c)");
+	hgnd = eval->eval_h("(TriggerLink double-c)");
 	printf("Found double-c: %s\n", hgnd->to_string().c_str());
 	TSM_ASSERT("double-c bad grounding", hans == hgnd);
 
-	hgnd = eval->eval_h("(cog-execute! double-d)");
+	hgnd = eval->eval_h("(TriggerLink double-d)");
 	printf("Found double-d: %s\n", hgnd->to_string().c_str());
 	TSM_ASSERT("double-d bad grounding", hans == hgnd);
 
-	hgnd = eval->eval_h("(cog-execute! double-e)");
+	hgnd = eval->eval_h("(TriggerLink double-e)");
 	printf("Found double-e: %s\n", hgnd->to_string().c_str());
 	TSM_ASSERT("double-e bad grounding", hans == hgnd);
 
-	hgnd = eval->eval_h("(cog-execute! double-f)");
+	hgnd = eval->eval_h("(TriggerLink double-f)");
 	printf("Found double-f: %s\n", hgnd->to_string().c_str());
 	TSM_ASSERT("double-f bad grounding", hans == hgnd);
 
@@ -125,27 +125,27 @@ void ClassicalBooleanUTest::test_single_clause(void)
 	Handle hans = eval->eval_h("(Set)");
 	printf("Expected this: %s\n", hans->to_string().c_str());
 
-	Handle hgnd = eval->eval_h("(cog-execute! single-a)");
+	Handle hgnd = eval->eval_h("(TriggerLink single-a)");
 	printf("Found single-a: %s\n", hgnd->to_string().c_str());
 	TSM_ASSERT("single-a bad grounding", hans == hgnd);
 
-	hgnd = eval->eval_h("(cog-execute! single-b)");
+	hgnd = eval->eval_h("(TriggerLink single-b)");
 	printf("Found single-b: %s\n", hgnd->to_string().c_str());
 	TSM_ASSERT("single-b bad grounding", hans == hgnd);
 
-	hgnd = eval->eval_h("(cog-execute! single-c)");
+	hgnd = eval->eval_h("(TriggerLink single-c)");
 	printf("Found single-c: %s\n", hgnd->to_string().c_str());
 	TSM_ASSERT("single-c bad grounding", hans == hgnd);
 
-	hgnd = eval->eval_h("(cog-execute! single-d)");
+	hgnd = eval->eval_h("(TriggerLink single-d)");
 	printf("Found single-d: %s\n", hgnd->to_string().c_str());
 	TSM_ASSERT("single-d bad grounding", hans == hgnd);
 
-	hgnd = eval->eval_h("(cog-execute! single-e)");
+	hgnd = eval->eval_h("(TriggerLink single-e)");
 	printf("Found single-e: %s\n", hgnd->to_string().c_str());
 	TSM_ASSERT("single-e bad grounding", hans == hgnd);
 
-	hgnd = eval->eval_h("(cog-execute! single-f)");
+	hgnd = eval->eval_h("(TriggerLink single-f)");
 	printf("Found single-f: %s\n", hgnd->to_string().c_str());
 	TSM_ASSERT("single-f bad grounding", hans == hgnd);
 

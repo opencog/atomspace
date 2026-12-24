@@ -24,13 +24,13 @@
 
 ; ----------
 (test-assert "mamvet" (equal? (BoolValue #t)
-	(cog-execute!
+	(TriggerLink
 		(Evaluation
 			(Present (Inheritance (Variable "this") (Variable "that")))
 			(List	(Concept "mammal") (Concept "vertebrate"))))))
 
 (test-assert "foovet" (equal? (BoolValue #f)
-	(cog-execute!
+	(TriggerLink
 		(Evaluation
 			(Present (Inheritance (Variable "this") (Variable "that")))
 			(List	(Concept "foobar") (Concept "vertebrate"))))))
@@ -43,13 +43,13 @@
 		(Present (Inheritance (Variable "this") (Variable "that")))))
 
 (test-assert "mam-simp" (equal? (BoolValue #t)
-	(cog-execute!
+	(TriggerLink
 		(Evaluation
 			(DefinedPredicate "simple is-a relation")
 			(List	(Concept "mammal") (Concept "vertebrate"))))))
 
 (test-assert "mam-lamb" (equal? (BoolValue #t)
-	(cog-execute!
+	(TriggerLink
 		(Evaluation
 			(Lambda
 				(VariableList (Variable "this") (Variable "that"))
@@ -58,20 +58,20 @@
 
 ; ----------
 (test-assert "foo-abs" (equal? (BoolValue #t)
-	(cog-execute!
+	(TriggerLink
 		(Evaluation
 			(Absent (Inheritance (Variable "this") (Variable "that")))
 			(List	(Concept "foobar") (Concept "vertebrate"))))))
 
 (test-assert "mam-not-abs" (equal? (BoolValue #t)
-	(cog-execute!
+	(TriggerLink
 		(Evaluation
 			(Not (Absent (Inheritance (Variable "this") (Variable "that"))))
 			(List	(Concept "mammal") (Concept "vertebrate"))))))
 
 ; ----------
 (test-assert "hum-vert" (equal? (BoolValue #t)
-	(cog-execute!
+	(TriggerLink
 		(Satisfaction
 			(Present
 				(Inheritance (Concept "human") (Variable "middle"))
@@ -88,13 +88,13 @@
 				(Inheritance (Variable "middle") (Variable "that"))))))
 
 (test-assert "foo-grand" (equal? (BoolValue #f)
-	(cog-execute!
+	(TriggerLink
 		(Evaluation
 			(DefinedPredicate "grandparent relation")
 			(List	(Concept "foobar") (Concept "vertebrate"))))))
 
 (test-assert "foo-grand" (equal? (BoolValue #t)
-	(cog-execute!
+	(TriggerLink
 		(Evaluation
 			(DefinedPredicate "grandparent relation")
 			(List	(Concept "human") (Concept "vertebrate"))))))
@@ -118,20 +118,20 @@
 						(List (Variable "middle") (Variable "that"))))))))
 
 (test-assert "ben-anim" (equal? (BoolValue #t)
-	(cog-execute!
+	(TriggerLink
 		(Evaluation
 			(DefinedPredicate "recursive relation")
 			(List	(Concept "Ben") (Concept "animal"))))))
 
 (test-assert "ben-foo" (equal? (BoolValue #f)
-	(cog-execute!
+	(TriggerLink
 		(Evaluation
 			(DefinedPredicate "recursive relation")
 			(List	(Concept "Ben") (Concept "foobar"))))))
 
 ; There are nine levels in the ontology above.
 (test-assert "ben-list" (equal? 9 (length (cog-value->list
-	(cog-execute!
+	(TriggerLink
 		(Meet (TypedVariable (Variable "?inh") (Type 'Concept))
 			(Put
 				(DefinedPredicate "recursive relation")
@@ -157,20 +157,20 @@
 							(List (Variable "middle") (Variable "that")))))))))
 
 (test-assert "cont-ben-anim" (equal? (BoolValue #t)
-	(cog-execute!
+	(TriggerLink
 		(Evaluation
 			(DefinedPredicate "inf regress")
 			(List	(Concept "Ben") (Concept "animal"))))))
 
 (test-assert "cont-ben-foo" (equal? (BoolValue #f)
-	(cog-execute!
+	(TriggerLink
 		(Evaluation
 			(DefinedPredicate "inf regress")
 			(List	(Concept "Ben") (Concept "foobar"))))))
 
 ; There are nine levels in the ontology above.
 (test-assert "cont-ben-list" (equal? 9 (length (cog-value->list
-	(cog-execute!
+	(TriggerLink
 		(Meet (TypedVariable (Variable "?inh") (Type 'Concept))
 			(Put
 				(DefinedPredicate "inf regress")
@@ -181,13 +181,13 @@
 (Inheritance (Concept "thing") (Concept "Ben"))
 
 (test-assert "cont-finite-ben-anim" (equal? (BoolValue #t)
-	(cog-execute!
+	(TriggerLink
 		(Evaluation
 			(DefinedPredicate "inf regress")
 			(List	(Concept "Ben") (Concept "animal"))))))
 
 (define (bonkers)
-	(cog-execute!
+	(TriggerLink
 		(Evaluation
 			(DefinedPredicate "inf regress")
 			(List	(Concept "Ben") (Concept "foobar")))))

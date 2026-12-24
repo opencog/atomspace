@@ -17,7 +17,7 @@
 			(TypedVariable (Variable "X") (Signature (Concept "A")))
 			(TypedVariable (Variable "Y") (Signature (Concept "B"))))))
 
-; (cog-execute! min-filter-ab)
+; (TriggerLink min-filter-ab)
 
 (define max-filter-ab
 	(MaximalJoin
@@ -55,11 +55,11 @@
 		(TypedVariable (Variable "P") (Type 'PredicateNode))
 		(Concept "B")))
 
-; (cog-execute! min-const-ap)
+; (TriggerLink min-const-ap)
 
 (define max-const-ap
 	(MaximalJoin
 		(TypedVariable (Variable "P") (Type 'PredicateNode))
 		(Concept "B")))
 
-; (cog-execute! max-const-ap)
+; (TriggerLink max-const-ap)
