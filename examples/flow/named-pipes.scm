@@ -16,9 +16,9 @@
 ; it is executed. Thus, for example, the following generates random
 ; numbers between five and ten:
 
-(cog-execute! (RandomNumber (Number 5) (Number 10)))
-(cog-execute! (RandomNumber (Number 5) (Number 10)))
-(cog-execute! (RandomNumber (Number 5) (Number 10)))
+(Trigger (RandomNumber (Number 5) (Number 10)))
+(Trigger (RandomNumber (Number 5) (Number 10)))
+(Trigger (RandomNumber (Number 5) (Number 10)))
 
 ; It is given a name by declaration:
 (Pipe
@@ -30,15 +30,15 @@
 
 ; The NameNode is executable. Executing it yields the same results as
 ; executing the thing that it names:
-(cog-execute! (Name "five-n-dime store"))
-(cog-execute! (Name "five-n-dime store"))
-(cog-execute! (Name "five-n-dime store"))
+(Trigger (Name "five-n-dime store"))
+(Trigger (Name "five-n-dime store"))
+(Trigger (Name "five-n-dime store"))
 
 ; -----------
 ; The above could have been achieved in a far more brutish and indirect
 ; fashion, using the SetValueLink and the ValueOfLink.
 
- (cog-execute!
+ (Trigger
 	 (SetValue
 		 (Anchor "strip mall")
 		 (Predicate "Dollar General")
@@ -46,7 +46,7 @@
 			 (Type 'FormulaStream)
 			 (RandomNumber (Number 1) (Number 2)))))
 
-; The call to `cog-execute!` is needed to have the SetValue take effect.
+; The call to `Trigger` is needed to have the SetValue take effect.
 ; the name is a compound name: an Atom (the Anchor) and a key on that
 ; Atom (the PredicateNode).  Setting the value would normally just
 ; dereference the random number generator; to keep it flowing, it needs
@@ -55,7 +55,7 @@
 
 ; To get samples from the stream, ValueOfLink is used:
 
- (cog-execute!
+ (Trigger
 	 (ValueOf
 		 (Anchor "strip mall")
 		 (Predicate "Dollar General")))
@@ -88,16 +88,16 @@
 ; Execution of the named stream is the same as execution of the stream
 ; that is named. That is, both behave the same way; executing one is the
 ; same as executing the other.
-(cog-execute! (Name "words"))
+(Trigger (Name "words"))
 
 ; The TransposeColumn provides a generic utility for concatenating lists
 ; of items (mostly because there is no particular difference between
 ; transpose and concatenate, when everything is a vector.)
-(cog-execute! (TransposeColumn (Name "words")))
+(Trigger (TransposeColumn (Name "words")))
 
 ; A more complicated and awkward embedding of the list of words into
 ; sentence fragments.
-(cog-execute!
+(Trigger
 	(Filter
 		(Rule
 			(Variable "word")
@@ -108,7 +108,7 @@
 		(Name "words")))
 
 ; The TransposeColumn can be used to provide a kind of concatenation:
-(cog-execute!
+(Trigger
 	(Filter
 		(Rule
 			(Variable "word")
