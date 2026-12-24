@@ -54,7 +54,7 @@
 
 ; Run the query. It should find both Concepts. This is, it should
 ; print out a `UnisetValue` containing both of the above Concepts.
-(cog-execute! get-concepts)
+(Trigger get-concepts)
 
 ; Take a look.
 (cog-prt-atomspace)
@@ -68,6 +68,6 @@
 ; not in any of the components.
 (cog-set-atomspace! b)
 (cog-prt-atomspace)
-(cog-execute! get-concepts)
+(Trigger get-concepts)
 
 ; That's all folks! The End.

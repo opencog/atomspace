@@ -24,7 +24,7 @@
 			(Inheritance (Variable "$X") (Concept "B")))))
 
 ; Run it.
-(cog-execute! unifier)
+(Trigger unifier)
 
 ; The variable declaration is not explicitly required; the variables
 ; will be automatically extracted in the order that they are found.
@@ -37,7 +37,7 @@
 			(Inheritance (Variable "$X") (Concept "B")))))
 
 ; Run it.
-(cog-execute! implicit-vars)
+(Trigger implicit-vars)
 
 ; Lets try something more complex, a three-way unification.
 ; We'll declare the variables explicitly, to avoid confusion.
@@ -55,6 +55,6 @@
 )))
 
 ; Run it.
-(cog-execute! three-way)
+(Trigger three-way)
 
 ; The End. That's all, folks!

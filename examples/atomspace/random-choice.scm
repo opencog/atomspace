@@ -35,20 +35,20 @@
 				(Meet (State (Anchor "sum-B") (Variable "$y"))))))))
 
 ; Run this several times.
-(cog-execute! (DefinedPredicate "counter"))
-(cog-execute! (DefinedPredicate "counter"))
-(cog-execute! (DefinedPredicate "counter"))
-(cog-execute! (DefinedPredicate "counter"))
-(cog-execute! (DefinedPredicate "counter"))
-(cog-execute! (DefinedPredicate "counter"))
-(cog-execute! (DefinedPredicate "counter"))
-(cog-execute! (DefinedPredicate "counter"))
-(cog-execute! (DefinedPredicate "counter"))
-(cog-execute! (DefinedPredicate "counter"))
+(Trigger (DefinedPredicate "counter"))
+(Trigger (DefinedPredicate "counter"))
+(Trigger (DefinedPredicate "counter"))
+(Trigger (DefinedPredicate "counter"))
+(Trigger (DefinedPredicate "counter"))
+(Trigger (DefinedPredicate "counter"))
+(Trigger (DefinedPredicate "counter"))
+(Trigger (DefinedPredicate "counter"))
+(Trigger (DefinedPredicate "counter"))
+(Trigger (DefinedPredicate "counter"))
 
 ; Print the counts.
-(cog-execute! (Meet (State (Anchor "sum-A") (Variable "$x"))))
-(cog-execute! (Meet (State (Anchor "sum-B") (Variable "$x"))))
+(Trigger (Meet (State (Anchor "sum-A") (Variable "$x"))))
+(Trigger (Meet (State (Anchor "sum-B") (Variable "$x"))))
 
 ; Run it a thousand times.
 (State (Anchor "loop-count") (Number 0))
@@ -67,11 +67,11 @@
 		(DefinedPredicate "loop a lot of times")))
 
 ; Actually execute the loop.
-(cog-execute! (DefinedPredicate "loop a lot of times"))
+(Trigger (DefinedPredicate "loop a lot of times"))
 
 ; Print the counts again.
-(cog-execute! (Meet (State (Anchor "sum-A") (Variable "$x"))))
-(cog-execute! (Meet (State (Anchor "sum-B") (Variable "$x"))))
+(Trigger (Meet (State (Anchor "sum-A") (Variable "$x"))))
+(Trigger (Meet (State (Anchor "sum-B") (Variable "$x"))))
 
 ; Print the ratio.
 (Define (DefinedProcedure "ratio")
@@ -79,7 +79,7 @@
 		(Meet (State (Anchor "sum-A") (Variable "$x")))
 		(Meet (State (Anchor "sum-B") (Variable "$x")))))
 
-(cog-execute! (DefinedProcedure "ratio"))
+(Trigger (DefinedProcedure "ratio"))
 
 ; Test that the actual ratio is close to the expectation value.
 ; The expectation value is 0.7 / 0.3 = 2.33333 ...
@@ -90,4 +90,4 @@
       (GreaterThan (Number 2.5) (DefinedProcedure "ratio"))
       (GreaterThan (DefinedProcedure "ratio") (NumberNode 2.1))))
 
-(cog-execute! (DefinedPredicate "test expectation"))
+(Trigger (DefinedPredicate "test expectation"))

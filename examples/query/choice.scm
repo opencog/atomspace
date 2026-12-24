@@ -53,6 +53,6 @@
 					(Concept "green"))))))
 
 ; Run the query:
-(cog-execute! find-fruit)
+(Trigger find-fruit)
 
 ; The answer will be what you expect.

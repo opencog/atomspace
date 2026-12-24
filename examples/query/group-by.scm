@@ -101,7 +101,7 @@
 (cog-set-value! meet-edges meet-edges group-by-2nd-elt)
 
 ; Execute the Meet; get grouped results.
-(define meet-results (cog-execute! meet-edges))
+(define meet-results (Trigger meet-edges))
 
 ; Print a report.
 (format #t "There are ~A groups.\n" (length (cog-value->list meet-results)))
@@ -158,7 +158,7 @@
 
 (cog-set-value! query-edges query-edges group-edges)
 
-(define query-results (cog-execute! query-edges))
+(define query-results (Trigger query-edges))
 ; (format #t "The query results are ~A\n" query-results)
 
 (format #t "\nQuery with rewrite:\n")

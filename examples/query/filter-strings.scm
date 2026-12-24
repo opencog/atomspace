@@ -57,6 +57,6 @@
 		(ValueOf (Anchor "rock") (Predicate "key"))))
 
 ; Apply the filter to the input stream.
-(cog-execute! find-files)
+(Trigger find-files)
 
 ; That's all, folks! The End.

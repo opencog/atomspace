@@ -50,7 +50,7 @@
 	(Meet (DefinedPredicate "Electrical Part Of")))
 
 ;; Search the AtomSpace for electrical things.
-(cog-execute! get-elect)
+(Trigger get-elect)
 
 ;; ==================================================================
 ;;
@@ -94,4 +94,4 @@
 			(DefinedPredicate "Counter Printer")
 )))
 
-(cog-execute! get-electrical-parts)
+(Trigger get-electrical-parts)

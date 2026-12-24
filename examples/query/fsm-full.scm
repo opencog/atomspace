@@ -133,10 +133,10 @@
 (define my-fsm (create-fsm my-trans my-state))
 
 ;;; Take one step.
-;(cog-execute! my-fsm)
+;(TriggerLink my-fsm)
 
 ;;; Take three steps.
 ;;; Try it!
-;(cog-execute! my-fsm)
-;(cog-execute! my-fsm)
-;(cog-execute! my-fsm)
+;(TriggerLink my-fsm)
+;(TriggerLink my-fsm)
+;(TriggerLink my-fsm)

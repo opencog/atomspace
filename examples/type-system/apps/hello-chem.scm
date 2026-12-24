@@ -21,7 +21,7 @@
 
 (define radioactive (Carbon14Node "wood"))
 
-(define decay-products (cog-execute! radioactive))
+(define decay-products (Trigger radioactive))
 
 (format #t "The C14 decay products are:\n~A\n" decay-products)
 

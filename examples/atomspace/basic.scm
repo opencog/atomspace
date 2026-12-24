@@ -134,11 +134,11 @@ fff
 ; The above set and get can be done in pure Atomese. We'll need to load
 ; one more module:
 
-(cog-execute! (ValueOf (Concept "asdf") (Predicate "some key")))
-(cog-execute! (SetValue
+(Trigger (ValueOf (Concept "asdf") (Predicate "some key")))
+(Trigger (SetValue
 	(Concept "asdf") (Predicate "some key")
 	(Node "this is the new thing")))
-(cog-execute! (ValueOf (Concept "asdf") (Predicate "some key")))
+(Trigger (ValueOf (Concept "asdf") (Predicate "some key")))
 
 ; Unlike the above `cog-set-value!`, one cannot legally say
 ;   (SetValue (Concept "asdf") (Predicate "some key") (FloatValue 4 5 6))

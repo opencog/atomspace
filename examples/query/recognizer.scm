@@ -75,7 +75,7 @@
 
 ;; Search for patterns that match the sentence. Both of the above
 ;; should match.
-(cog-execute! (DualLink sent))
+(Trigger (DualLink sent))
 
 ;; The above should return the below.  Note how fragments of the above
 ;; QueryLink's are matched.
@@ -104,7 +104,7 @@
 		(Concept "you")))
 
 ;; Perform the search.
-(cog-execute! (DualLink adv-sent))
+(Trigger (DualLink adv-sent))
 
 ; ---------------------------------------------------------------------
 ; At this point, one will typically want to know the full rule to which
@@ -136,7 +136,7 @@
 "
 
 	; Accept only consequents that are ListLink's
-	(cog-execute!
+	(Trigger
 		(MeetLink
 			(TypedVariable (Variable "$consequent") (Type "ListLink"))
 			(Quote (QueryLink ANTECEDENT (Unquote (Variable "$consequent"))))
@@ -167,7 +167,7 @@
 	;   the consequent.
 	; The Quotes are used to avoid accidentally running the QueryLink
 	;   that is being assembled.
-	(cog-execute!
+	(Trigger
 		(Filter
 			(Rule
 				(TypedVariable (Variable "$list") (Type "ListLink"))
@@ -196,7 +196,7 @@
   Example usage:
      (get-untyped-rules (List (Concept \"I\") (Concept \"love\") (Concept \"you\")))
 "
-	(cog-execute!
+	(Trigger
 		(Filter
 			(Rule
 				(TypedVariable (Variable "$ante") (Type "ListLink"))
@@ -239,7 +239,7 @@
 	(unwrap-rules
 		(get-untyped-rules (List (Concept "I") (Concept "love") (Concept "you")))))
 
-(map cog-execute! ruleset)
+(map Trigger ruleset)
 
 ; When the above code is executed, you will get back a bunch of
 ; sentences: that's because the AtomSpace already contains a bunch of
@@ -277,7 +277,7 @@
 	(List (Concept "Mary") (Concept "loves") (Concept "Joe")))
 
 ; Try it!  Not much different, here:
-(cog-execute! (Dual mary-n-joe))
+(Trigger (Dual mary-n-joe))
 
 ; Because this rule includes a variable typing section, the above above
 ; (naively-constructed) mechanisms will choke: the typing restrictions
@@ -288,7 +288,7 @@
 ; The below is just like `get-consequents` above, but for typed rules.
 
 ; Utility, from which the other parts are made. Similar to
-; `get-consequents`, above, except that the `cog-execute!` step
+; `get-consequents`, above, except that the `TriggerLink` step
 ; is skipped. So, this only defines a MeetLink.
 (define (pattern-getter ANTECEDENT)
 	(MeetLink
@@ -315,7 +315,7 @@
      (get-conseq-typed (List (Glob \"$A\") (Concept \"loves\") (Glob \"$B\")))
 "
 
-	(cog-execute! (pattern-getter ANTECEDENT))
+	(Trigger (pattern-getter ANTECEDENT))
 )
 
 ; Try it!
@@ -353,7 +353,7 @@
   Example usage:
      (get-typed-rules-for-ante (List (Glob \"$A\") (Concept \"loves\") (Glob \"$B\")))
 "
-	(cog-execute! (rule-getter ANTECEDENT))
+	(Trigger (rule-getter ANTECEDENT))
 )
 
 ; Try it!
@@ -380,7 +380,7 @@
   Example usage:
      (get-typed-rules (List (Concept \"I\") (Concept \"love\") (Concept \"you\")))
 "
-	(cog-execute! (rule-recognizer DATA))
+	(Trigger (rule-recognizer DATA))
 )
 
 ; Try it!
@@ -393,7 +393,7 @@
 		(get-typed-rules (List (Concept "Mary") (Concept "loves") (Concept "Joe")))))
 
 ; Try it!  Ta-DAHHH!
-(map cog-execute! ruleset)
+(map Trigger ruleset)
 
 ; At last, we get the expected response:
 (SetLink
@@ -428,7 +428,7 @@
 	(define (get-aiml-response SENT)
 		(define ruleset
 			(unwrap-rules (get-typed-rules (split-sentence SENT))))
-		(map cog-execute! ruleset)
+		(map Trigger ruleset)
 	)
 
 	; Convert a ListLink of Nodes into a scheme list of strings

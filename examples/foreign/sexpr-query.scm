@@ -48,7 +48,7 @@
 		(Present
 			(SexprAst (Variable "$x") (SexprAst 'stunk)))))
 
-(cog-execute! qry-pair)
+(Trigger qry-pair)
 
 ; Search for lists containing 'stunk in the last position.
 ; Return only the items that come before.
@@ -57,6 +57,6 @@
 		(Present
 			(SexprAst (Glob "$x") (SexprAst 'stunk)))))
 
-(cog-execute! qry-list)
+(Trigger qry-list)
 
 ; That's all folks! The End.

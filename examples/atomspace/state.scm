@@ -43,7 +43,7 @@
 ; The MeetLink always returns a UnisetValue of everything it found; in this
 ; case, the set is a singleton, and the need for this wrapping is a
 ; bit superfluous. Oh well.
-(cog-execute! (Meet (State (Anchor "fruit") (Variable "$x"))))
+(Trigger (Meet (State (Anchor "fruit") (Variable "$x"))))
 
 ; Lets look at the state again:
 (cog-incoming-set (Anchor "fruit"))
@@ -61,25 +61,25 @@
 ; should return a truth value corresponding to "true". Here, EqualLink
 ; is a link that, when executed, returns a TruthValue.
 
-(cog-execute!
+(Trigger
 	(EqualLink
 		(Set (Concept "apple"))
 		(CollectionOf (Meet (State (Anchor "fruit") (Variable "$x"))))))
 
 ; Same as above, but should be false:
-(cog-execute!
+(Trigger
 	(EqualLink
 		(Set (Concept "banana"))
 		(CollectionOf (Meet (State (Anchor "fruit") (Variable "$x"))))))
 
 ; Change the state, using PutLink:
-(cog-execute!
+(Trigger
 	(Put
 		(State (Anchor "fruit") (Variable "$x"))
 		(Concept "strawberry")))
 
 ; And, again verify that the state has changed, as expected:
-(cog-execute!
+(Trigger
 	(Meet (State (Anchor "fruit") (Variable "$x"))))
 
 ; ------------------
@@ -98,7 +98,7 @@
 ; The message here is that Edges are multi-state StateLinks.
 ; Really. So, for example:
 
-(cog-execute! (Meet (Edge (Predicate "fruit") (Variable "$x"))))
+(Trigger (Meet (Edge (Predicate "fruit") (Variable "$x"))))
 
 ; ------------------
 ; Only one problem: the above example is a bad example. We should
@@ -108,7 +108,7 @@
 (Edge (Predicate "Is A") (List (Concept "fruit") (Concept "banana")))
 (Edge (Predicate "Is A") (List (Concept "fruit") (Concept "strawberry")))
 
-(cog-execute! (Meet
+(Trigger (Meet
 	(Edge (Predicate "Is A") (List (Concept "fruit") (Variable "$x")))))
 
 ; ------------------
@@ -119,7 +119,7 @@
 (Inheritance (Concept "fruit") (Concept "banana"))
 (Inheritance (Concept "fruit") (Concept "strawberry"))
 
-(cog-execute! (Meet (Inheritance (Concept "fruit") (Variable "$x"))))
+(Trigger (Meet (Inheritance (Concept "fruit") (Variable "$x"))))
 
 ; By convention, one writes a ConceptNode instead of a PredicateNode
 ; in this situation. Again, this is just a convention. Its handy, and
@@ -134,7 +134,7 @@
 (Member (Concept "banana")   (Concept "fruit"))
 (Member (Concept "strawberry") (Concept "fruit"))
 
-(cog-execute! (Meet (Member (Variable "$x") (Concept "fruit"))))
+(Trigger (Meet (Member (Variable "$x") (Concept "fruit"))))
 
 ; By convention, this is backwards from the InheritanceLink. It is meant
 ; to be read "first thing is a member of the set that is the second thing".

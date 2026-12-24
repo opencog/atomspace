@@ -14,7 +14,7 @@
 
 ; The current value at that location is obtained by executing the
 ; ValueOfLink. Do that now.
-(cog-execute! (ValueOf (Anchor "some place") (Predicate "number key")))
+(Trigger (ValueOf (Anchor "some place") (Predicate "number key")))
 
 ; Declare an Atomese expression that fetches the numeric value at
 ; that location, increments it, and stores it back.
@@ -25,15 +25,15 @@
 			(FloatValueOf (Anchor "some place") (Predicate "number key")))))
 
 ; Perform the increment by executing the declared expression:
-(cog-execute! increment)
+(Trigger increment)
 
 ; Take a look, and see that the Value has been updated:
-(cog-execute! (ValueOf (Anchor "some place") (Predicate "number key")))
+(Trigger (ValueOf (Anchor "some place") (Predicate "number key")))
 
 ; Do it a few more times, to be sure.
-(cog-execute! increment)
-(cog-execute! increment)
-(cog-execute! increment)
+(Trigger increment)
+(Trigger increment)
+(Trigger increment)
 
 ;; -------------------------------------
 ; Define a printer, to monitor the recursive call.
@@ -41,7 +41,7 @@
 ; This includes a sleep call, to slow things down.
 ; The reason for this will become apparent, shortly.
 (define (my-print-func arg)
-	(format #t "hi there! ~A" (cog-execute! arg))
+	(format #t "hi there! ~A" (Trigger arg))
 	(sleep 1)
 	(VoidValue))
 
@@ -52,7 +52,7 @@
 			(ValueOf (Anchor "some place") (Predicate "number key")))))
 
 ; Run the printer, and verify that it works.
-(cog-execute! print-stuff)
+(Trigger print-stuff)
 
 ; Define an infinite loop tail call. This will run forever, or, at
 ; least, until you ctrl-C the terminal.
@@ -64,7 +64,7 @@
 		(DefinedProcedure "simple-tail")))
 
 ; Try it! This will run forever, until you kill it.
-(cog-execute! (DefinedProcedure "simple-tail"))
+(Trigger (DefinedProcedure "simple-tail"))
 
 ; -----------------------------------------------------------
 ; The loop can be limited to run for a shorter time. In this example,
@@ -101,12 +101,12 @@
 
 ; This will typically print about 3 or 4 times, but sometimes much
 ; longer.
-(cog-execute! (DefinedProcedure "stop-randomly"))
+(Trigger (DefinedProcedure "stop-randomly"))
 
 ; Try it again.
-(cog-execute! (DefinedProcedure "stop-randomly"))
-(cog-execute! (DefinedProcedure "stop-randomly"))
-(cog-execute! (DefinedProcedure "stop-randomly"))
+(Trigger (DefinedProcedure "stop-randomly"))
+(Trigger (DefinedProcedure "stop-randomly"))
+(Trigger (DefinedProcedure "stop-randomly"))
 
 ; -----------------------------------------------------------
 ; Calls can be chained. In this demo, procedure A calls B calls C,
@@ -151,12 +151,12 @@
 			(ExecutionOutput (GroundedSchema "scm:print-done") (List)))))
 
 ; Try it!
-(cog-execute! (DefinedProcedure "procedure A"))
+(Trigger (DefinedProcedure "procedure A"))
 
 ; Try it again! It will randomly run for longer or shorter, each time.
-(cog-execute! (DefinedProcedure "procedure A"))
-(cog-execute! (DefinedProcedure "procedure A"))
-(cog-execute! (DefinedProcedure "procedure A"))
-(cog-execute! (DefinedProcedure "procedure A"))
+(Trigger (DefinedProcedure "procedure A"))
+(Trigger (DefinedProcedure "procedure A"))
+(Trigger (DefinedProcedure "procedure A"))
+(Trigger (DefinedProcedure "procedure A"))
 
 ; ----------------- That's all, Folks! The End! -----------------

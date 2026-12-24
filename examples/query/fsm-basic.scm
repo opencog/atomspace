@@ -101,10 +101,10 @@
 )
 
 ;; Take on step of the FSM
-;(cog-execute! take-one-step)
+;(TriggerLink take-one-step)
 ;
 ;;; Take three more steps;
 ;;; Try it!  See what happens!
-;(cog-execute! take-one-step)
-;(cog-execute! take-one-step)
-;(cog-execute! take-one-step)
+;(TriggerLink take-one-step)
+;(TriggerLink take-one-step)
+;(TriggerLink take-one-step)

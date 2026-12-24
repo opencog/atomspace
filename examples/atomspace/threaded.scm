@@ -30,7 +30,7 @@
 	))
 
 ; Try it!
-(cog-execute! pexec)
+(Trigger pexec)
 
 ; The number of threads can be controlled. The below defines
 ; ten things to do, but does them in just three threads. (To keep
@@ -56,4 +56,4 @@
 	)))
 
 ; Try it!
-(cog-execute! pmany)
+(Trigger pmany)

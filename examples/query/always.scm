@@ -82,7 +82,7 @@
 
 ; Now run the query above ... it should find two baskets, the
 ; "reds basket" and "another red basket".
-(cog-execute! get-baskets-with-only-red-balls)
+(Trigger get-baskets-with-only-red-balls)
 
 ; ---------------------------------------------------------
 ; Now lets generalize. Look for those baskets which all have
@@ -118,7 +118,7 @@
 
 ; Now run the query above ... it should find three baskets, the
 ; two red ones, and also the yellow one.
-(cog-execute! baskets-with-same-color)
+(Trigger baskets-with-same-color)
 
 ; ---------------------------------------------------------
 ; One can achieve some of the same effect by cascading multiple
@@ -155,7 +155,7 @@
 	))
 
 ; Run the above query.
-(cog-execute! not-baskets-with-not-red)
+(Trigger not-baskets-with-not-red)
 
 ; This query is less efficient than using the AlwaysLink, mostly
 ; because it consists of two nested queries, and the inner query

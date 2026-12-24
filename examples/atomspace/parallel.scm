@@ -49,10 +49,10 @@
 	))
 
 ; So create the thread, and run it.
-(cog-execute! pllel)
+(Trigger pllel)
 
 ; And again, just for good luck!
-(cog-execute! pllel)
+(Trigger pllel)
 
 ; This is almost identical to the above, except that the
 ; ExecuteThreadedLink places the results of execution onto a
@@ -86,6 +86,6 @@
 	))
 
 ; Wait for the threads to finish.
-(cog-value->list (cog-execute! wait))
-(cog-value->list (cog-execute! wait))
-(cog-value->list (cog-execute! wait))
+(cog-value->list (Trigger wait))
+(cog-value->list (Trigger wait))
+(cog-value->list (Trigger wait))

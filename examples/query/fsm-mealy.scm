@@ -141,7 +141,7 @@
 (define my-fsm (create-fsm my-trans my-state extern-anchor))
 
 ;;; A utility to take a step, and display the new state
-(define (take-step) (gar (gar (cog-execute! my-fsm))))
+(define (take-step) (gar (gar (Trigger my-fsm))))
 
 ;;; A utility to show the current FSM state
 (define (show-fsm-state)

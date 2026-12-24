@@ -88,7 +88,7 @@
 (cog-set-value! meet-edges meet-edges group-by-category)
 
 ; Execute the Meet; get grouped results.
-(define meet-results (cog-execute! meet-edges))
+(define meet-results (Trigger meet-edges))
 
 ; Print a report.
 (format #t "There are ~A groups.\n" (length (cog-value->list meet-results)))

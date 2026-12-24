@@ -345,10 +345,10 @@
 	(define my-stepper (create-chain-stepper my-trans my-nexts my-state))
 	(define my-delter (create-chain-deleter my-state))
 	(define my-mover (create-chain-move my-state my-nexts))
-	(cog-execute! my-stepper)
+	(Trigger my-stepper)
 	; (show-state my-nexts)
-	(cog-execute! my-delter)
-	(cog-execute! my-mover)
+	(Trigger my-delter)
+	(Trigger my-mover)
 	(show-state my-state)
 )
 

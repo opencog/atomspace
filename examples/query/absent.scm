@@ -105,29 +105,29 @@
 (show-room-state)
 
 ; Now, create the EdgeLink.
-(cog-execute! create)
+(Trigger create)
 
 ; Set the room state. We check for both visibility and invisibility,
 ; we don't want to assume either case in advance.
-(cog-execute! is-visible)
-(cog-execute! is-invisible)
+(Trigger is-visible)
+(Trigger is-invisible)
 
 ; Show the room state.  The room should be full.
 (show-room-state)
 
 ; Destroy the EdgeLink, and set the room state.
-(cog-execute! destroy)
-(cog-execute! is-visible)
-(cog-execute! is-invisible)
+(Trigger destroy)
+(Trigger is-visible)
+(Trigger is-invisible)
 (show-room-state)
 
 ; Do it again, for good luck.
-(cog-execute! create)
-(cog-execute! is-visible)
-(cog-execute! is-invisible)
+(Trigger create)
+(Trigger is-visible)
+(Trigger is-invisible)
 (show-room-state)
 
-(cog-execute! destroy)
-(cog-execute! is-visible)
-(cog-execute! is-invisible)
+(Trigger destroy)
+(Trigger is-visible)
+(Trigger is-invisible)
 (show-room-state)

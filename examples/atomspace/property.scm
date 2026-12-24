@@ -36,7 +36,7 @@
 	(Number 0.5))
 
 ; Properties can be fetched simply by performing a get:
-(cog-execute!
+(Trigger
 	(Meet
 		(Variable "$n")
 		(State (List (Concept "qwerty") (Predicate "truthiness"))
@@ -61,7 +61,7 @@
 			)))
 
 ; Call the schema defined above.  It should return 0.6 as the value.
-(cog-execute!
+(Trigger
 	(ExecutionOutput
 		(DefinedSchema "get property")
 		(List (Concept "qwerty") (Predicate "truthiness"))

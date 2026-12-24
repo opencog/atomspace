@@ -84,4 +84,4 @@
 
 ;; Performing the below should cause only the (ConceptNode "acceptance")
 ;; to be printed.
-; (cog-execute! do-things)
+; (TriggerLink do-things)

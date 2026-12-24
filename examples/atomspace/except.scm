@@ -4,13 +4,13 @@
 ; Code that is invoked by ExecutionOutputLink can be buggy; exceptions
 ; will be thrown. This exceptions can be caught and handled in scheme.
 ;
-; See `execute.scm` for more `cog-execute!` examples.
+; See `execute.scm` for more `TriggerLink` examples.
 ;
 
 (use-modules (opencog))
 
 ; First, just give it some broken junk.  See what happens.
-(cog-execute!
+(Trigger
    (ExecutionOutput
       (GroundedSchema "py:b0rk3n_junk")
       (List
@@ -22,7 +22,7 @@
 (catch
    #t
    (lambda ()
-      (cog-execute!
+      (Trigger
          (ExecutionOutput
             (GroundedSchema "py:b0rk3n_junk")
             (List
@@ -38,7 +38,7 @@
 
 ; Exception-producing code, but for mal-formed scheme.
 ;
-(cog-execute!
+(Trigger
    (ExecutionOutput
       (GroundedSchema "scm:(((((uber-badf")
       (List

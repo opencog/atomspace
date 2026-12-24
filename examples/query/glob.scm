@@ -62,8 +62,8 @@
 			(Concept "also"))))
 
 ;; Both of these patterns should "work as expected".
-; (cog-execute! glob-you)
-; (cog-execute! love-glob)
+; (TriggerLink glob-you)
+; (TriggerLink love-glob)
 
 ; -----------------------------------------------------------------
 ; Globs can be typed, just like variables:
@@ -87,7 +87,7 @@
 (ListLink (Concept "I") (Concept "love") (Number 42))
 
 ; This will find the match (Number 42); it will NOT match (Concept "you")
-; (cog-execute! love-type-glob)
+; (TriggerLink love-type-glob)
 
 ; -----------------------------------------------------------------
 ; Globs can have interval restriction
@@ -108,7 +108,7 @@
 
 ; This will find both (Number 42) and (Concept "like") but not anything else
 ; as they are not in the interval of zero to one
-; (cog-execute! love-interval-glob)
+; (TriggerLink love-interval-glob)
 
 ; -----------------------------------------------------------------
 ; Globs can have both type and interval restrictions by using TypeSetLink
@@ -131,7 +131,7 @@
 ; This will find only ConceptNodes, and the interval is zero to infinity
 ; so it should find both (Concept "like") and
 ; (Concept "teddy") (Concept "bear") (Concept "a") (Concept "lot")
-; (cog-execute! love-typeset-glob)
+; (TriggerLink love-typeset-glob)
 
 ; -----------------------------------------------------------------
 ; Slightly more complicated
@@ -186,4 +186,4 @@
 ; 3) $x = <none>
 ;    $y = (Concept "love")
 ;    $z = <none>
-; (cog-execute! love-three-globs)
+; (TriggerLink love-three-globs)

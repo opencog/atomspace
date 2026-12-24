@@ -125,7 +125,7 @@
 
 ; Run the pattern matcher. This matches both required clauses,
 ; and creates a set of all matching results.
-(cog-execute! make-semantic-triple)
+(Trigger make-semantic-triple)
 
 ; The following should have been printed:
 ;

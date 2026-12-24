@@ -76,7 +76,7 @@
 )
 
 ; This should return lists of words in each sentence.
-(cog-execute! get-parse-sentences)
+(Trigger get-parse-sentences)
 
 ; -----------
 ; Same as above, but extract the list of edges. This uses a GlobNode
@@ -98,7 +98,7 @@
 )
 
 ; This should return lists of edges in each sentence.
-(cog-execute! get-parse-edges)
+(Trigger get-parse-edges)
 
 ; -----------
 ; Same as above, but after extracting the list of edges, place them
@@ -162,7 +162,7 @@
 )
 
 ; This should return lists of edges in each sentence.
-(cog-execute! rewrite-parse-edges)
+(Trigger rewrite-parse-edges)
 
 ; -----------
 ; Same as above, but after extracting the list of edges, increment
@@ -205,7 +205,7 @@
 )
 
 ; This should return lists of updated counts.
-(cog-execute! increment-parse-edges)
+(Trigger increment-parse-edges)
 
 ; Verify that the count really was incremented.
 ;
@@ -219,12 +219,12 @@
 (cog-value e (Predicate "count"))
 
 ; Increment again.
-(cog-execute! increment-parse-edges)
+(Trigger increment-parse-edges)
 ; Verify that the count went up.
 (cog-value e (Predicate "count"))
 
 ; Increment again.
-(cog-execute! increment-parse-edges)
+(Trigger increment-parse-edges)
 ; Verify that the count went up.
 (cog-value e (Predicate "count"))
 

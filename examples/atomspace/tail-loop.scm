@@ -44,4 +44,4 @@
    ))
 
 ; This should print six times or so, maybe less, maybe more.
-(cog-execute! (DefinedPredicate "My tail-recursive loop"))
+(Trigger (DefinedPredicate "My tail-recursive loop"))

@@ -30,7 +30,7 @@
 		(Variable "$X")))
 
 ; Run it. Lo and Behold!
-(cog-execute! find-false)
+(Trigger find-false)
 
 ; --------------
 ; Create some goofy numbers
@@ -53,4 +53,4 @@
 				(Number 3)))
 		(Variable "$X")))
 
-(cog-execute! find-answer)
+(Trigger find-answer)

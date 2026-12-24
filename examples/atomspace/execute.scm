@@ -60,7 +60,7 @@
 ; return an atom, which is then printed.  This python function is
 ; expecting two arguments, which must be atoms. The ListLink provides
 ; the arguments: the two ConceptNodes are passed to `my_py_func`.
-(cog-execute!
+(Trigger
 	(ExecutionOutput
 		(GroundedSchema "py:my_py_func")
 		(List
@@ -77,7 +77,7 @@
 	(Concept "I'm returning this atom")
 )
 
-(cog-execute!
+(Trigger
 	(ExecutionOutput
 		(GroundedSchema "scm:my-scm-func")
 		(List
@@ -99,7 +99,7 @@
 				(Variable "$Y")
 				(Number 10)))))
 
-(cog-execute!
+(Trigger
 	(ExecutionOutput
 		(DefinedProcedure "x+y*10")
 		(List
@@ -109,7 +109,7 @@
 ; -------------------------------------------------------------
 ; Similar to the above, except that it skips using the DefineLink
 
-(cog-execute!
+(Trigger
 	(ExecutionOutput
 		(Lambda
 			(VariableList

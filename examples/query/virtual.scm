@@ -85,7 +85,7 @@
 )
 
 ; Perform the query.
-(cog-execute! phone-inversion)
+(Trigger phone-inversion)
 
 ; Display the count.
 cnt
@@ -113,7 +113,7 @@ cnt
 
 ; Reset the count and perform the query.
 (set! cnt 0)
-(cog-execute! pop-inversion)
+(Trigger pop-inversion)
 
 ; Display the count.
 cnt

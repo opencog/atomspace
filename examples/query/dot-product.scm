@@ -48,9 +48,9 @@
 			(count-of (Edge (Variable "$prop") (Concept "cat"))))))
 
 ; Dry run -- this should return a list of numbers 1,4,9,16,25
-(cog-execute! qdot-math)
+(Trigger qdot-math)
 
 ; Accumulate the numeric values: this should return 1+4+9+16+25 = 55.
-(cog-execute! (Accumulate qdot-math))
+(Trigger (Accumulate qdot-math))
 
 ; That's all folks! The End.

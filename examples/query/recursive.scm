@@ -29,13 +29,13 @@
 ; "vertebrate" into "that", and then checks to see if there is
 ; an InheritanceLink of this kind in the AtomSpace. Running this
 ; should return true.
-(cog-execute!
+(Trigger
 	(Evaluation
 		(Present (Inheritance (Variable "this") (Variable "that")))
 		(List (Concept "mammal") (Concept "vertebrate"))))
 
 ; We can check that "foobar" is not a vertebrate:
-(cog-execute!
+(Trigger
 	(Evaluation
 		(Present (Inheritance (Variable "this") (Variable "that")))
 		(List (Concept "foobar") (Concept "vertebrate"))))
@@ -44,7 +44,7 @@
 ; Here's what we cannot do, or rather, should not do: we should not
 ; attempt to run
 ;
-;    (cog-execute!
+;    (TriggerLink
 ;        (Present (Inheritance (Concept "foo") (Concept "vertebrate"))))
 ;
 ; because doing so would have the side-effect of inserting the
@@ -58,7 +58,7 @@
 ; being asked ("is something present in the AtomSpace?") from the
 ; specifics of what that question is being applied to.
 ;
-; When the cog-execute! runs, it substitutes (beta-reduces) the
+; When the TriggerLink runs, it substitutes (beta-reduces) the
 ; ConceptNodes into the VariableNodes, and then executes the result.
 ; The executation is done outside of the AtomSpace, so that it is not
 ; polluted with junk. (More complex queries use a scratch AtomSpace to
@@ -97,7 +97,7 @@
 		(Present (Inheritance (Variable "this") (Variable "that")))))
 
 ; Lets verify that this works as expected, that is, works as before:
-(cog-execute!
+(Trigger
 	(Evaluation
 		(DefinedPredicate "simple is-a relation")
 		(List (Concept "mammal") (Concept "vertebrate"))))
@@ -106,7 +106,7 @@
 ; stick the Lambda directly into place in the EvaluationLink. This
 ; is how the execution proceeds: the definition is expanded in place,
 ; and then the execution is run.
-(cog-execute!
+(Trigger
 	(Evaluation
 		(Lambda
 			(VariableList (Variable "this") (Variable "that"))
@@ -116,7 +116,7 @@
 ; ----------
 ; There is an explicit AbsentLink, as well. It's the opposite of the
 ; PresentLink.
-(cog-execute!
+(Trigger
 	(Evaluation
 		(Absent (Inheritance (Variable "this") (Variable "that")))
 		(List (Concept "foobar") (Concept "vertebrate"))))
@@ -124,7 +124,7 @@
 ; Of course, we could have said "not present"; the AbsentLink is not
 ; really needed for this demo; it is far more useful and powerful
 ; when it appears in patterns.
-(cog-execute!
+(Trigger
 	(Evaluation
 		(Not (Absent (Inheritance (Variable "this") (Variable "that"))))
 		(List (Concept "mammal") (Concept "vertebrate"))))
@@ -135,7 +135,7 @@
 ; middle is present in the AtomSpace. (If this seems opaque or
 ; confusing, please review the earlier demos that explain how searches
 ; are performed.)
-(cog-execute!
+(Trigger
 	(Satisfaction
 		(Present
 			(Inheritance (Concept "human") (Variable "middle"))
@@ -157,13 +157,13 @@
 
 ; This new predicate can be used exactly the same way as the earlier
 ; one.  All the intervening details have been hidden.
-(cog-execute!
+(Trigger
 	(Evaluation
 		(DefinedPredicate "grandparent relation")
 		(List (Concept "foobar") (Concept "vertebrate"))))
 
 ; We can check that it indeed "skips a step" correctly.
-(cog-execute!
+(Trigger
 	(Evaluation
 		(DefinedPredicate "grandparent relation")
 		(List (Concept "human") (Concept "vertebrate"))))
@@ -254,13 +254,13 @@
 							(List (Variable "middle") (Variable "that")))))))))
 
 ; Let's test it out. Does it work?
-(cog-execute!
+(Trigger
 	(Evaluation
 		(DefinedPredicate "recursive relation")
 		(List (Concept "Ben") (Concept "animal"))))
 
 ; We can also verify that Ben isn't foobar'ed.
-(cog-execute!
+(Trigger
 	(Evaluation
 		(DefinedPredicate "recursive relation")
 		(List (Concept "Ben") (Concept "foobar"))))
@@ -275,7 +275,7 @@
 ; (Earlier demos explain MeetLink; it is a variant of QueryLink. The
 ; name refers to a 'lattice meet'. It returns the set of all things
 ; that satisfy a list of predicates. Here, we have only one predicate.)
-(cog-execute!
+(Trigger
 	(Meet (TypedVariable (Variable "?inh") (Type 'Concept))
 		(Put
 			(DefinedPredicate "recursive relation")
@@ -290,7 +290,7 @@
 
 ; The earlier query should work as before: in just a few steps, we
 ; can discover that 'Ben' is-a 'animal'.
-(cog-execute!
+(Trigger
 	(Evaluation
 		(DefinedPredicate "recursive relation")
 		(List (Concept "Ben") (Concept "animal"))))
@@ -302,7 +302,7 @@
 ; throw an exception once this limit is reached. If you need a higher
 ; limit, or a true infinite loop, please open a bug report, and describe
 ; the use case in detail!
-(cog-execute!
+(Trigger
 	(Evaluation
 		(DefinedPredicate "recursive relation")
 		(List (Concept "Ben") (Concept "foobar"))))
@@ -314,7 +314,7 @@
 ; even Atoms. Of course, in this demo, it returns the same
 ; SimpleTruthValue as before, because that is what the PresentLink
 ; returns.
-(cog-execute!
+(Trigger
 	(ExecutionOutput
 		(Lambda
 			(VariableList (Variable "this") (Variable "that"))

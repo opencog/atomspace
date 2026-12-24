@@ -99,7 +99,7 @@
    (Predicate "weight_in_kg") (FloatValue 12.5))
 ;
 ; and then search for it:
-(cog-execute!
+(Trigger
    (Meet
       (TypedVariable (Variable "$dog_node") (Type 'ConceptNode))
       (And
@@ -117,7 +117,7 @@
 (Member (Concept "Fido the Dog") (Concept "things that have weight"))
 ;
 ; Then constrain the search:
-(cog-execute!
+(Trigger
    (Meet
       (TypedVariable (Variable "$dog_node") (Type 'ConceptNode))
       (And

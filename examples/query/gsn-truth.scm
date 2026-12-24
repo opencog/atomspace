@@ -79,9 +79,9 @@
 
 ;;;; Run the Pattern-Matcher by invoking any of the following.
 
-; (cog-execute! human)
-; (cog-execute! human-implies-animal)
-; (cog-execute! human-implies-animal-stv)
+; (TriggerLink human)
+; (TriggerLink human-implies-animal)
+; (TriggerLink human-implies-animal-stv)
 
 ;;;; Expected output for each case above:
 

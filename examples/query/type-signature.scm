@@ -27,7 +27,7 @@
 )
 
 ; Perform the search. Should return only the foo-inheritance.
-(cog-execute! get-foo)
+(Trigger get-foo)
 
 ; Define a search that should return the first two inheritance links.
 (define get-foobar
@@ -43,7 +43,7 @@
 )
 
 ; Perform the search. Should return both foo and bar-inheritance.
-(cog-execute! get-foobar)
+(Trigger get-foobar)
 
 ; =============================================================
 ; A more complex example
@@ -75,7 +75,7 @@
 						(Type "ConceptNode") (Type "ConceptNode")))))
 		(And (Variable "$x"))))
 
-(cog-execute! predicate-search)
+(Trigger predicate-search)
 
 ; =============================================================
 

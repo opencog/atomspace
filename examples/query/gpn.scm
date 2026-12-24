@@ -26,7 +26,7 @@
 	)
 )
 
-; The function can be invoked directly, using the cog-execute!
+; The function can be invoked directly, using the TriggerLink
 ; function. The below defines an Evaluation that, when executed,
 ; sometimes picks something, and sometimes doesn't.
 ;
@@ -36,7 +36,7 @@
 		(List (Concept "something"))))
 
 ; Try it!  run the following a few times:
-; (cog-execute! sometimes)
+; (TriggerLink sometimes)
 
 ; The pattern-matching requires some data in the AtomSpace to match
 ; against. So populate the AtomSpace with some data.
@@ -77,6 +77,6 @@
 
 ; Running the below multiple times will return different sets of
 ; selected logicians each time.
-(cog-execute! find-logicians)
-(cog-execute! find-logicians)
-(cog-execute! find-logicians)
+(Trigger find-logicians)
+(Trigger find-logicians)
+(Trigger find-logicians)

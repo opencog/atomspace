@@ -43,7 +43,7 @@
 
 ; This should return (Concept "baz") as that is the extracted value
 ; for the variable $x.
-(cog-execute! single)
+(Trigger single)
 
 (define single-set
 	(Filter
@@ -74,7 +74,7 @@
 ; Note that SetLinks are unordered links, and so the members of the
 ; set may be returned in a different order than in which they were
 ; specified as inputs.
-(cog-execute! single-set)
+(Trigger single-set)
 
 
 ; This example is like the above, except that a ListLink instead of
@@ -103,7 +103,7 @@
 ; This should return
 ;    (List (Concept "ah one") (Number 3) (Concept "ah two"))
 ; Note that the sequential order of the original list is preserved.
-(cog-execute! single-list)
+(Trigger single-list)
 
 
 ; Same as above, except that a type constraint is applied.
@@ -137,7 +137,7 @@
 ; (SetLink (ConceptNode "ah one") (ConceptNode "ah two"))
 ; Note that the NumberNode is no longer included in the result
 ; of the map.
-(cog-execute! single-type)
+(Trigger single-type)
 
 
 ; The type checking that can be performed during mapping can be
@@ -186,7 +186,7 @@
 ;          (ListLink (Concept "bar") (Concept "ah two")))
 ;    )
 ;
-(cog-execute! single-signature)
+(Trigger single-signature)
 
 ; All of the previous examples demonstrated matching to a single
 ; variable. The below demonstrates matching to two variables, one of
@@ -230,7 +230,7 @@
 ; the second, of course).  Without the ListLink, we would not know which
 ; was which.
 ;
-(cog-execute! double-num-set)
+(Trigger double-num-set)
 
 ; Same as above, except the variables are typed differently, and
 ; sometimes, we expect two answers, not one.
@@ -263,7 +263,7 @@
 ;       (ListLink (Concept "bar") (Concept "ah one"))
 ;       (ListLink (Concept "bar") (Concept "ah two")))
 ;
-(cog-execute! double-con-set)
+(Trigger double-con-set)
 
 ; Finally, an example that shows actual mapping taking place!
 ; This is a variant of the example immediately above, except that,
@@ -318,7 +318,7 @@
 ;          (ListLink (ConceptNode "ah two") (ConceptNode "bar")))
 ;    )
 ;
-(cog-execute! imply-map)
+(Trigger imply-map)
 
 (define summation
 	(Filter
@@ -345,10 +345,10 @@
 
 ; This example is currently broken, because lazy evaluation does not
 ; work!
-(cog-execute! summation)
+(Trigger summation)
 
 ; Another (as yet unimplemented) design choice would be to use
 ; AccumulateLink. But this also is currently unsupported (because
 ; its not clear if Accumulate should act in parallel on Link contents,
 ; or if it should accumulate everything in the Link.)
-; (cog-execute! (Accumulate summation))
+; (TriggerLink (Accumulate summation))

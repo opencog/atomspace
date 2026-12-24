@@ -28,7 +28,7 @@
 
 ; Actually run it - this should return TrueTV i.e. `#t`
 ; because the SatisfactionLink is satisfiable.
-(cog-execute! satlink)
+(Trigger satlink)
 
 ; Fine, but can we know what variable grounding resulted in the
 ; satisfaction? Sure! In several different ways.
@@ -43,7 +43,7 @@
 				(Concept "funny")
 				(Variable "$x")))))
 
-(cog-execute! gnd-sat)
+(Trigger gnd-sat)
 
 ; Above returns the same TruthValue as before. The grounding for
 ; Variable $x is attached to the Anchor with a MemberLink:
@@ -64,7 +64,7 @@
 				(Concept "funny")
 				(Variable "$x")))))
 
-(cog-execute! gnd-decl-sat)
+(Trigger gnd-decl-sat)
 (cog-incoming-by-type anchr 'Member)
 
 ; If there is more than one variable, then the order in which
@@ -81,7 +81,7 @@
 				(Concept "funny")
 				(Variable "$x")))))
 
-(cog-execute! gnd2-sat)
+(Trigger gnd2-sat)
 (cog-incoming-by-type anchr 'Member)
 
 (define gnd2-get
@@ -95,4 +95,4 @@
 				(Concept "funny")
 				(Variable "$x")))))
 
-(cog-execute! gnd2-get)
+(Trigger gnd2-get)

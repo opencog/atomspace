@@ -18,9 +18,9 @@
 ; being deduced on the fly. They allow facts to be asserted and retracted,
 ; even though their specific present form is not yet known.
 ;
-; The `cog-execute!` function is the primary driver for affecting state
+; The `TriggerLink` function is the primary driver for affecting state
 ; change. Every time it is called, the state of the AtomSpace will
-; (usually) change. The `cog-execute!` forces a single time-step of
+; (usually) change. The `TriggerLink` forces a single time-step of
 ; an Atomese knowledgebase into it's next form.  In this sense, the
 ; knowledgebase is a dynamical system. It is not just a static
 ; collection of facts. It is also a collection of rules that determine
@@ -69,7 +69,7 @@
 (show-eval-links)
 
 ; Now, actually create the Edge.
-(cog-execute! to-be-added)
+(Trigger to-be-added)
 
 ; Take a look again:
 (show-eval-links)
@@ -81,9 +81,9 @@
 (define get-property
 	(Meet (Edge (Predicate "some property") (Variable "$x"))))
 
-; The cog-execute! function will return the UnisetValue of all atoms that
+; The TriggerLink function will return the UnisetValue of all atoms that
 ; the MeetLink finds.
-(cog-execute! get-property)
+(Trigger get-property)
 
 ; The PutLink below causes the PutLink above to be un-done.
 ; It explicitly specifies the same parts as were specified before,
@@ -103,23 +103,23 @@
 		(ListLink (Concept "thing A") (Concept "B-dom-ness"))))
 
 ; Force its removal.
-(cog-execute! remove-thing-ab)
+(Trigger remove-thing-ab)
 
 ; Look for it; it should be absent.
-(cog-execute! get-property)
+(Trigger get-property)
 ; Double-check it's absence.
 (show-eval-links)
 
 ; Add it back in:
-(cog-execute! to-be-added)
-(cog-execute! get-property)
+(Trigger to-be-added)
+(Trigger get-property)
 
 ; ... and so on. We can now continue to remove it and add it
 ; back in repeatedly.
-(cog-execute! remove-thing-ab)
-(cog-execute! get-property)
-(cog-execute! to-be-added)
-(cog-execute! get-property)
+(Trigger remove-thing-ab)
+(Trigger get-property)
+(Trigger to-be-added)
+(Trigger get-property)
 
 
 ; It is also useful to generically remove any atom matching
@@ -141,21 +141,21 @@
 				(VariableNode "$x")))))
 
 ; Now, remove the Edge
-(cog-execute! remove-some-property)
-(cog-execute! get-property)
+(Trigger remove-some-property)
+(Trigger get-property)
 
 ; We can now add and remove over and over:
-(cog-execute! to-be-added)
-(cog-execute! get-property)
+(Trigger to-be-added)
+(Trigger get-property)
 
-(cog-execute! remove-some-property)
-(cog-execute! get-property)
+(Trigger remove-some-property)
+(Trigger get-property)
 
 ; And do it again, for good luck:
-(cog-execute! to-be-added)
-(cog-execute! get-property)
-(cog-execute! remove-some-property)
-(cog-execute! get-property)
+(Trigger to-be-added)
+(Trigger get-property)
+(Trigger remove-some-property)
+(Trigger get-property)
 
 
 ; ------------------------------------------------
@@ -188,7 +188,7 @@
 			(PredicateNode "some property")
 			(VariableNode "$x"))))
 
-(cog-execute! get-state)
+(Trigger get-state)
 
 (StateLink
 	(PredicateNode "some property")
@@ -196,7 +196,7 @@
 		(ConceptNode "thing A")
 		(ConceptNode "The V alternative")))
 
-(cog-execute! get-state)
+(Trigger get-state)
 
 (StateLink
 	(PredicateNode "some property")
@@ -204,7 +204,7 @@
 		(ConceptNode "thing A")
 		(ConceptNode "first alternative again")))
 
-(cog-execute! get-state)
+(Trigger get-state)
 
 ; ... and so on, ad infinitum
 ; ------------------------------------------------

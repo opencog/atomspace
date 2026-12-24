@@ -48,7 +48,7 @@
 
 ; Actually run it - this should return all of the results, wrapped
 ; in a LinkValue.
-(cog-execute! query)
+(Trigger query)
 
 ; Take a look at the incoming set of the anchor point, and verify
 ; that the expected content is there.
@@ -79,7 +79,7 @@
 	))
 
 ; Run the query. See what happens.
-(cog-execute! absurd)
+(Trigger absurd)
 
 ; Verify that the old anchor point has been vacated, as expected.
 (cog-incoming-set (Anchor "*-query results-*"))
@@ -122,10 +122,10 @@
 	))
 
 ; Run it. Verify that it works.
-(cog-execute! output)
+(Trigger output)
 
 ; Run it a second time, verify that all inputs have been consumed.
-(cog-execute! output)
+(Trigger output)
 
 ; Double-check that inputs have been consumed, by looking at the anchor
 ; point.
@@ -187,4 +187,4 @@
 ; Run the multi-threaded pipeline. This should print some fairly verbose
 ; messages, which hopefully makes clear what is going on.
 ;
-; (cog-execute! threads)
+; (TriggerLink threads)

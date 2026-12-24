@@ -56,7 +56,7 @@
 
 ; Call the above-defined factorial function, computing the
 ; factorial of five. Should return 120.
-; (cog-execute! (ExecutionOutput (DefinedProcedure "factorial") (Number 5)))
+; (TriggerLink (ExecutionOutput (DefinedProcedure "factorial") (Number 5)))
 ;
 #! ----------
 How fast is this? Well, its slowwwww, but still, you can find out:
@@ -67,7 +67,7 @@ Intel Celeron laptop.
 (define start (get-internal-real-time))
 (for-each
 	(lambda (x)
-		(cog-execute! (ExecutionOutput (DefinedProcedure "factorial") (Number 100))))
+		(Trigger (ExecutionOutput (DefinedProcedure "factorial") (Number 100))))
 	(iota nrep))
 (define end (get-internal-real-time))
 

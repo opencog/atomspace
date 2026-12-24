@@ -70,7 +70,7 @@
 				(List (Variable "$x")))
 		)))
 
-(cog-execute! empty-sequence)
+(Trigger empty-sequence)
 
 ; ------------------------------------------------------
 ;; This variant uses a MeetLink to fetch the room-state from the
@@ -106,7 +106,7 @@
 				(List))  ; zero arguments passed to function
 		)))
 
-(cog-execute! get-empty-seq)
+(Trigger get-empty-seq)
 
 ; ------------------------------------------------------
 ;; This variant uses the traditional QueryLink format to trigger
@@ -136,6 +136,6 @@
 				(List (Variable "$x")))
 		))
 
-(cog-execute! bind-empty)
+(Trigger bind-empty)
 
 ; ------------------------------------------------------

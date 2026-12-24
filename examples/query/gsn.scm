@@ -27,7 +27,7 @@
 ;; with the list of atoms in the ListLink being the arguments to the
 ;; function. To execute, do this:
 ;;
-;;    (cog-execute! say-hello-to-linas)
+;;    (TriggerLink say-hello-to-linas)
 ;;
 ;; The number of atoms in the ListLink should correspond to the number
 ;; of arguments of the called function. Failure for the two to
@@ -73,4 +73,4 @@
 ;; The below should cause two hello messages to be printed, when
 ;; it is run.
 ;;
-(cog-execute! find-humans)
+(Trigger find-humans)

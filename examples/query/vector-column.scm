@@ -44,7 +44,7 @@
 (FloatColumn numli)
 
 ; It doesn't become a column until executed:
-(define numvec (cog-execute! (FloatColumn numli)))
+(define numvec (Trigger (FloatColumn numli)))
 
 ; Print it out:
 (format #t "A vector of floating point numbers: ~A\n" numvec)
@@ -88,7 +88,7 @@
 	(FloatColumn (ValueOf (Anchor "heavy") (Predicate "weight"))))
 
 ; Execute the above, and print the result.
-(define flovec (cog-execute! flocol))
+(define flovec (Trigger flocol))
 (format #t "The float vector is: ~A\n" flovec)
 
 ; ------------------------------------------------------------
@@ -130,14 +130,14 @@
 		(Present (Variable "$word"))))
 
 ; Run it.
-(cog-execute! item-query)
+(Trigger item-query)
 
 ; The result is cached under the query itself, using the query as the
 ; key. You can get it manually:
 (cog-value item-query item-query)
 
 ; Or you can get it automatically:
-(cog-execute! (ValueOf item-query item-query))
+(Trigger (ValueOf item-query item-query))
 
 ; Automatically is preferred.
 ; -------
@@ -166,7 +166,7 @@
 		(ValueOf item-query item-query)))
 
 ; Anyway, lets run it.
-(cog-execute! tag-items-randomly)
+(Trigger tag-items-randomly)
 
 ; Verify, by hand, that items got tagged.
 ; List all keys:
@@ -177,7 +177,7 @@
 
 (format #t "The item ~A has a weight of ~A\n"
 	(Item "leg")
-	(cog-execute! (ValueOf (Item "leg") (Predicate "i-weight"))))
+	(Trigger (ValueOf (Item "leg") (Predicate "i-weight"))))
 
 ; Looks random to me.
 
@@ -202,10 +202,10 @@
 		(Edge (Predicate "word-pair")
 			(List (Variable "$left-word") (Variable "$right-word")))))
 
-(cog-execute! matrix-of-pairs)
+(Trigger matrix-of-pairs)
 
 ; As before, you can verify that the result is cached.
-(cog-execute! (ValueOf matrix-of-pairs matrix-of-pairs))
+(Trigger (ValueOf matrix-of-pairs matrix-of-pairs))
 
 ; -------
 ; Paste a bunch of random numbers onto the edges.
@@ -218,7 +218,7 @@
 				(StreamValueOf (Anchor "heavy") (Predicate "randgen"))))
 		(ValueOf matrix-of-pairs matrix-of-pairs)))
 
-(cog-execute! tag-pairs-randomly)
+(Trigger tag-pairs-randomly)
 ; ------------------------------------------------------------
 ; ------------------------------------------------------------
 ; ------------------------------------------------------------
@@ -234,7 +234,7 @@
 				(FloatValueOf (Variable "$edge") (Predicate "weight")))
 			(ValueOf matrix-of-pairs matrix-of-pairs))))
 
-(define edge-vec (cog-execute! edge-weights))
+(define edge-vec (Trigger edge-weights))
 (format #t "Vector of edge weights: ~A\n" edge-vec)
 
 ; Pause for a moment to think about what was achieved here. Some random
@@ -258,7 +258,7 @@
 				(FloatValueOf (Variable "$left-word") (Predicate "i-weight")))
 			(ValueOf matrix-of-pairs matrix-of-pairs))))
 
-(define left-vec (cog-execute! left-word-weights))
+(define left-vec (Trigger left-word-weights))
 (format #t "Vector of left-word weights: ~A\n" left-vec)
 
 ; -------
@@ -273,7 +273,7 @@
 				(FloatValueOf (Variable "$right-word") (Predicate "i-weight")))
 			(ValueOf matrix-of-pairs matrix-of-pairs))))
 
-(define right-vec (cog-execute! right-word-weights))
+(define right-vec (Trigger right-word-weights))
 (format #t "Vector of right-word weights: ~A\n" right-vec)
 
 ; -------
@@ -287,7 +287,7 @@
 ;
 ; SexprColumn creates a StringValue of s-expressions for everything
 ; given to it. Its just a printer. Note the escaped quotes.
-(cog-execute! (SexprColumn (ValueOf matrix-of-pairs matrix-of-pairs)))
+(Trigger (SexprColumn (ValueOf matrix-of-pairs matrix-of-pairs)))
 
 ; -------
 ; Now put it all together. A set of four aligned columns:
@@ -300,7 +300,7 @@
 		right-word-weights))
 
 ; Execute this monster.
-(cog-execute! four-column-set)
+(Trigger four-column-set)
 
 ; Again: Pause to consider what was done. Some random graph of data got
 ; a 2D slice taken cout of it. This slice is a very sparse incidence
@@ -350,7 +350,7 @@
 					(Log2 edge-weight))))
 		(ValueOf matrix-of-pairs matrix-of-pairs)))
 
-(cog-execute! tag-pairs-w-stats)
+(Trigger tag-pairs-w-stats)
 
 ; -------
 ; The above populated the edges with some stats. Grab the third
@@ -375,7 +375,7 @@
 		(ValueOf matrix-of-pairs matrix-of-pairs))))
 
 (define log2-p (grab-column 2))
-(define log2-pvec (cog-execute! log2-p))
+(define log2-pvec (Trigger log2-p))
 (format #t "Log2 Probabilities: ~A\n" log2-pvec)
 
 ; ------------------------------------------------------------
