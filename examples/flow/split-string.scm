@@ -34,13 +34,12 @@
 (Trigger (Split (Name "string source")))
 
 ; -------------------------------------------------------------
-; Splitting a Node.  The name of a Node is split, and the parts are
-; returned as Nodes of the same type.
+; Splitting Nodes.  Node names are always scalars; they can never be
+; vectors. Thus, the result cannot be a "Node vector"; instead, a
+; LinkValue of the same Node type is returned.
 
-(define splatter
-	(Split (Concept "  this  \t\t   is  a  test  and so  \r\n\t  is this  ")))
+(set-input (Concept "a phrase describing a concept"))
 
-(define parts (Trigger splatter))
-(format #t "Node split: ~A" parts)
+(Trigger (Split (Name "string source")))
 
 ; ----------------- That's all, Folks! The End! -----------------
