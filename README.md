@@ -364,6 +364,7 @@ stellar-redshift analysis tools. The software for these systems are
 written by humans, applying conventional software development
 methodologies, using conventional programming languages, designed to
 make it easy for the human software engineer to perform their task.
+(*Update 2026: Of course, the present day LLMs put a lie to all of this.*)
 
 What if, instead, we ask: what would it take to make it easy for
 algorithmic systems to automatically explore and extract structure? To
@@ -474,6 +475,22 @@ flow and change. See the blog entry
 [value flows](https://blog.opencog.org/2020/04/08/value-flows/) as
 well as [Atom](https://wiki.opencog.org/w/Atom) and
 [Value](https://wiki.opencog.org/w/Value).
+
+### Process and Flow Networks in Atomese
+There are hundreds of different Atom Types defined for the AtomSpace.
+This includes types such as PlusLink which can add numbers, CondLink,
+which can do conditional execution, and so on. These can be combined
+to specify programs in a declarative fashion.
+
+Such declarative programs, written in Atomese, are intended for
+specifying processing pipelines. Think, perhaps, of electrical
+circuits: the Atomese pipelines define how data (Values) will flow.
+Once everything is connected up and set in motion, data streams
+can flow indefinitely.
+
+That is to say, Atomese programs are neither procedural nor functional;
+they are flow-oriented or process-oriented. Atomese programs specify
+processs networks.
 
 ### More info
 The primary documentation for the atomspace and Atomese is here:
