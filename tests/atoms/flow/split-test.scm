@@ -26,14 +26,8 @@
 
 (define expected
 	(LinkValue
-		(StringValue "this")
-		(StringValue "is")
-		(StringValue "a")
-		(StringValue "test")
-		(StringValue "and")
-		(StringValue "so")
-		(StringValue "is")
-		(StringValue "this")))
+		(StringValue "this" "is" "a" "test")
+		(StringValue "and" "so" "is" "this")))
 
 (test-assert "word-list" (equal? words expected))
 
@@ -47,6 +41,21 @@
 (format #t "Excess whitespace words: ~A" words)
 
 (test-assert "eat-list" (equal? words expected))
+
+; -------------------------------------------------------------
+; Scalar input: a StringValue with a single component splits to a
+; bare StringValue of the parts, with no LinkValue wrapper.
+
+(cog-set-value! (Anchor "rock") (Predicate "blab")
+	(StringValue "this is a test"))
+
+(define words (Trigger splitter))
+(format #t "Scalar split: ~A" words)
+
+(define expected
+	(StringValue "this" "is" "a" "test"))
+
+(test-assert "scalar-list" (equal? words expected))
 
 ; -------------------------------------------------------------
 ; Like above, but for a node

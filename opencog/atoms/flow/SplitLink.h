@@ -23,6 +23,8 @@
 #ifndef _OPENCOG_SPLIT_LINK_H
 #define _OPENCOG_SPLIT_LINK_H
 
+#include <string>
+#include <vector>
 #include <opencog/atoms/flow/CollectionOfLink.h>
 
 namespace opencog
@@ -32,7 +34,11 @@ namespace opencog
  */
 
 /// The SplitLink splits StringValues (or Node names) according
-/// to whitespace, returning a LinkValue of the split name(s).
+/// to whitespace. A StringValue holding several strings is split
+/// "in batch": each component is split independently, and the parts
+/// are returned as a LinkValue holding one StringValue per component.
+/// A single-component StringValue is a scalar split: the parts are
+/// returned as a bare StringValue, with no LinkValue wrapper.
 ///
 class SplitLink : public CollectionOfLink
 {
@@ -41,6 +47,9 @@ protected:
 
 	virtual ValuePtr rewrap_h(AtomSpace*, const Handle&);
 	virtual ValuePtr rewrap_v(AtomSpace*, const ValuePtr&);
+
+	/// Split one string on the separator characters, returning the parts.
+	std::vector<std::string> split_whitespace(const std::string&) const;
 
 public:
 	SplitLink(HandleSeq&&, Type = SPLIT_LINK);

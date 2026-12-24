@@ -52,6 +52,32 @@ SplitLink::SplitLink(HandleSeq&& oset, Type t)
 
 // ---------------------------------------------------------------
 
+/// Split one string on the separator characters, returning the parts.
+std::vector<std::string> SplitLink::split_whitespace(const std::string& text) const
+{
+	std::vector<std::string> parts;
+	size_t pos = 0;
+	while (true) {
+		size_t prev = pos;
+		pos = text.find_first_of(_sep, pos);
+		if (0 < pos - prev)
+		{
+			const std::string subby(text.substr(prev, pos - prev));
+			// The length check matters: when the string ends in a
+			// separator, the final iteration has pos==npos and prev at
+			// the end, so substr() yields an empty run that must not be
+			// emitted.
+			if (0 < subby.length())
+				parts.emplace_back(subby);
+		}
+		if (std::string::npos == pos) break;
+		pos++;
+	}
+	return parts;
+}
+
+// ---------------------------------------------------------------
+
 ValuePtr SplitLink::rewrap_h(AtomSpace* as, const Handle& base)
 {
 	// We could flatten lists of Nodes, and then tokenize those,
@@ -62,20 +88,8 @@ ValuePtr SplitLink::rewrap_h(AtomSpace* as, const Handle& base)
 	Type ntype = base->get_type();
 	HandleSeq hsq;
 
-	const std::string& name = base->get_name();
-	size_t pos = 0;
-	while (true) {
-		size_t prev = pos;
-		pos = name.find_first_of(_sep, pos);
-		if (0 < pos-prev)
-		{
-			const std::string& subby(name.substr(prev, pos-prev));
-			if (0 < subby.length())
-				hsq.emplace_back(as->add_node(ntype, std::string(subby)));
-		}
-		if (name.npos == pos) break;
-		pos++;
-	}
+	for (const std::string& part : split_whitespace(base->get_name()))
+		hsq.emplace_back(as->add_node(ntype, std::string(part)));
 
 	if (_out_is_link)
 		return as->add_link(_out_type, std::move(hsq));
@@ -104,26 +118,21 @@ ValuePtr SplitLink::rewrap_v(AtomSpace* as, const ValuePtr& vp)
 		throw RuntimeException(TRACE_INFO,
 			"Expecting StringValue, got %s", vp->to_string().c_str());
 
-	ValueSeq vsq;
-
-	// StringValues hold vectors of strings.
+	// StringValues hold vectors of strings.  Batch splitting: each
+	// component of the input is split independently.
 	StringValuePtr svp(StringValueCast(vp));
-	for (const std::string& name : svp->value())
-	{
-		size_t pos = 0;
-		while (true) {
-			size_t prev = pos;
-			pos = name.find_first_of(_sep, pos);
-			if (0 < pos-prev)
-			{
-				const std::string& subby(name.substr(prev, pos-prev));
-				if (0 < subby.length())
-					vsq.emplace_back(createStringValue(subby));
-			}
-			if (name.npos == pos) break;
-			pos++;
-		}
-	}
+	const std::vector<std::string>& comps = svp->value();
+
+	ValueSeq vsq;
+	for (const std::string& comp : comps)
+		vsq.push_back(createStringValue(split_whitespace(comp)));
+
+	// A single input component is a scalar split: return the bare
+	// StringValue of the parts, with no LinkValue wrapper.  Several
+	// components return a LinkValue holding one StringValue per
+	// component.
+	if (1 == vsq.size())
+		return vsq[0];
 
 	return valueserver().create(_out_type, std::move(vsq));
 }
