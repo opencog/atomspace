@@ -21,7 +21,7 @@
 (define splitter
 	(Split (ValueOf (Anchor "rock") (Predicate "blab"))))
 
-(define words (cog-execute! splitter))
+(define words (Trigger splitter))
 (format #t "Split into words: ~A" words)
 
 (define expected
@@ -43,7 +43,7 @@
 (cog-set-value! (Anchor "rock") (Predicate "blab")
 	(StringValue "  this  \t\t   is  a  test  " " and so  \r\n\t  is this  "))
 
-(define words (cog-execute! splitter))
+(define words (Trigger splitter))
 (format #t "Excess whitespace words: ~A" words)
 
 (test-assert "eat-list" (equal? words expected))
@@ -54,7 +54,7 @@
 (define splatter
 	(Split (Concept "  this  \t\t   is  a  test  and so  \r\n\t  is this  ")))
 
-(define words (cog-execute! splatter))
+(define words (Trigger splatter))
 (format #t "Splatter into words: ~A" words)
 
 (define expected
@@ -78,7 +78,7 @@
 		(Type 'ListLink)
 		(Concept "  this  \t\t   is  a  test  and so  \r\n\t  is this  ")))
 
-(define words (cog-execute! splutter))
+(define words (Trigger splutter))
 (format #t "Splutter into words: ~A" words)
 
 (define expected
