@@ -37,6 +37,12 @@ namespace opencog
  * Base class for containers that compare Values held in the container.
  * The relation is assumed to be binary (e.g. Equal, LessThan, etc.) and
  * is sepcified in Atomese.
+ *
+ * Threading: compare() uses per-object shared state (the shims and the
+ * scratch space), so evaluations must be serialized: either one thread
+ * drives the container, or the evaluation runs under a lock. SortedValue
+ * gets this for free: its comparison runs inside concurrent_set::insert,
+ * which holds the set's mutex.
  */
 class RelationalValue
 	: public UnisetValue

@@ -57,10 +57,17 @@ namespace opencog
  * than the O(number-of-buckets) scan that EquivalenceValue performs.
  *
  * Usage patterns are as for generic ContainerValues: items may be
- * added at any time; it is thread safe. The container is created open,
- * and items can be added up until it is closed. Buckets are streamed
- * out with remove(); each bucket is delivered complete when the
- * container (or its end-of-stream marker) has closed it.
+ * added at any time. The container is created open, and items can be
+ * added up until it is closed. Buckets are streamed out with remove();
+ * each bucket is delivered complete when the container (or its
+ * end-of-stream marker) has closed it.
+ *
+ * Threading: add() must be called from a single thread, or otherwise
+ * serialized: key evaluation uses per-object shared state (the shim
+ * and the scratch space), so concurrent add() calls would interleave
+ * and can compute wrong keys. The container itself is thread-safe:
+ * the buckets live in a concurrent_map, and remove() and the other
+ * readers may run concurrently with the producer.
  */
 class GroupByValue
 	: public UnisetValue

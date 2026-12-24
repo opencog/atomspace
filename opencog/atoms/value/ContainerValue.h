@@ -39,6 +39,9 @@ namespace opencog
  * added to the container (possibly from multiple threads) and are
  * removed by consumers (possibly in other threads.)
  *
+ * Note, however, that subclasses which evaluate during add() may
+ * require a single producer; see their documentation.
+ *
  * It provides a uniform API for all such containers, i.e. both queues
  * and sets, for code that wants to handle either type (e.g. for
  * queries.) The add() method will append to the end of a queue,

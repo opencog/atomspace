@@ -37,6 +37,9 @@ namespace opencog
 /**
  * FutureStream will eexecute the stored list of Atoms, to obtain
  * a fresh list of Values, every time it is queried for data.
+ *
+ * Threading: update() uses the per-object cached scratch space, so
+ * queries that trigger it must not run concurrently.
  */
 class FutureStream
 	: public LinkValue
