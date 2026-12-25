@@ -40,6 +40,8 @@ JsonSplitLink::JsonSplitLink(HandleSeq&& oset, Type t)
 			"Expecting a JsonSplitLink, got %s", tname.c_str());
 	}
 
+	CollectionOfLink::check_args();
+
 	if (not _have_typespec)
 	{
 		_out_type = LINK_VALUE;

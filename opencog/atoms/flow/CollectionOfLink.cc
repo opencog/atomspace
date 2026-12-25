@@ -45,6 +45,28 @@ CollectionOfLink::CollectionOfLink(HandleSeq&& oset, Type t)
 	_have_typespec = false;
 
 	check_typespec();
+
+	if (COLLECTION_OF_LINK != _type) return;
+	check_args();
+}
+
+void CollectionOfLink::check_args(void)
+{
+	// If there are more than two args, we don't know what that means.
+	if (_have_typespec)
+	{
+		if (2 != _outgoing.size())
+			throw InvalidParamException(TRACE_INFO,
+				"Expecting first arg to be a type, got %s",
+					to_string().c_str());
+	}
+	else
+	{
+		if (1 != _outgoing.size())
+			throw InvalidParamException(TRACE_INFO,
+				"Expecting one or two args, got %s",
+					to_string().c_str());
+	}
 }
 
 // ---------------------------------------------------------------
@@ -52,29 +74,23 @@ CollectionOfLink::CollectionOfLink(HandleSeq&& oset, Type t)
 /// Check for valid form
 void CollectionOfLink::check_typespec(void)
 {
+	if (0 == _outgoing.size())
+		return;
+
 	if (1 == _outgoing.size())
 	{
 		_have_typespec = false;
 		return;
 	}
 
-	// If there are two args, then the first one specifies the
-	// output type.
-	if (2 != _outgoing.size())
-		throw InvalidParamException(TRACE_INFO,
-			"Expecting one or two args, got %s",
-				to_string().c_str());
-
-	_have_typespec = true;
-
 	// FIXME: _outoging[0] could be executable, in which case
 	// is should be executed, first. But I'm lazy. Also:
 	// instead of being a simple type, the output could be
 	// a complicated signature. Again, I'm lazy.
 	if (not _outgoing[0]->is_type(TYPE_NODE))
-		throw InvalidParamException(TRACE_INFO,
-			"Expecting first arg to be a type, got %s",
-				to_string().c_str());
+		return;
+
+	_have_typespec = true;
 	_out_type = TypeNodeCast(_outgoing[0])->get_kind();
 
 	_out_is_link = nameserver().isLink(_out_type);

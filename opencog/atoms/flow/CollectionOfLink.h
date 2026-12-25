@@ -54,6 +54,7 @@ protected:
 	bool _have_typespec;
 
 	void check_typespec(void);
+	void check_args(void);
 
 	virtual ValuePtr rewrap_h(AtomSpace*, const Handle&);
 	virtual ValuePtr rewrap_v(AtomSpace*, const ValuePtr&);
