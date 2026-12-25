@@ -70,10 +70,11 @@ SplitLink::SplitLink(HandleSeq&& oset, Type t)
 // ---------------------------------------------------------------
 
 /// Resolve the delimiter argument into the list of delimiters.
-/// A Node's name is a single delimiter. Otherwise the arg is
-/// executed; a StringValue gives the delimiters, one per component.
-/// (A Value cannot sit inside a Link, so StringValue delimiters are
-/// typically fetched with ValueOf.)
+/// A Node's name is a single delimiter. A List or Set of Nodes gives
+/// one delimiter per Node. Otherwise the arg is executed; a
+/// StringValue gives the delimiters, one per component. (A Value
+/// cannot sit inside a Link, so StringValue delimiters are typically
+/// fetched with ValueOf.)
 std::vector<std::string> SplitLink::resolve_delims(AtomSpace* as, bool silent) const
 {
 	if (nullptr == _hdelim)
@@ -88,10 +89,20 @@ std::vector<std::string> SplitLink::resolve_delims(AtomSpace* as, bool silent) c
 		return delims;
 	}
 
+	// A List or Set of Nodes supplies one delimiter per Node.
+	if (nameserver().isA(dh->get_type(), LIST_LINK) or
+	    nameserver().isA(dh->get_type(), SET_LINK))
+	{
+		for (const Handle& dhm : dh->getOutgoingSet())
+			delims.emplace_back(dhm->get_name());
+		return delims;
+	}
+
 	if (not dh->is_executable())
 		throw RuntimeException(TRACE_INFO,
-			"SplitLink: the delimiter must be a Node, or must produce "
-			"a StringValue, got %s", dh->to_string().c_str());
+			"SplitLink: the delimiter must be a Node, a List or Set of "
+			"Nodes, or must produce a StringValue, got %s",
+			dh->to_string().c_str());
 
 	ValuePtr vp = dh->execute(as, silent);
 	if (nullptr == vp)

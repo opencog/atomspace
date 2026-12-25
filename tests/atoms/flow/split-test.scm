@@ -184,6 +184,31 @@
 	(equal? parts (ListLink (Concept "a") (Concept "b") (Concept "c"))))
 
 ; -------------------------------------------------------------
+; Delimiters as a List of Nodes: each Node's name is a delimiter.
+
+(define list-splitter
+	(Split (Concept "1a2sd3f4") (List (Node "a") (Node "sd") (Node "f"))))
+
+(define parts (Trigger list-splitter))
+(format #t "List-delimiter split: ~A" parts)
+
+(test-assert "list-delim"
+	(equal? parts (LinkValue (Concept "1") (Concept "2") (Concept "3") (Concept "4"))))
+
+; -------------------------------------------------------------
+; Delimiters as a Set of Nodes: same as a List; a Set is unordered,
+; but the split does not depend on the order of the delimiters.
+
+(define set-splitter
+	(Split (Concept "1a2sd3f4") (Set (Node "a") (Node "sd") (Node "f"))))
+
+(define parts (Trigger set-splitter))
+(format #t "Set-delimiter split: ~A" parts)
+
+(test-assert "set-delim"
+	(equal? parts (LinkValue (Concept "1") (Concept "2") (Concept "3") (Concept "4"))))
+
+; -------------------------------------------------------------
 (test-end tname)
 
 (opencog-test-end)
