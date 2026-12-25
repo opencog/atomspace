@@ -104,6 +104,86 @@
 (test-assert "splutter-list" (equal? words expected))
 
 ; -------------------------------------------------------------
+; Splitting on a delimiter: the delimiter is the name of the second
+; arg. It is matched as a substring, so "is" is found both inside
+; "this" and as a standalone word; both occurrences are consumed,
+; and the whitespace between them is kept. (This is Example F of
+; the Split directive language plan.)
+
+(define delim-splitter
+	(Split (Concept "this is a test") (Concept "is")))
+
+(define parts (Trigger delim-splitter))
+(format #t "Delimiter split: ~A" parts)
+
+(test-assert "delim-list"
+	(equal? parts (LinkValue (Concept "th") (Concept " ") (Concept " a test"))))
+
+; -------------------------------------------------------------
+; Several delimiters: a StringValue with several components gives
+; several distinct delimiters, and the string splits wherever any
+; of them occurs. A Value cannot sit inside a Link, so the
+; StringValue is fetched with ValueOf.
+
+(cog-set-value! (Anchor "rock") (Predicate "delims")
+	(StringValue "a" "sd" "f"))
+
+(define multi-splitter
+	(Split (Concept "1a2sd3f4") (ValueOf (Anchor "rock") (Predicate "delims"))))
+
+(define parts (Trigger multi-splitter))
+(format #t "Multi-delimiter split: ~A" parts)
+
+(test-assert "multi-delim-list"
+	(equal? parts (LinkValue (Concept "1") (Concept "2") (Concept "3") (Concept "4"))))
+
+; -------------------------------------------------------------
+; A delimiter replaces whitespace entirely: with the delimiter "/",
+; spaces are ordinary characters and are kept.
+
+(define nospace-splitter
+	(Split (Concept "x y z") (Concept "/")))
+
+(define parts (Trigger nospace-splitter))
+(format #t "Delimiter vs whitespace: ~A" parts)
+
+(test-assert "delim-keeps-spaces"
+	(equal? parts (LinkValue (Concept "x y z"))))
+
+; -------------------------------------------------------------
+; Batch input with a delimiter: each component is split
+; independently, one StringValue per component.
+
+(cog-set-value! (Anchor "rock") (Predicate "blab")
+	(StringValue "a/b/c" "x y z"))
+
+(define batch-splitter
+	(Split (ValueOf (Anchor "rock") (Predicate "blab")) (Concept "/")))
+
+(define parts (Trigger batch-splitter))
+(format #t "Batch delimiter split: ~A" parts)
+
+(test-assert "batch-delim-list"
+	(equal? parts
+		(LinkValue
+			(StringValue "a" "b" "c")
+			(StringValue "x y z"))))
+
+; -------------------------------------------------------------
+; Typespec with a delimiter: (Split (Type T) <string> <delimiter>)
+; splits the Node's name on the delimiter, and the parts become
+; Nodes of the input's type, wrapped into type T.
+
+(define typespec-delim
+	(Split (Type 'ListLink) (Concept "a/b/c") (Concept "/")))
+
+(define parts (Trigger typespec-delim))
+(format #t "Typespec delimiter split: ~A" parts)
+
+(test-assert "typespec-delim-list"
+	(equal? parts (ListLink (Concept "a") (Concept "b") (Concept "c"))))
+
+; -------------------------------------------------------------
 (test-end tname)
 
 (opencog-test-end)
