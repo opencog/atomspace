@@ -49,28 +49,22 @@ SplitLink::SplitLink(HandleSeq&& oset, Type t)
 	const size_t nargs = _outgoing.size();
 	if (_have_typespec)
 	{
-		// (Split (Type T) X) or (Split (Type T) X d)
-		if (2 != nargs and 3 != nargs)
-			throw InvalidParamException(TRACE_INFO,
-				"Unexpected arguments; got %s",
-				to_string().c_str());
-		_have_delim = (3 == nargs);
+		// (Split (Type T) X) or (Split (Type T) X delim)
+		if (3 == nargs) _hdelim = _outgoing[2];
 	}
 	else
 	{
-		// (Split X) or (Split X d)
-		if (1 != nargs and 2 != nargs)
-			throw InvalidParamException(TRACE_INFO,
-				"Unexpected arguments; got %s",
-				to_string().c_str());
-		_have_delim = (2 == nargs);
-	}
-
-	if (not _have_typespec)
-	{
+		// (Split X) or (Split X delim)
 		_out_type = LINK_VALUE;
 		_out_is_link = false;
+
+		if (2 == nargs) _hdelim = _outgoing[1];
 	}
+
+	if (3 < nargs)
+		throw InvalidParamException(TRACE_INFO,
+			"Unexpected arguments; got %s",
+			to_string().c_str());
 }
 
 // ---------------------------------------------------------------
@@ -80,9 +74,12 @@ SplitLink::SplitLink(HandleSeq&& oset, Type t)
 /// executed; a StringValue gives the delimiters, one per component.
 /// (A Value cannot sit inside a Link, so StringValue delimiters are
 /// typically fetched with ValueOf.)
-std::vector<std::string> SplitLink::resolve_delims(AtomSpace* as, bool silent, size_t doff)
+std::vector<std::string> SplitLink::resolve_delims(AtomSpace* as, bool silent) const
 {
-	Handle dh(_outgoing[doff]);
+	if (nullptr == _hdelim)
+		return whitespace_delims;
+
+	Handle dh(_hdelim);
 	std::vector<std::string> delims;
 
 	if (dh->is_node())
@@ -175,10 +172,12 @@ ValuePtr SplitLink::rewrap_h(AtomSpace* as, const Handle& base)
 	if (not base->is_node())
 		throw RuntimeException(TRACE_INFO, "Not implemented!");
 
+	std::vector<std::string> delims = resolve_delims(as, true);
+
 	Type ntype = base->get_type();
 	HandleSeq hsq;
 
-	for (const std::string& part : split_on(base->get_name(), whitespace_delims))
+	for (const std::string& part : split_on(base->get_name(), delims))
 		hsq.emplace_back(as->add_node(ntype, std::string(part)));
 
 	if (_out_is_link)
@@ -208,6 +207,8 @@ ValuePtr SplitLink::rewrap_v(AtomSpace* as, const ValuePtr& vp)
 		throw RuntimeException(TRACE_INFO,
 			"Expecting StringValue, got %s", vp->to_string().c_str());
 
+	std::vector<std::string> delims = resolve_delims(as, true);
+
 	// StringValues hold vectors of strings.  Batch splitting: each
 	// component of the input is split independently.
 	StringValuePtr svp(StringValueCast(vp));
@@ -215,7 +216,7 @@ ValuePtr SplitLink::rewrap_v(AtomSpace* as, const ValuePtr& vp)
 
 	ValueSeq vsq;
 	for (const std::string& comp : comps)
-		vsq.push_back(createStringValue(split_on(comp, whitespace_delims)));
+		vsq.push_back(createStringValue(split_on(comp, delims)));
 
 	// A single input component is a scalar split: return the bare
 	// StringValue of the parts, with no LinkValue wrapper.  Several
