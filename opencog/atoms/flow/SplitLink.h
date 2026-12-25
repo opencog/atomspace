@@ -43,12 +43,17 @@ namespace opencog
 class SplitLink : public CollectionOfLink
 {
 protected:
+	bool _have_delim;
+
 	virtual ValuePtr rewrap_h(AtomSpace*, const Handle&);
 	virtual ValuePtr rewrap_v(AtomSpace*, const ValuePtr&);
 
 	/// Split one string on any of the delimiters, returning the parts.
 	std::vector<std::string> split_on(const std::string&,
 		const std::vector<std::string>&) const;
+
+	/// Resolve the delimiter argument into the list of delimiters.
+	std::vector<std::string> resolve_delims(AtomSpace*, bool, size_t);
 
 public:
 	SplitLink(HandleSeq&&, Type = SPLIT_LINK);

@@ -43,11 +43,81 @@ SplitLink::SplitLink(HandleSeq&& oset, Type t)
 			"Expecting an SplitLink, got %s", tname.c_str());
 	}
 
+	// The base class's check_typespec() has inspected a leading
+	// TypeNode and set _have_typespec and _out_type. Check SplitLink's
+	// own argument count, and record whether a delimiter is present.
+	const size_t nargs = _outgoing.size();
+	if (_have_typespec)
+	{
+		// (Split (Type T) X) or (Split (Type T) X d)
+		if (2 != nargs and 3 != nargs)
+			throw InvalidParamException(TRACE_INFO,
+				"Unexpected arguments; got %s",
+				to_string().c_str());
+		_have_delim = (3 == nargs);
+	}
+	else
+	{
+		// (Split X) or (Split X d)
+		if (1 != nargs and 2 != nargs)
+			throw InvalidParamException(TRACE_INFO,
+				"Unexpected arguments; got %s",
+				to_string().c_str());
+		_have_delim = (2 == nargs);
+	}
+
 	if (not _have_typespec)
 	{
 		_out_type = LINK_VALUE;
 		_out_is_link = false;
 	}
+}
+
+// ---------------------------------------------------------------
+
+/// Resolve the delimiter argument into the list of delimiters.
+/// A Node's name is a single delimiter. Otherwise the arg is
+/// executed; a StringValue gives the delimiters, one per component.
+/// (A Value cannot sit inside a Link, so StringValue delimiters are
+/// typically fetched with ValueOf.)
+std::vector<std::string> SplitLink::resolve_delims(AtomSpace* as, bool silent, size_t doff)
+{
+	Handle dh(_outgoing[doff]);
+	std::vector<std::string> delims;
+
+	if (dh->is_node())
+	{
+		delims.emplace_back(dh->get_name());
+		return delims;
+	}
+
+	if (not dh->is_executable())
+		throw RuntimeException(TRACE_INFO,
+			"SplitLink: the delimiter must be a Node, or must produce "
+			"a StringValue, got %s", dh->to_string().c_str());
+
+	ValuePtr vp = dh->execute(as, silent);
+	if (nullptr == vp)
+		throw RuntimeException(TRACE_INFO,
+			"SplitLink: the delimiter produced no value");
+
+	if (vp->is_atom())
+	{
+		const Handle& dhnd = HandleCast(vp);
+		if (not dhnd->is_node())
+			throw RuntimeException(TRACE_INFO,
+				"SplitLink: the delimiter must be a Node or a StringValue");
+		delims.emplace_back(dhnd->get_name());
+		return delims;
+	}
+
+	if (not vp->is_type(STRING_VALUE))
+		throw RuntimeException(TRACE_INFO,
+			"SplitLink: the delimiter must be a StringValue, got %s",
+			vp->to_string().c_str());
+
+	delims = StringValueCast(vp)->value();
+	return delims;
 }
 
 // ---------------------------------------------------------------
