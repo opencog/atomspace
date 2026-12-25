@@ -210,6 +210,24 @@
 	(equal? parts (LinkValue (Item "1") (Item "2") (Item "3") (Item "4"))))
 
 ; -------------------------------------------------------------
+(cog-set-value! (Anchor "rock") (Predicate "blab")
+	(StringValue "1a9sd8šį4žė"))
+
+(cog-set-value! (Anchor "rock") (Predicate "delulu")
+		(Set (Item "a") (Item "sd") (Item "šį") (Item "žė")))
+
+(define fun-splitter
+	(Split
+		(ValueOf (Anchor "rock") (Predicate "blab"))
+		(ValueOf (Anchor "rock") (Predicate "delulu"))))
+
+(define farts (Trigger fun-splitter))
+(format #t "Functional delimiter split: ~A" farts)
+
+(test-assert "fun-delim"
+	(equal? farts (StringValue "1" "9" "8" "4")))
+
+; -------------------------------------------------------------
 (test-end tname)
 
 (opencog-test-end)
