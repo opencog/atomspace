@@ -30,6 +30,9 @@
 
 using namespace opencog;
 
+static const std::vector<std::string> whitespace_delims =
+	{" ", "\t", "\r", "\n", "\v"};
+
 SplitLink::SplitLink(HandleSeq&& oset, Type t)
 	: CollectionOfLink(std::move(oset), t)
 {
@@ -45,33 +48,50 @@ SplitLink::SplitLink(HandleSeq&& oset, Type t)
 		_out_type = LINK_VALUE;
 		_out_is_link = false;
 	}
-
-	// Split on whitespace
-	_sep = " \t\n\r\v";
 }
 
 // ---------------------------------------------------------------
 
-/// Split one string on the separator characters, returning the parts.
-std::vector<std::string> SplitLink::split_whitespace(const std::string& text) const
+/// Split one string on any of the delimiters, returning the parts.
+/// Delimiters are matched as substrings, non-overlapping, from left
+/// to right; if several match at the same place, the longest wins.
+/// Empty runs are not emitted.
+std::vector<std::string> SplitLink::split_on(const std::string& text,
+	const std::vector<std::string>& delims) const
 {
 	std::vector<std::string> parts;
 	size_t pos = 0;
-	while (true) {
-		size_t prev = pos;
-		pos = text.find_first_of(_sep, pos);
-		if (0 < pos - prev)
+	while (pos < text.size())
+	{
+		// Find the earliest delimiter occurrence at or after pos.
+		size_t best = std::string::npos;
+		size_t best_len = 0;
+		for (const std::string& delim : delims)
 		{
-			const std::string subby(text.substr(prev, pos - prev));
-			// The length check matters: when the string ends in a
-			// separator, the final iteration has pos==npos and prev at
-			// the end, so substr() yields an empty run that must not be
-			// emitted.
-			if (0 < subby.length())
-				parts.emplace_back(subby);
+			if (delim.empty()) continue;
+			size_t at = text.find(delim, pos);
+			if (std::string::npos == at) continue;
+			if (std::string::npos == best or at < best or
+				(at == best and best_len < delim.size()))
+			{
+				best = at;
+				best_len = delim.size();
+			}
 		}
-		if (std::string::npos == pos) break;
-		pos++;
+
+		if (std::string::npos == best)
+		{
+			// No more delimiters: the rest of the string is a part.
+			parts.emplace_back(text.substr(pos));
+			break;
+		}
+
+		// The text before the delimiter is a part, unless it is empty.
+		if (pos < best)
+			parts.emplace_back(text.substr(pos, best - pos));
+
+		// Step over the delimiter; it is consumed.
+		pos = best + best_len;
 	}
 	return parts;
 }
@@ -88,7 +108,7 @@ ValuePtr SplitLink::rewrap_h(AtomSpace* as, const Handle& base)
 	Type ntype = base->get_type();
 	HandleSeq hsq;
 
-	for (const std::string& part : split_whitespace(base->get_name()))
+	for (const std::string& part : split_on(base->get_name(), whitespace_delims))
 		hsq.emplace_back(as->add_node(ntype, std::string(part)));
 
 	if (_out_is_link)
@@ -125,7 +145,7 @@ ValuePtr SplitLink::rewrap_v(AtomSpace* as, const ValuePtr& vp)
 
 	ValueSeq vsq;
 	for (const std::string& comp : comps)
-		vsq.push_back(createStringValue(split_whitespace(comp)));
+		vsq.push_back(createStringValue(split_on(comp, whitespace_delims)));
 
 	// A single input component is a scalar split: return the bare
 	// StringValue of the parts, with no LinkValue wrapper.  Several
