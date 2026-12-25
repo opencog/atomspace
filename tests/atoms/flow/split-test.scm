@@ -187,7 +187,7 @@
 ; Delimiters as a List of Nodes: each Node's name is a delimiter.
 
 (define list-splitter
-	(Split (Concept "1a2sd3f4") (List (Node "a") (Node "sd") (Node "f"))))
+	(Split (Concept "1a2sd3f4") (List (Item "a") (Item "sd") (Item "f"))))
 
 (define parts (Trigger list-splitter))
 (format #t "List-delimiter split: ~A" parts)
@@ -200,13 +200,13 @@
 ; but the split does not depend on the order of the delimiters.
 
 (define set-splitter
-	(Split (Concept "1a2sd3f4") (Set (Node "a") (Node "sd") (Node "f"))))
+	(Split (Item "1a2sd3f4") (Set (Item "a") (Item "sd") (Item "f"))))
 
 (define parts (Trigger set-splitter))
 (format #t "Set-delimiter split: ~A" parts)
 
 (test-assert "set-delim"
-	(equal? parts (LinkValue (Concept "1") (Concept "2") (Concept "3") (Concept "4"))))
+	(equal? parts (LinkValue (Item "1") (Item "2") (Item "3") (Item "4"))))
 
 ; -------------------------------------------------------------
 (test-end tname)
