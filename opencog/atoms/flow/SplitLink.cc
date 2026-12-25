@@ -33,6 +33,26 @@ using namespace opencog;
 static const std::vector<std::string> whitespace_delims =
 	{" ", "\t", "\r", "\n", "\v"};
 
+/// Unpack a delimiter atom into the list of delimiters: a Node
+/// contributes its name; a List or Set of Nodes contributes one per
+/// member.  Throws if `delim` is neither.
+static std::vector<std::string> unpack_delims(const Handle& delim)
+{
+	if (delim->is_node())
+		return {delim->get_name()};
+
+	const Type t = delim->get_type();
+	if (not (nameserver().isA(t, LIST_LINK) or nameserver().isA(t, SET_LINK)))
+		throw InvalidParamException(TRACE_INFO,
+			"SplitLink: the delimiter must be a Node, a List or Set of Nodes, got %s",
+			delim->to_string().c_str());
+
+	std::vector<std::string> delims;
+	for (const Handle& dhm : delim->getOutgoingSet())
+		delims.emplace_back(dhm->get_name());
+	return delims;
+}
+
 SplitLink::SplitLink(HandleSeq&& oset, Type t)
 	: CollectionOfLink(std::move(oset), t)
 {
@@ -65,67 +85,55 @@ SplitLink::SplitLink(HandleSeq&& oset, Type t)
 		throw InvalidParamException(TRACE_INFO,
 			"Unexpected arguments; got %s",
 			to_string().c_str());
+
+	// If the delimiter is a non-executable Atom, unpack it now: the
+	// delimiter list is fixed, so it need not be unpacked again on
+	// every execution.  An executable delimiter is resolved at run time.
+	if (nullptr != _hdelim and not _hdelim->is_executable())
+		_delims = unpack_delims(_hdelim);
 }
 
 // ---------------------------------------------------------------
 
 /// Resolve the delimiter argument into the list of delimiters.
-/// A Node's name is a single delimiter. A List or Set of Nodes gives
-/// one delimiter per Node. Otherwise the arg is executed; a
-/// StringValue gives the delimiters, one per component. (A Value
-/// cannot sit inside a Link, so StringValue delimiters are typically
-/// fetched with ValueOf.)
-std::vector<std::string> SplitLink::resolve_delims(AtomSpace* as, bool silent) const
+/// A non-executable delimiter was unpacked in the constructor and is
+/// returned by reference.  An executable delimiter is resolved now,
+/// because each execution may produce a different collection: it may
+/// yield a StringValue (one delimiter per component), a Node (its
+/// name), or a List or Set of Nodes (one per member).  The run-time
+/// result is kept in thread-local storage, so that concurrent
+/// executions do not race; the caller uses it immediately.
+const std::vector<std::string>& SplitLink::resolve_delims(AtomSpace* as, bool silent) const
 {
 	if (nullptr == _hdelim)
 		return whitespace_delims;
 
-	Handle dh(_hdelim);
-	std::vector<std::string> delims;
+	// Non-executable delimiters were unpacked in the constructor.
+	if (not _hdelim->is_executable())
+		return _delims;
 
-	if (dh->is_node())
-	{
-		delims.emplace_back(dh->get_name());
-		return delims;
-	}
-
-	// A List or Set of Nodes supplies one delimiter per Node.
-	if (nameserver().isA(dh->get_type(), LIST_LINK) or
-	    nameserver().isA(dh->get_type(), SET_LINK))
-	{
-		for (const Handle& dhm : dh->getOutgoingSet())
-			delims.emplace_back(dhm->get_name());
-		return delims;
-	}
-
-	if (not dh->is_executable())
-		throw RuntimeException(TRACE_INFO,
-			"SplitLink: the delimiter must be a Node, a List or Set of "
-			"Nodes, or must produce a StringValue, got %s",
-			dh->to_string().c_str());
-
-	ValuePtr vp = dh->execute(as, silent);
+	// An executable delimiter is resolved now; each execution may
+	// produce a different collection, so nothing is cached.
+	ValuePtr vp = _hdelim->execute(as, silent);
 	if (nullptr == vp)
 		throw RuntimeException(TRACE_INFO,
 			"SplitLink: the delimiter produced no value");
 
-	if (vp->is_atom())
-	{
-		const Handle& dhnd = HandleCast(vp);
-		if (not dhnd->is_node())
-			throw RuntimeException(TRACE_INFO,
-				"SplitLink: the delimiter must be a Node or a StringValue");
-		delims.emplace_back(dhnd->get_name());
-		return delims;
-	}
+	// Thread-local, so that concurrent executions of the same Split
+	// do not race on the run-time result.
+	static thread_local std::vector<std::string> runtime_delims;
 
-	if (not vp->is_type(STRING_VALUE))
+	if (vp->is_type(STRING_VALUE))
+		runtime_delims = StringValueCast(vp)->value();
+	else if (vp->is_atom())
+		runtime_delims = unpack_delims(HandleCast(vp));
+	else
 		throw RuntimeException(TRACE_INFO,
-			"SplitLink: the delimiter must be a StringValue, got %s",
+			"SplitLink: the delimiter must produce a StringValue, a "
+			"Node, or a List or Set of Nodes, got %s",
 			vp->to_string().c_str());
 
-	delims = StringValueCast(vp)->value();
-	return delims;
+	return runtime_delims;
 }
 
 // ---------------------------------------------------------------
@@ -183,7 +191,7 @@ ValuePtr SplitLink::rewrap_h(AtomSpace* as, const Handle& base)
 	if (not base->is_node())
 		throw RuntimeException(TRACE_INFO, "Not implemented!");
 
-	std::vector<std::string> delims = resolve_delims(as, true);
+	const std::vector<std::string>& delims = resolve_delims(as, true);
 
 	Type ntype = base->get_type();
 	HandleSeq hsq;
@@ -218,7 +226,7 @@ ValuePtr SplitLink::rewrap_v(AtomSpace* as, const ValuePtr& vp)
 		throw RuntimeException(TRACE_INFO,
 			"Expecting StringValue, got %s", vp->to_string().c_str());
 
-	std::vector<std::string> delims = resolve_delims(as, true);
+	const std::vector<std::string>& delims = resolve_delims(as, true);
 
 	// StringValues hold vectors of strings.  Batch splitting: each
 	// component of the input is split independently.
