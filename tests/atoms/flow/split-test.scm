@@ -200,7 +200,8 @@
 ; but the split does not depend on the order of the delimiters.
 
 (define set-splitter
-	(Split (Item "1a2sd3f4") (Set (Item "a") (Item "sd") (Item "f"))))
+	(Split (Item "1a2sd3šį4žė")
+		(Set (Item "a") (Item "sd") (Item "šį") (Item "žė"))))
 
 (define parts (Trigger set-splitter))
 (format #t "Set-delimiter split: ~A" parts)
