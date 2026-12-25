@@ -93,4 +93,26 @@
 ; SetLinks are UnorderedLinks, and store contents based on a hash.
 (Trigger (Split (Type 'SetLink) (Name "string source")))
 
+; -------------------------------------------------------------
+; Splitting on a delimiter.  Without a delimiter, SplitLink splits
+; on whitespace.  A second argument gives the delimiter(s) to use
+; instead.
+
+(set-input (StringValue "this/is/a/test"))
+
+; A single Node is one delimiter. Its whole name is used, so a
+; multi-character delimiter works just as well.
+(Trigger (Split (Name "string source") (Concept "/")))
+
+; Several delimiters at once: a List of Nodes, one delimiter per
+; member. The string splits wherever any of them occurs.
+(set-input (StringValue "one,two;three,four"))
+(Trigger (Split (Name "string source")
+	(List (Node ",") (Node ";"))))
+
+; A Set of Nodes does the same thing. A Set is unordered, but the
+; split does not depend on the order of the delimiters.
+(Trigger (Split (Name "string source")
+	(Set (Node ",") (Node ";"))))
+
 ; ----------------- That's all, Folks! The End! -----------------
