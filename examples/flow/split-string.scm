@@ -94,25 +94,21 @@
 (Trigger (Split (Type 'SetLink) (Name "string source")))
 
 ; -------------------------------------------------------------
-; Splitting on a delimiter.  Without a delimiter, SplitLink splits
-; on whitespace.  A second argument gives the delimiter(s) to use
-; instead.
+; Explicitly setting a delimiter; the default above was whitespace.
 
 (set-input (StringValue "this/is/a/test"))
 
-; A single Node is one delimiter. Its whole name is used, so a
-; multi-character delimiter works just as well.
-(Trigger (Split (Name "string source") (Concept "/")))
+; A single Node specifies one delimiter. It can be any utf-8
+; single character or string.
+(Trigger (Split (Name "string source") (Item "/")))
 
-; Several delimiters at once: a List of Nodes, one delimiter per
-; member. The string splits wherever any of them occurs.
+; Multiple delimiters; the list is disjoined, any one will do.
 (set-input (StringValue "one,two;three,four"))
 (Trigger (Split (Name "string source")
-	(List (Node ",") (Node ";"))))
+	(List (Item ",") (Item ";"))))
 
-; A Set of Nodes does the same thing. A Set is unordered, but the
-; split does not depend on the order of the delimiters.
+; Same as above, using a SetLink. Sets are unordered Links.
 (Trigger (Split (Name "string source")
-	(Set (Node ",") (Node ";"))))
+	(Set (Item ",") (Item ";"))))
 
 ; ----------------- That's all, Folks! The End! -----------------
