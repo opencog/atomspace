@@ -67,125 +67,78 @@
 (Trigger (DefinedProcedure "three field matcher"))
 
 ; -----------
+; String vectors work too, and can often provide a simpler way of working.
+(set-input
+	(LinkValue
+		(StringValue "one" "two" "three")
+		(VoidValue)))
+
+(Trigger (DefinedProcedure "three field matcher"))
+
+; -----------
 ; A multi-message example. The first and last message fail to match
 ; the Guard protecting the input to the rule, and so are discarded.
 ; The second and third messages have three parts, and thus pass through
 ; the rewrite rule, generating output.
 ;
-; This example also freely mixes ItemNodes and StringValues. The filter
-; accepts either, because the VariableNodes are untyped.
+; This example also freely mixes ItemNodes, StringValues, ConceptNodes
+; and NumberNodes. The filter any of these, because the VariableNodes
+; are untyped. The TypedVariable could be used in the match pattern to
+; provide stricter typing, e.g. by rejecting numbers.
 (set-input
 	(LinkValue
 		(LinkValue
 			(StringValue "the one and only"))
 		(LinkValue
 			(Item "little old me") (Item "oh hey") (StringValue "okay then"))
+		(StringValue "first" "second" "third")
+		(StringValue "first" "second" "third" "fourth" "fifth")
 		(LinkValue
-			(StringValue "first") (StringValue "second") (StringValue "third"))
-		(LinkValue
-			(StringValue "first") (StringValue "second") (StringValue "third")
-			(StringValue "fourth") (StringValue "fifth"))))
+			(Concept "dog") (Item "horse") (Number 42))))
 
 (Trigger (DefinedProcedure "three field matcher"))
 
 ; -----------
-
-; Define a new rewrite rule. This one accepts string vectors,
-; and transposes them into columns.
-(Pipe
-	(Name "transposed messages")
-	(Filter
-		(Rule
-			(Variable "$msg")  ; The variable declaration.
-			(Variable "$msg")  ; The input -- match anything.
-			(TransposeColumn (Variable "$msg"))) ; The output: transpose.
-		(Name "message source"))) ; The message feed for above.
-
-; Place a message at the source.
-(set-input
-	(LinkValue
-		(LinkValue (StringValue "aaa" "bbb" "ccc"))))
-
-; Validate the transpose rule. Just to be clear about what it does.
-(Trigger (Name "transposed messages"))
-
-; Define a new pipeline emplying the old message rewrite rule.
-; This pipeline differs only in specifying a different meesage
-; source.
-(Define
-	(DefinedProcedure "transpose matcher")
-	(Filter
-		; The rule definition -- same as before.
-		(DefinedProcedure "my rewrite rule")
-		; The source of strings -- the transposed messages.
-		(Name "transposed messages")))
-
-; Run the old rule on the new message source.
-(Trigger (DefinedProcedure "transpose matcher"))
-
-; The point of the TransposeColumn variant of this demo was to allow
-; messages arriving as string vectors. These are more compact, more
-; convenient. Note how some messages fail to fit the pattern of triples.
-(set-input
-	(LinkValue
-		(LinkValue (StringValue "alpha" "bravo" "charlie"))
-		(LinkValue (StringValue "delta" "echo" "foxtrot"))
-		(LinkValue (StringValue "fail"))
-		(LinkValue (StringValue "fail" "harder" "and" "more"))
-		(LinkValue (StringValue "golf" "hotel" "india"))))
-
-(Trigger (DefinedProcedure "transpose matcher"))
-
-; -----------
-; A sequence of messages, now presented as single strings.
+; The SplitLink can split strings according to whitespace or other
+; delimiters. This can be even more convenient for text processing.
 (set-input
 	(LinkValue
 		(StringValue "hello cousin charlie")
 		(StringValue "not going so well, eh?")
 		(StringValue "how about now?")))
 
-; The string splitter will split these along whitespace, by default.
+; The default string splitter splits along whitespace.
 (Trigger (Split (Name "message source")))
 
-; Use Split to split the messages on whitespace. Use transpose to
-; turn each one into a column, suitable for pattern matching.
-(Pipe
-	(Name "split messages")
-	(Filter
-		(Rule
-			(Variable "$msg")  ; The variable declaration.
-			(Variable "$msg")  ; The input -- match anything.
-			(TransposeColumn (Split (Variable "$msg")))) ; The output.
-		(Name "message source"))) ; The message feed for above.
+; Since the splitter can split entire batches of strings, that entire
+; batch can be fed into the filter. Here's one easy way of doing it:
+(set-input (Trigger (Split (Name "message source"))))
+(Trigger (DefinedProcedure "three field matcher"))
 
-; Run it. Verify that the output is as exxpected.
-(Trigger (Name "split messages"))
+; -----------
+; The location of the splitter can be moved into the filter input.
+; This might be more appropriate for stream sources.
+; But first, reset the input.
+(set-input
+	(LinkValue
+		(StringValue "alpha bravo charlie")
+		(StringValue "delta echo foxtrot")
+		(StringValue "golf hotel india")))
 
-; Wire in this brand new message source to the old rewrite rule.
+; Split the inputs as they arrive:
 (Define
 	(DefinedProcedure "split matcher")
 	(Filter
 		(DefinedProcedure "my rewrite rule")
-		(Name "split messages")))
+		(Split (Name "message source"))))
 
 ; Watch it run. Whee!
 (Trigger (DefinedProcedure "split matcher"))
 
 ; -----------
-; A variation on the above demo. Here' the strings will be split on
+; A variation on the above demo. Here, the strings will be split on
 ; slashes, instead of whitespace, and a GlobNode will be used to perform
 ; greedy matching to zero or more intervening strings.
-
-; A pipeline to read URL's and split them into tokens at the slashes.
-(Pipe
-	(Name "split URLs")
-	(Filter
-		(Rule
-			(Variable "$url")	; As before -- the variable declaration.
-			(Variable "$url")	; As before -- the input -- match anything.
-			(TransposeColumn	; Output: split string on slashes.
-				(Split (Variable "$url") (Item "/"))))
-		(Name "message source")))	; The message feed, same as always.
 
 ; A pipeline to extract URL components from a stream of URL's.
 (Define
@@ -209,7 +162,9 @@
 			; The rewrite echoes back the split, dropping the proto
 			(LinkSignature (Type 'LinkValue)
 				(Variable "$host") (Glob "$path") (Variable "$filename")))
-		(Name "split URLs")))
+
+		; The input will be pre-processed by the splitter, before matching.
+		(Split (Name "message source") (Item "/"))))
 
 ; Place a collection of URLs at the source.
 (set-input
