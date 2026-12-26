@@ -53,4 +53,18 @@
 
 (Trigger (DefinedProcedure "three field matcher"))
 
+(set-input
+	(LinkValue
+		(LinkValue
+			(StringValue "the one and only"))
+		(LinkValue
+			(Item "first") (Item "oh hey") (StringValue "okay then"))
+		(LinkValue
+			(StringValue "first") (StringValue "second") (StringValue "third"))
+		(LinkValue
+			(StringValue "first") (StringValue "second") (StringValue "third")
+			(StringValue "fourth") (StringValue "fifth"))))
+
+(Trigger (DefinedProcedure "three field matcher"))
+
 ; ----------------- That's all, Folks! The End! -----------------
