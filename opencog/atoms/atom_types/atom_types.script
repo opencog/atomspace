@@ -1289,6 +1289,11 @@ DRAIN_LINK <- EXECUTABLE_LINK // or <- FUNCTION_LINK ??
 // into multiple strings, according to whitespace.
 SPLIT_LINK <- COLLECTION_OF_LINK
 
+// PasteLink glues a collection of strings back into a single string;
+// it is the inverse of SplitLink, which breaks a string into parts.
+// An optional delimiter may be inserted between the parts.
+PASTE_LINK <- COLLECTION_OF_LINK
+
 // JsonSplitLink will take a StringValue, holding a json string, and
 // parse it into a nested structure composed of LinkValues and
 // StringValues. The key-value pairs in json become pairs of StringValue,
