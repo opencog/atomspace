@@ -90,21 +90,23 @@
 
 ; -----------
 
+; Def
 (Pipe
-	(Name "message source")
-	(ValueOf (Anchor "some where") (Predicate "some key")))
+	(Name "transposed messages")
+	(LinkSignature (Type 'LinkValue)
+		(TransposeColumn (Name "message source"))))
 
 (Define
-	(DefinedProcedure "three field matcher")
+	(DefinedProcedure "transpose matcher")
 	(Filter
 		; The rule definition
 		(DefinedProcedure "my rewrite rule")
 		; The source of strings to which the Rule will be applied.
-		(Name "message source")))
+		(Name "transposed messages")))
 
 (set-input
-	(TransposeColumn (StringValue "aaa" "bbb" "ccc")))
+	(LinkValue (StringValue "aaa" "bbb" "ccc")))
 
-(Trigger (DefinedProcedure "three field matcher"))
+(Trigger (DefinedProcedure "transpose matcher"))
 
 ; ----------------- That's all, Folks! The End! -----------------
