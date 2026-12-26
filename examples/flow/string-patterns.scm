@@ -11,8 +11,7 @@
 ; First -- a source for the strings.
 (Pipe
 	(Name "string source")
-	(LinkSignature (Type 'LinkValue)
-		(ValueOf (Anchor "some where") (Predicate "some key"))))
+	(ValueOf (Anchor "some where") (Predicate "some key")))
 
 ; Next -- a tool for placing different demo strings at the source.
 (define (set-input VAL)
@@ -46,19 +45,32 @@
 		(Name "string source")))
 
 ; -----------
-; Place a message at the source.
+; Place a message at the source. Or, more precisely, place a
+; void-terminated string stream at the source. The VoidValue
+; is not strictly neccessary; it just helps illustrate that the
+; first LinkValue wraps a message stream, and the second wraps
+; the message itself.
 (set-input
 	(LinkValue
-		(StringValue "first") (StringValue "second") (StringValue "third")))
+		(LinkValue
+			(StringValue "first") (StringValue "second") (StringValue "third"))
+		(VoidValue)))
 
 (Trigger (DefinedProcedure "three field matcher"))
 
+; A multi-message example. The first and last message fail to match
+; the Guard protecting the input to the rule, and so are discarded.
+; The second and third messages have three parts, and thus pass through
+; the rewrite rule, generating output.
+;
+; This example also freely mixes ItemNodes and StringValues. The filter
+; accepts either, because the VariableNodes are untyped.
 (set-input
 	(LinkValue
 		(LinkValue
 			(StringValue "the one and only"))
 		(LinkValue
-			(Item "first") (Item "oh hey") (StringValue "okay then"))
+			(Item "little old me") (Item "oh hey") (StringValue "okay then"))
 		(LinkValue
 			(StringValue "first") (StringValue "second") (StringValue "third"))
 		(LinkValue
