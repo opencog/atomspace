@@ -193,9 +193,11 @@
 	(Filter
 		(Rule
 			; The URL parts: protocol, host, path, file name.
+			; By default, Globs match one or more. Here, we specialize
+			; to indicate that zero or more components can be matched.
 			(VariableList
 				(Variable "$proto") (Variable "$host")
-				(Glob "$path")
+				(TypedVariable (Glob "$path") (Interval (Number 0) (Number -1)))
 				(Variable "$filename"))
 
 			; The Glob is greedy and matches everything in the middle.
@@ -215,6 +217,7 @@
 		(StringValue "file://localhost/music/beatles/revolver.mp3")
 		(StringValue "http://opencog.org/wiki/About")
 		(StringValue "https://en.wikipedia.org/wiki/Atomese")
+		(StringValue "https://linas.org/blog/")
 		(StringValue "not a url at all")))
 
 ; Run it. The Glob matches the middle region of each URL, collecting
