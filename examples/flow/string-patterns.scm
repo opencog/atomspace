@@ -125,13 +125,50 @@
 
 ; The point of the TransposeColumn variant of this demo was to allow
 ; messages arriving as string vectors. These are more compact, more
-; convenient.
+; convenient. Note how some messages fail to fit the pattern of triples.
 (set-input
 	(LinkValue
 		(LinkValue (StringValue "alpha" "bravo" "charlie"))
 		(LinkValue (StringValue "delta" "echo" "foxtrot"))
+		(LinkValue (StringValue "fail"))
+		(LinkValue (StringValue "fail" "harder" "and" "more"))
 		(LinkValue (StringValue "golf" "hotel" "india"))))
 
 (Trigger (DefinedProcedure "transpose matcher"))
+
+; -----------
+; A sequence of messages, now presented as single strings.
+(set-input
+	(LinkValue
+		(StringValue "hello cousin charlie")
+		(StringValue "not going so well, eh?")
+		(StringValue "how about now?")))
+
+; The string splitter will split these along whitespace, by default.
+(Trigger (Split (Name "message source")))
+
+; Use Split to split the messages on whitespace. Use transpose to
+; turn each one into a column, suitable for pattern matching.
+(Pipe
+	(Name "split messages")
+	(Filter
+		(Rule
+			(Variable "$msg")  ; The variable declaration.
+			(Variable "$msg")  ; The input -- match anything.
+			(TransposeColumn (Split (Variable "$msg")))) ; The output.
+		(Name "message source"))) ; The message feed for above.
+
+; Run it. Verify that the output is as exxpected.
+(Trigger (Name "split messages"))
+
+; Wire in this brand new message source to the old rewrite rule.
+(Define
+	(DefinedProcedure "split matcher")
+	(Filter
+		(DefinedProcedure "my rewrite rule")
+		(Name "split messages")))
+
+; Watch it run. Whee!
+(Trigger (DefinedProcedure "split matcher"))
 
 ; ----------------- That's all, Folks! The End! -----------------
