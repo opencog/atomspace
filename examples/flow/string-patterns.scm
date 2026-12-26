@@ -171,4 +171,62 @@
 ; Watch it run. Whee!
 (Trigger (DefinedProcedure "split matcher"))
 
+; -----------
+; A collection of URLs. Each URL is split on its slashes, and the
+; resulting vector is matched by a pattern in which a GlobNode
+; absorbs the middle region -- the file path. The protocol and the
+; host are matched by plain variables; the Glob stands for the
+; directory run between the host and the file name.
+
+(Pipe
+	(Name "split URLs")
+	(Filter
+		(Rule
+			(Variable "$url")	; The variable declaration.
+			(Variable "$url")	; The input -- match anything.
+			(TransposeColumn	; The output: split into a column.
+				(Split (Variable "$url") (Item "/"))))
+		(Name "message source")))	; The message feed for above.
+
+(Define
+	(DefinedProcedure "url matcher")
+	(Filter
+		(Rule
+			; The URL parts: protocol, host, path, file name.
+			(VariableList
+				(Variable "$proto") (Variable "$host")
+				(Glob "$path")
+				(Variable "$filename"))
+
+			; The body accepts vectors of four or more parts; the
+			; Glob absorbs one or more middle parts, which is the
+			; file path.
+			(LinkSignature (Type 'LinkValue)
+				(Variable "$proto") (Variable "$host")
+				(Glob "$path")
+				(Variable "$filename"))
+
+			; The rewrite echoes the host, the path, and the file
+			; name. The path comes back as a sub-vector, holding
+			; whatever run of directories the Glob absorbed. Note
+			; that the rewrite must refer to the declared Glob
+			; itself; a plain (Variable "$path") would be a
+			; different atom, and would not be substituted.
+			(LinkSignature (Type 'LinkValue)
+				(Variable "$host") (Glob "$path") (Variable "$filename")))
+		(Name "split URLs")))
+
+; Place a collection of URLs at the source.
+(set-input
+	(LinkValue
+		(StringValue "file://localhost/music/beatles/revolver.mp3")
+		(StringValue "http://opencog.org/wiki/About")
+		(StringValue "https://en.wikipedia.org/wiki/Atomese")
+		(StringValue "not a url at all")))
+
+; Watch it run. The Glob matches the middle region of each URL.
+; The last entry has no slashes, so it yields a one-part column,
+; which cannot fit the pattern, and is discarded. Whee!
+(Trigger (DefinedProcedure "url matcher"))
+
 ; ----------------- That's all, Folks! The End! -----------------
