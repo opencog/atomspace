@@ -8,6 +8,8 @@
 ; a rewrite rule for three-field messages through several filters: one
 ; reading a message stream directly, one reading TransposeColumn-ified
 ; string vectors, and one reading messages split from single strings.
+; The final stage splits URLs on slashes and matches them with a
+; GlobNode guarded to absorb zero or more path tokens.
 ; Each stage of the demo is verified here.
 ;
 
@@ -224,6 +226,117 @@
 				(StringValue "how")
 				(Item "you said: ")
 				(StringValue "now?")))))
+
+; -----------
+; The URL variation.  The strings are split on slashes instead of
+; whitespace, and a GlobNode absorbs the intervening path tokens.
+; The Glob is guarded by an Interval of 0..-1, so it matches zero
+; or more tokens; it is greedy, taking as much of the middle as it
+; can while still leaving the file name.
+
+; A pipeline to read URL's and split them into tokens at the slashes.
+(Pipe
+	(Name "split URLs")
+	(Filter
+		(Rule
+			(Variable "$url")	; The variable declaration.
+			(Variable "$url")	; The input -- match anything.
+			(TransposeColumn	; Output: split string on slashes.
+				(Split (Variable "$url") (Item "/"))))
+		(Name "message source")))	; The message feed, same as always.
+
+; Place a collection of URLs at the source.
+(set-input
+	(LinkValue
+		(StringValue "file://localhost/music/beatles/revolver.mp3")
+		(StringValue "http://opencog.org/wiki/About")
+		(StringValue "https://en.wikipedia.org/wiki/Atomese")
+		(StringValue "https://linas.org/blog/")
+		(StringValue "not a url at all")))
+
+; The split stage turns each URL into a column of its slash-separated
+; tokens.  The trailing entry is not a URL: it has no slashes, so it
+; remains a single token.
+(test-assert "split-urls"
+	(equal? (TriggerLink (Name "split URLs"))
+		(LinkValue
+			(LinkValue
+				(StringValue "file:")
+				(StringValue "localhost")
+				(StringValue "music")
+				(StringValue "beatles")
+				(StringValue "revolver.mp3"))
+			(LinkValue
+				(StringValue "http:")
+				(StringValue "opencog.org")
+				(StringValue "wiki")
+				(StringValue "About"))
+			(LinkValue
+				(StringValue "https:")
+				(StringValue "en.wikipedia.org")
+				(StringValue "wiki")
+				(StringValue "Atomese"))
+			(LinkValue
+				(StringValue "https:")
+				(StringValue "linas.org")
+				(StringValue "blog"))
+			(LinkValue
+				(StringValue "not a url at all")))))
+
+; A pipeline to extract URL components from a stream of URL's.  The
+; rewrite echoes back the host, the path, and the file name, dropping
+; the protocol.
+(Define
+	(DefinedProcedure "url matcher")
+	(Filter
+		(Rule
+			; The URL parts: protocol, host, path, file name.
+			; By default, Globs match one or more. Here, we specialize
+			; to indicate that zero or more components can be matched.
+			(VariableList
+				(Variable "$proto") (Variable "$host")
+				(TypedVariable (Glob "$path") (Interval (Number 0) (Number -1)))
+				(Variable "$filename"))
+
+			; The Glob is greedy and matches everything in the middle.
+			(LinkSignature (Type 'LinkValue)
+				(Variable "$proto") (Variable "$host")
+				(Glob "$path")
+				(Variable "$filename"))
+
+			; The rewrite echoes back the split, dropping the proto
+			(LinkSignature (Type 'LinkValue)
+				(Variable "$host") (Glob "$path") (Variable "$filename")))
+		(Name "split URLs")))
+
+; The matched path comes back as a sub-vector of the tokens the Glob
+; absorbed.  The blog URL has no path tokens: the zero-or-more glob
+; matches nothing, and an empty LinkValue is echoed.  The trailing
+; entry is not a URL: a single token cannot fit the pattern, so it
+; is discarded.
+(test-assert "url-matcher"
+	(equal? (TriggerLink (DefinedProcedure "url matcher"))
+		(LinkValue
+			(LinkValue
+				(StringValue "localhost")
+				(LinkValue
+					(StringValue "music")
+					(StringValue "beatles"))
+				(StringValue "revolver.mp3"))
+			(LinkValue
+				(StringValue "opencog.org")
+				(LinkValue
+					(StringValue "wiki"))
+				(StringValue "About"))
+			(LinkValue
+				(StringValue "en.wikipedia.org")
+				(LinkValue
+					(StringValue "wiki"))
+				(StringValue "Atomese"))
+			(LinkValue
+				(StringValue "linas.org")
+				(LinkValue)
+				(StringValue "blog")))))
 
 ; -----------
 (test-end tname)
