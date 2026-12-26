@@ -1,60 +1,55 @@
 ;
-; string-patterns.scm -- Filtering LinkValues of StringValues.
+; string-patterns.scm -- Pattern-matching and filtering StringValues.
 ;
-; The FilterLink, when given a RuleLink, will filter a stream of data:
-; each item in the stream is matched against the rule's pattern, and
-; the matching items are re-written.  This demo shows how to filter
-; LinkValues of StringValues.  A message arrives as a LinkValue of
-; StringValues, and the rule re-writes it, labelling the message and
-; echoing its text.
-;
-; Note that a string cannot be placed directly into a Link, because
-; StringValues are Values, and Links can hold only Atoms.  To use a
-; string as a literal within the rule, the LinkSignatureLink is used:
-; (LinkSignature (Type 'StringValue) (Node "blah")) takes the name of
-; the Node that it contains, and constructs a StringValue from it.
+; RuleLinks define rewrite rules; FilterLinks apply them to an input
+; stream. A common task is to match and filter a stream of input strings.
+; This demo shows how this can be done.
 ;
 (use-modules (opencog))
 
 ; Set up some boilerplate that all examples will use.
-; First -- a source for the strings.  The LinkSignature wraps the
-; message into a LinkValue, so that the filter sees the whole message
-; as a single item of the stream.
+; First -- a source for the strings.
 (Pipe
-	(Name "string patterns")
+	(Name "string source")
 	(LinkSignature (Type 'LinkValue)
-		(ValueOf (Anchor "rock") (Predicate "blab"))))
+		(ValueOf (Anchor "some where") (Predicate "some key"))))
 
 ; Next -- a tool for placing different demo strings at the source.
 (define (set-input VAL)
-	(cog-set-value! (Anchor "rock") (Predicate "blab") VAL))
+	(cog-set-value! (Anchor "some where") (Predicate "some key") VAL))
 
 ; -----------
-; The filter rule.  It matches a LinkValue of three StringValues, and
-; re-writes it into a LinkValue of four StringValues, labelling the
-; message and prefixing the message text with "you said: ".
+; The filter rule.  It matches a LinkValue vector of three strings,
+; re-writes it into a vector of four strings.
 (define string-rule
 	(Filter
 		(Rule
+			; Declaration of the variables that will hold the message parts.
 			(VariableList
 				(Variable "$from") (Variable "$to") (Variable "$msg"))
+
+			; Messages that match this pattern will be accepted;
+			; anything else will be rejected.
 			(LinkSignature (Type 'LinkValue)
 				(Variable "$from") (Variable "$to") (Variable "$msg"))
+
+			; Mesages will be rewritten into this form. The first and
+			; third part of the incoming message will be echoed.
 			(LinkSignature (Type 'LinkValue)
-				(LinkSignature (Type 'StringValue) (Node "PRIVMSG"))
+				(Item "PRIVMSG")
 				(Variable "$from")
-				(LinkSignature (Type 'StringValue) (Node "you said: "))
+				(Item "you said: ")
 				(Variable "$msg")))
-		(Name "string patterns")))
+
+		; The source of strings to which the Rule will be applied.
+		(Name "string source")))
 
 ; -----------
-; Put a message at the source, and run the filter over it.  The first
-; and the third StringValues of the message are kept; the second one
-; is discarded.
+; Place a message at the source.
 (set-input
-	(LinkValue (StringValue "first") (StringValue "sec") (StringValue "third")))
+	(LinkValue
+		(StringValue "first") (StringValue "second") (StringValue "third")))
 
-(define filtered (Trigger string-rule))
-(format #t "The re-written message is: ~A\n" filtered)
+(Trigger string-rule)
 
 ; ----------------- That's all, Folks! The End! -----------------
