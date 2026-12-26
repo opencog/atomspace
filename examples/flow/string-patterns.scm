@@ -172,22 +172,22 @@
 (Trigger (DefinedProcedure "split matcher"))
 
 ; -----------
-; A collection of URLs. Each URL is split on its slashes, and the
-; resulting vector is matched by a pattern in which a GlobNode
-; absorbs the middle region -- the file path. The protocol and the
-; host are matched by plain variables; the Glob stands for the
-; directory run between the host and the file name.
+; A variation on the above demo. Here' the strings will be split on
+; slashes, instead of whitespace, and a GlobNode will be used to perform
+; greedy matching to zero or more intervening strings.
 
+; A pipeline to read URL's and split them into tokens at the slashes.
 (Pipe
 	(Name "split URLs")
 	(Filter
 		(Rule
-			(Variable "$url")	; The variable declaration.
-			(Variable "$url")	; The input -- match anything.
-			(TransposeColumn	; The output: split into a column.
+			(Variable "$url")	; As before -- the variable declaration.
+			(Variable "$url")	; As before -- the input -- match anything.
+			(TransposeColumn	; Output: split string on slashes.
 				(Split (Variable "$url") (Item "/"))))
-		(Name "message source")))	; The message feed for above.
+		(Name "message source")))	; The message feed, same as always.
 
+; A pipeline to extract URL components from a stream of URL's.
 (Define
 	(DefinedProcedure "url matcher")
 	(Filter
@@ -198,20 +198,13 @@
 				(Glob "$path")
 				(Variable "$filename"))
 
-			; The body accepts vectors of four or more parts; the
-			; Glob absorbs one or more middle parts, which is the
-			; file path.
+			; The Glob is greedy and matches everything in the middle.
 			(LinkSignature (Type 'LinkValue)
 				(Variable "$proto") (Variable "$host")
 				(Glob "$path")
 				(Variable "$filename"))
 
-			; The rewrite echoes the host, the path, and the file
-			; name. The path comes back as a sub-vector, holding
-			; whatever run of directories the Glob absorbed. Note
-			; that the rewrite must refer to the declared Glob
-			; itself; a plain (Variable "$path") would be a
-			; different atom, and would not be substituted.
+			; The rewrite echoes back the split, dropping the proto
 			(LinkSignature (Type 'LinkValue)
 				(Variable "$host") (Glob "$path") (Variable "$filename")))
 		(Name "split URLs")))
@@ -224,9 +217,8 @@
 		(StringValue "https://en.wikipedia.org/wiki/Atomese")
 		(StringValue "not a url at all")))
 
-; Watch it run. The Glob matches the middle region of each URL.
-; The last entry has no slashes, so it yields a one-part column,
-; which cannot fit the pattern, and is discarded. Whee!
+; Run it. The Glob matches the middle region of each URL, collecting
+; up and wrapping all of the matched tokens in a LinkValue.
 (Trigger (DefinedProcedure "url matcher"))
 
 ; ----------------- That's all, Folks! The End! -----------------
