@@ -28,6 +28,7 @@
 #include <opencog/atoms/rule/RuleLink.h>
 #include <opencog/atoms/value/LinkValue.h>
 #include <opencog/atoms/value/ContainerValue.h>
+#include <opencog/atoms/value/FloatValue.h>
 #include <opencog/atoms/value/StringValue.h>
 
 #include "FilterLink.h"
@@ -170,20 +171,41 @@ ValuePtr FilterLink::rewrite_one(const ValuePtr& vterm,
 	ValuePtr gnd = vterm;
 	if (not _guard_ptrn->guard(gnd, valmap, scratch, silent))
 	{
-		// A StringValue holding a vector of strings cannot be
-		// pattern-matched directly; the matcher walks the outgoings
-		// of Links and the contents of LinkValues only. If the term
-		// is a vector of two or more strings, retry the match with
-		// the vector exploded into a LinkValue of scalar StringValues.
-		// Retrying only after a failed match keeps all existing
-		// matching behavior unchanged.
-		if ((not gnd->is_type(STRING_VALUE)) or (2 > gnd->size()))
+		// Special case for vector StringValues. The guard() above
+		// already pattern matches against `gnd` when `gnd` points at
+		// a Link, or at a LinkValue. Here, we extend that matching
+		// to vectors of StringValues and to vectors of FloatValues.
+		// We do this with a cheesey hack (or a clever hack, depending
+		// on your character): Split the vector into a sequence of
+		// scalars, wrap the sequence in a LinkValue, and hand that
+		// to the guard. The guard works as before.
+		//
+		// The reason this is a cheesy hack is that the user could
+		// have done this themselves, simply by wrapping the vector
+		// in a ColumnTranspose, which would have done this same thing.
+		// So strictly speaking, this cleverness is not needed, from
+		// the functional point of view. However, from the user point
+		// of view, its nice: it makes demos and examples less cluttered
+		// and more readable. And so ... we do that, here.
+		//
+		// The vector, if any, must be 2 or longer.
+		bool is_string = gnd->is_type(STRING_VALUE);
+		bool is_float = gnd->is_type(FLOAT_VALUE);
+		if (((not is_string) and (not is_float)) or (2 > gnd->size()))
 			return Handle::UNDEFINED;
 
 		ValueSeq vsexpl;
 		vsexpl.reserve(gnd->size());
-		for (const std::string& str : StringValueCast(gnd)->value())
-			vsexpl.emplace_back(createStringValue(str));
+		if (is_string)
+		{
+			for (const std::string& str : StringValueCast(gnd)->value())
+				vsexpl.emplace_back(createStringValue(str));
+		}
+		else if (is_float)
+		{
+			for (double fx : FloatValueCast(gnd)->value())
+				vsexpl.emplace_back(createFloatValue(fx));
+		}
 
 		valmap.clear();
 		gnd = createLinkValue(std::move(vsexpl));
