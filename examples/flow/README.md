@@ -22,6 +22,7 @@ steers the eyes towards "where to look".
 * [`flow-futures.scm`](flow-futures.scm)     -- Dynamically updating Values.
 * [`flow-string.scm`](flow-string.scm)       -- Flowing strings in and out.
 * [`split-string.scm`](split-string.scm)     -- Splitting strings into parts.
+* [`string-patterns.scm`](string-patterns.scm) -- Filtering LinkValues of StringValues.
 * [`flow-flat.scm`](flow-flat.scm)           -- Deserializing lists into streams.
 * [`flow-drain.scm`](flow-drain.scm)         -- Run a stream until it is empty.
 * [`named-pipes.scm`](named-pipes.scm)       -- Using names to label data streams
