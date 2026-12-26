@@ -47,7 +47,7 @@
 (Define
 	(DefinedProcedure "three field matcher")
 	(Filter
-		; The rule definition
+		; The rule definition.
 		(DefinedProcedure "my rewrite rule")
 		; The source of strings to which the Rule will be applied.
 		(Name "message source")))
@@ -90,23 +90,37 @@
 
 ; -----------
 
-; Def
+; Define a new rewrite rule. This one accepts string vectors,
+; and transposes them into columns.
 (Pipe
 	(Name "transposed messages")
-	(LinkSignature (Type 'LinkValue)
-		(TransposeColumn (Name "message source"))))
+	(Filter
+		(Rule
+			(Variable "$msg")  ; The variable declaration.
+			(Variable "$msg")  ; The input -- match anything.
+			(TransposeColumn (Variable "$msg"))) ; The output: transpose.
+		(Name "message source"))) ; The message feed for above.
 
+; Place a message at the source.
+(set-input
+	(LinkValue
+		(LinkValue (StringValue "aaa" "bbb" "ccc"))))
+
+; Validate the transpose rule. Just to be clear about what it does.
+(Trigger (Name "transposed messages"))
+
+; Define a new pipeline emplying the old message rewrite rule.
+; This pipeline differs only in specifying a different meesage
+; source.
 (Define
 	(DefinedProcedure "transpose matcher")
 	(Filter
-		; The rule definition
+		; The rule definition -- same as before.
 		(DefinedProcedure "my rewrite rule")
-		; The source of strings to which the Rule will be applied.
+		; The source of strings -- the transposed messages.
 		(Name "transposed messages")))
 
-(set-input
-	(LinkValue (StringValue "aaa" "bbb" "ccc")))
-
+; Run the old rule on the new message source.
 (Trigger (DefinedProcedure "transpose matcher"))
 
 ; ----------------- That's all, Folks! The End! -----------------
