@@ -123,4 +123,15 @@
 ; Run the old rule on the new message source.
 (Trigger (DefinedProcedure "transpose matcher"))
 
+; The point of the TransposeColumn variant of this demo was to allow
+; messages arriving as string vectors. These are more compact, more
+; convenient.
+(set-input
+	(LinkValue
+		(LinkValue (StringValue "alpha" "bravo" "charlie"))
+		(LinkValue (StringValue "delta" "echo" "foxtrot"))
+		(LinkValue (StringValue "golf" "hotel" "india"))))
+
+(Trigger (DefinedProcedure "transpose matcher"))
+
 ; ----------------- That's all, Folks! The End! -----------------
