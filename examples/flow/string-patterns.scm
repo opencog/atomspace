@@ -21,7 +21,8 @@
 ; -----------
 ; The filter rule.  It matches a LinkValue vector of three strings,
 ; re-writes it into a vector of four strings.
-(define string-rule
+(Define
+	(DefinedProcedure "three field matcher")
 	(Filter
 		(Rule
 			; Declaration of the variables that will hold the message parts.
@@ -50,6 +51,6 @@
 	(LinkValue
 		(StringValue "first") (StringValue "second") (StringValue "third")))
 
-(Trigger string-rule)
+(Trigger (DefinedProcedure "three field matcher"))
 
 ; ----------------- That's all, Folks! The End! -----------------
