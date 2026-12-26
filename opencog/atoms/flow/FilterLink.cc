@@ -28,6 +28,7 @@
 #include <opencog/atoms/rule/RuleLink.h>
 #include <opencog/atoms/value/LinkValue.h>
 #include <opencog/atoms/value/ContainerValue.h>
+#include <opencog/atoms/value/StringValue.h>
 
 #include "FilterLink.h"
 #include "LinkSignatureLink.h"
@@ -166,8 +167,29 @@ ValuePtr FilterLink::rewrite_one(const ValuePtr& vterm,
 	// See if the term passes pattern matching. If it does, the
 	// side effect is that we get a grounding map as output.
 	ValueMap valmap;
-	if (not _guard_ptrn->guard(vterm, valmap, scratch, silent))
-		return Handle::UNDEFINED;
+	ValuePtr gnd = vterm;
+	if (not _guard_ptrn->guard(gnd, valmap, scratch, silent))
+	{
+		// A StringValue holding a vector of strings cannot be
+		// pattern-matched directly; the matcher walks the outgoings
+		// of Links and the contents of LinkValues only. If the term
+		// is a vector of two or more strings, retry the match with
+		// the vector exploded into a LinkValue of scalar StringValues.
+		// Retrying only after a failed match keeps all existing
+		// matching behavior unchanged.
+		if ((not gnd->is_type(STRING_VALUE)) or (2 > gnd->size()))
+			return Handle::UNDEFINED;
+
+		ValueSeq vsexpl;
+		vsexpl.reserve(gnd->size());
+		for (const std::string& str : StringValueCast(gnd)->value())
+			vsexpl.emplace_back(createStringValue(str));
+
+		valmap.clear();
+		gnd = createLinkValue(std::move(vsexpl));
+		if (not _guard_ptrn->guard(gnd, valmap, scratch, silent))
+			return Handle::UNDEFINED;
+	}
 
 	// Special case for signatures. The extract already rejected
 	// mis-matches, if any. Thus, we are done, here.
