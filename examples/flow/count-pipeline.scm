@@ -233,39 +233,17 @@
 (Trigger (Name "list of structures"))
 
 ; -------------------------------------------------------------
-; The above needs to be converted to pure strings. Below is a very
-; ugly way to do this conversion.  It ... works. Something better
-; would be better.
+; The above needs to be converted to pure strings. PasteLink does
+; this in a single step: it flattens the nested structures fully
+; recursively, stringifying the Nodes and the count, and glues the
+; result into one string. No delimiter is needed, since each
+; structure carries its own spacing and newline.
 
 (Pipe
 	(Name "string repr")
-	(Filter
-		(Rule
-			(VariableList
-				(Variable "$a")
-				(Variable "$b")
-				(Variable "$c")
-				(Variable "$d")
-				(Variable "$e"))
-			(LinkSignature (Type 'LinkValue)
-				(Variable "$a")
-				(Variable "$b")
-				(Variable "$c")
-				(Variable "$d")
-				(Variable "$e"))
-			(TransposeColumn
-				(LinkSignature (Type 'LinkValue)
-					(LinkSignature (Type 'StringValue) (Variable "$a"))
-					(LinkSignature (Type 'StringValue) (Variable "$b"))
-					(LinkSignature (Type 'StringValue) (Variable "$c"))
-					(LinkSignature (Type 'StringValue) (Variable "$d"))
-					(LinkSignature (Type 'StringValue) (Variable "$e")))))
-		(Name "list of structures")))
+	(Paste (Name "list of structures")))
 
 (Trigger (Name "string repr"))
-
-; Flatten the structure above
-(Trigger (Concatenate (Name "string repr")))
 
 ; -------------------------------------------------------------
 ; Use the TextFileNode from the sensory subsystem to write the above
