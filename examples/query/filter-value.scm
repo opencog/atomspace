@@ -168,7 +168,8 @@
 			(incr-cnt (Variable "$edge")))   ; What to do with it.
 		stuff))                             ; What to apply the rule to.
 
-(define increment-parse-edges
+(Pipe
+	(Name "increment-parse-edges")
 	(Filter
 		(Rule                               ; Just as in earlier demo
 			(Glob "$x")
@@ -186,7 +187,7 @@
 )
 
 ; This should return lists of updated counts.
-(Trigger increment-parse-edges)
+(Trigger (Name "increment-parse-edges"))
 
 ; Verify that the count really was incremented.
 ;
@@ -200,12 +201,12 @@
 (cog-value e (Predicate "count"))
 
 ; Increment again.
-(Trigger increment-parse-edges)
+(Trigger (Name "increment-parse-edges"))
 ; Verify that the count went up.
 (cog-value e (Predicate "count"))
 
 ; Increment again.
-(Trigger increment-parse-edges)
+(Trigger (Name "increment-parse-edges"))
 ; Verify that the count went up.
 (cog-value e (Predicate "count"))
 
