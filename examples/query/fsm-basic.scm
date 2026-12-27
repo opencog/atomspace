@@ -3,12 +3,12 @@
 ;
 ; This defines a very simple four-state finite state machine: an initial
 ; state, and a cycle of three state: green, yellow, red. It then uses a
-; QueryLink to take one step at a time.  The QueryLink is more or less
-; "universal", in that it can run any FSM, not  just this one. However,
-; here it has been a bit simplified, to keep the demo as simple as
-; possible. See the file `fsm-full.scm` for the correct way to define a
-; truly general-purpose FSM, in such a way that multiple FSM's can be run
-; at the same time.
+; QueryLink and a PutLink to take one step at a time.  The QueryLink is
+; more or less "universal", in that it can run any FSM, not  just this
+; one. However, here it has been a bit simplified, to keep the demo as
+; simple as possible. See the file `fsm-full.scm` for the correct way to
+; define a truly general-purpose FSM, in such a way that multiple FSM's
+; can be run at the same time.
 ;
 (use-modules (opencog))
 
@@ -23,7 +23,7 @@
 )
 
 ;; The initial state of the FSM
-(List
+(State
 	(Anchor "Current State")
 	(Concept "initial state")
 )
@@ -53,6 +53,11 @@
 
 
 ;;; Take one step of a finite state machine.
+;;; The Query below is read-only: it finds the next state, but does not
+;;; change the state.  The PutLink then runs the Query and stores its
+;;; result as the new state; the StateLink uniqueness replaces the old
+;;; state, so no DeleteLink is needed.
+;;;
 ;;; Note that the algorithm below is "universal": it can run any FSM,
 ;;; it does not care about the specific states or state transition
 ;;; rules.
@@ -64,7 +69,7 @@
 ;;; (i.e. the AnchorNode) as part of the transition rules, so that
 ;;; the transition rules for one machine would not get used accidentally
 ;;; for another machine.
-(define take-one-step
+(define next-state-query
 	(Query
 		;; We will need to find the current and the next state
 		(VariableList
@@ -73,9 +78,9 @@
 		)
 		(And
 			;; If we are in the current state ...
-			(List
-				(Anchor "Current State")
+			(Equal
 				(Variable "$curr-state")
+				(StateOf (Anchor "Current State"))
 			)
 			;; ... and there is a transition to another state...
 			(List
@@ -83,28 +88,23 @@
 				(Variable "$next-state")
 			)
 		)
-		(And
-			;; ... then transition to the next state ...
-			(List
-				(Anchor "Current State")
-				(Variable "$next-state")
-			)
-			;; ... and leave the current state.
-			(Delete
-				(List
-					(Anchor "Current State")
-					(Variable "$curr-state")
-				)
-			)
-		)
+		;; ... then return the next state.
+		(Variable "$next-state")
+	)
+)
+
+(define take-one-step
+	(Put
+		(State (Anchor "Current State") (Variable "$next-state"))
+		next-state-query
 	)
 )
 
 ;; Take on step of the FSM
 ;(TriggerLink take-one-step)
 ;
-;;; Take three more steps;
-;;; Try it!  See what happens!
+;;;; Take three more steps;
+;;;; Try it!  See what happens!
 ;(TriggerLink take-one-step)
 ;(TriggerLink take-one-step)
 ;(TriggerLink take-one-step)
