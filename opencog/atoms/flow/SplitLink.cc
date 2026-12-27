@@ -41,8 +41,7 @@ static std::vector<std::string> unpack_delims(const Handle& delim)
 	if (delim->is_node())
 		return {delim->get_name()};
 
-	const Type t = delim->get_type();
-	if (not (nameserver().isA(t, LIST_LINK) or nameserver().isA(t, SET_LINK)))
+	if (not (delim->is_type(LIST_LINK) or delim->is_type(SET_LINK)))
 		throw InvalidParamException(TRACE_INFO,
 			"SplitLink: the delimiter must be a Node, a List or Set of Nodes, got %s",
 			delim->to_string().c_str());
