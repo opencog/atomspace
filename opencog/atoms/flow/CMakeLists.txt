@@ -15,6 +15,7 @@ ADD_LIBRARY (atomflow
 	LinkSignatureLink.cc
 	LiteralValueOfLink.cc
 	MessagesOfLink.cc
+	PasteLink.cc
 	SetValueLink.cc
 	SizeOfLink.cc
 	SplitLink.cc
@@ -52,6 +53,7 @@ INSTALL (FILES
 	LinkSignatureLink.h
 	LiteralValueOfLink.h
 	MessagesOfLink.h
+	PasteLink.h
 	SetValueLink.h
 	SizeOfLink.h
 	SplitLink.h
