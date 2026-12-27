@@ -49,10 +49,7 @@ FlatStream::FlatStream(const ValuePtr& vp) :
 FlatStream::FlatStream(const HandleSeq& hs) :
 	LinkValue(FLAT_STREAM)
 {
-	ValueSeq vsq;
-	for (const Handle& h : hs)
-		vsq.push_back(h);
-	init(createLinkValue(vsq));
+	init(createLinkValue(hs));
 }
 
 // Set up all finite streams here. Finite streams get copied into
@@ -66,10 +63,7 @@ void FlatStream::init(const ValuePtr& vp)
 	// Copy Link contents into the collection.
 	if (vp->is_type(LINK))
 	{
-		ValueSeq vsq;
-		for (const Handle& h: HandleCast(vp)->getOutgoingSet())
-			vsq.push_back(h);
-		_collection = createLinkValue(vsq);
+		_collection = createLinkValue(HandleCast(vp)->getOutgoingSet());
 		return;
 	}
 
@@ -149,7 +143,7 @@ void FlatStream::update() const
 		// source is the end-of-stream marker; deliver it and return.
 		// Recursing here would build an empty collection, and updating
 		// from an empty collection would recurse forever.
-		ValueSeq vsq = _source->value();
+		const ValueSeq& vsq = _source->value();
 		if (vsq.empty())
 		{
 			_value.clear(); // Set sequence size to zero...
