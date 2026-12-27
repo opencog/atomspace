@@ -4,9 +4,10 @@
 ;
 ; paste-test.scm -- Verify that PasteLink works.
 ;
-; PasteLink is the inverse of SplitLink: it joins the components of a
-; StringValue into a single string, inserting an optional delimiter
-; (or a cycling vector of delimiters) between them.
+; PasteLink is the inverse of SplitLink: it joins a collection of
+; strings into a single string, inserting an optional delimiter (or a
+; cycling vector of delimiters) between them. The input is flattened
+; fully recursively; nodes and numbers are stringified.
 ;
 
 (use-modules (opencog))
@@ -80,6 +81,77 @@
 
 (test-assert "delim-cycle"
 	(equal? glued5 (StringValue "axbycxd")))
+
+; -------------------------------------------------------------
+; Atom input: a List of Nodes is pasted from their names.
+
+(define glued6 (Trigger (Paste (List (Item "a") (Item "b") (Item "c")))))
+(format #t "Paste list of nodes: ~A" glued6)
+
+(test-assert "atom-list"
+	(equal? glued6 (StringValue "abc")))
+
+; -------------------------------------------------------------
+; Nested lists are flattened fully recursively, and the flattened
+; parts take the delimiters in turn.
+
+(define glued7 (Trigger
+	(Paste (List (Item "a") (List (Item "b") (Item "c"))))))
+(format #t "Paste nested list: ~A" glued7)
+
+(test-assert "atom-nested"
+	(equal? glued7 (StringValue "abc")))
+
+(define glued8 (Trigger
+	(Paste (List (Item "a") (List (Item "b") (Item "c"))) (Item "/"))))
+(format #t "Paste nested list with slash: ~A" glued8)
+
+(test-assert "atom-nested-delim"
+	(equal? glued8 (StringValue "a/b/c")))
+
+; -------------------------------------------------------------
+; Numbers are pasted in text form.
+
+(cog-set-value! (Anchor "rock") (Predicate "blab")
+	(FloatValue 42))
+
+(define glued9 (Trigger (Paste (ValueOf (Anchor "rock") (Predicate "blab")))))
+(format #t "Paste number: ~A" glued9)
+
+(test-assert "number"
+	(equal? glued9 (StringValue "42")))
+
+; -------------------------------------------------------------
+; A nested LinkValue, as produced by a Glob match, is flattened fully
+; recursively; an empty LinkValue contributes nothing.
+
+(cog-set-value! (Anchor "rock") (Predicate "blab")
+	(LinkValue
+		(StringValue "https:")
+		(LinkValue (StringValue "wiki"))
+		(LinkValue)
+		(StringValue "Atomese")))
+
+(define glued10 (Trigger
+	(Paste (ValueOf (Anchor "rock") (Predicate "blab")) (Item "/"))))
+(format #t "Paste nested LinkValue: ~A" glued10)
+
+(test-assert "linkvalue-nested"
+	(equal? glued10 (StringValue "https:/wiki/Atomese")))
+
+; -------------------------------------------------------------
+; LinkValue members may be atoms as well as values; the atoms
+; contribute their names.
+
+(cog-set-value! (Anchor "rock") (Predicate "blab")
+	(LinkValue (Item "PRIVMSG") (StringValue "hello") (Item "world")))
+
+(define glued11 (Trigger
+	(Paste (ValueOf (Anchor "rock") (Predicate "blab")) (Item " "))))
+(format #t "Paste LinkValue with atoms: ~A" glued11)
+
+(test-assert "linkvalue-atoms"
+	(equal? glued11 (StringValue "PRIVMSG hello world")))
 
 ; -------------------------------------------------------------
 (test-end tname)

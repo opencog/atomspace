@@ -27,9 +27,11 @@ namespace opencog
  */
 
 /// The PasteLink glues a collection of strings into a single string.
-/// It is the inverse of SplitLink. A StringValue holding several
-/// strings is joined into one string; an optional delimiter, or a
-/// cycling vector of delimiters, is inserted between the parts. With
+/// It is the inverse of SplitLink. The input is flattened fully
+/// recursively into a flat list of parts: a Node contributes its name,
+/// a StringValue its strings, a LinkValue is flattened recursively,
+/// and a number contributes its text form. An optional delimiter, or
+/// a cycling vector of delimiters, is inserted between the parts. With
 /// no delimiter (the empty string), the parts are simply concatenated.
 ///
 class PasteLink : public StringOpsLink
@@ -37,6 +39,25 @@ class PasteLink : public StringOpsLink
 protected:
 	virtual ValuePtr rewrap_h(AtomSpace*, const Handle&);
 	virtual ValuePtr rewrap_v(AtomSpace*, const ValuePtr&);
+
+	/// Flatten an atom into a flat list of string parts: a Node
+	/// contributes its name; a List or a Set is flattened recursively.
+	/// Any other atom throws.
+	void flatten_h(const Handle&, std::vector<std::string>&) const;
+
+	/// Flatten a value into a flat list of string parts: a StringValue
+	/// contributes its strings; a LinkValue is flattened recursively,
+	/// its members being atoms or values; a FloatValue or a
+	/// Float32Value contributes its numbers, in text form. Any other
+	/// value throws.
+	void flatten_v(const ValuePtr&, std::vector<std::string>&) const;
+
+	/// Glue the parts into a single string, inserting the delimiters
+	/// between them. The delimiters are used in turn, cycling back to
+	/// the first once the end is reached; there is no trailing
+	/// delimiter.
+	static std::string interleave(const std::vector<std::string>&,
+		const std::vector<std::string>&);
 
 public:
 	PasteLink(HandleSeq&&, Type = PASTE_LINK);
