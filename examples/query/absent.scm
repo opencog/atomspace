@@ -32,8 +32,9 @@
 ; ----
 ;
 ; The state atom is called "Room State", and it will be linked either to
-; (ConceptNode "empty") or to (ConceptNode "full"). The (show-room-state)
-; function will display the current state, when called.
+; (ConceptNode "empty") or to (ConceptNode "full"). The
+; (Trigger (StateOf room-state)) expression will display
+; the current state, when evaluated.
 ;
 ; The room state is set by invoking two patterns: is-visible and
 ; is-invisible.  The first checks for the presence of the EdgeLink
@@ -96,13 +97,9 @@
 	)
 )
 
-;; Display the current room state
-(define (show-room-state)
-   (car (cog-chase-link 'StateLink 'ConceptNode room-state)))
-
 ; Now, for the actual demonstration.
 ; First, verify that the room is empty.
-(show-room-state)
+(Trigger (StateOf room-state))
 
 ; Now, create the EdgeLink.
 (Trigger create)
@@ -113,21 +110,21 @@
 (Trigger is-invisible)
 
 ; Show the room state.  The room should be full.
-(show-room-state)
+(Trigger (StateOf room-state))
 
 ; Destroy the EdgeLink, and set the room state.
 (Trigger destroy)
 (Trigger is-visible)
 (Trigger is-invisible)
-(show-room-state)
+(Trigger (StateOf room-state))
 
 ; Do it again, for good luck.
 (Trigger create)
 (Trigger is-visible)
 (Trigger is-invisible)
-(show-room-state)
+(Trigger (StateOf room-state))
 
 (Trigger destroy)
 (Trigger is-visible)
 (Trigger is-invisible)
-(show-room-state)
+(Trigger (StateOf room-state))
