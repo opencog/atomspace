@@ -30,9 +30,6 @@
 
 using namespace opencog;
 
-static const std::vector<std::string> whitespace_delims =
-	{" ", "\t", "\r", "\n", "\v"};
-
 SplitLink::SplitLink(HandleSeq&& oset, Type t)
 	: StringOpsLink(std::move(oset), t)
 {
@@ -45,7 +42,7 @@ SplitLink::SplitLink(HandleSeq&& oset, Type t)
 
 	// SplitLink's default delimiters are whitespace, used when no
 	// delimiter argument is given.
-	_default_delims = whitespace_delims;
+	_default_delims = {" ", "\t", "\r", "\n", "\v"};
 
 	// The base class's check_typespec() has inspected a leading
 	// TypeNode and set _have_typespec and _out_type. Check SplitLink's
