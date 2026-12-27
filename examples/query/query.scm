@@ -117,7 +117,7 @@
 
 		; After matching the above, print a report.
 		(ExecutionOutput
-			(GroundedProcedure "scm:report-stuff")
+			(GroundedSchema "scm:report-stuff")
 			(ListLink (Variable "$x") (Variable "$y")))
 	))
 
