@@ -179,4 +179,13 @@
 ; up and wrapping all of the matched tokens in a LinkValue.
 (Trigger (DefinedProcedure "url matcher"))
 
+; Reassemble, using PasteLink to insert slashes between path components.
+(Trigger
+	(Filter
+		(Rule
+			(Variable "$bdy") ; vardecl -- match anything
+			(Variable "$bdy") ; match the entire body
+			(Paste (Variable "$bdy") (Item "/"))) ; insert slashes
+		(DefinedProcedure "url matcher")))
+
 ; ----------------- That's all, Folks! The End! -----------------
