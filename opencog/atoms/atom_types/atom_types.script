@@ -1197,7 +1197,7 @@ STREAM_VALUE_OF_LINK <- VALUE_OF_LINK,NUMERIC_OUTPUT_SIG
 LITERAL_VALUE_OF_LINK <- VALUE_OF_LINK
 
 // Returns the state associated with UniqueLinks (StateLink, PipeLink,
-// DefinitionLink, etc.)
+// DefineLink, GrantLink.)
 STATE_OF_LINK <- VALUE_OF_LINK
 
 // Return the AtomSpace that the wrapped Atom is in.
