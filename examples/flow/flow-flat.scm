@@ -59,7 +59,7 @@
 
 (Trigger
 	(SetValue (Concept "foo") (Predicate "bar")
-		(CollectionOf (Type 'FlatStream) (OrderedLink item-list))))
+		(CollectionOf (Type 'FlatStream) item-list)))
 
 ; Streams can be referenced with ValueOfLink
 (define ostream (ValueOf (Concept "foo") (Predicate "bar")))
@@ -77,7 +77,7 @@
 (define junk
 	(Trigger
 		(SetValue (Concept "foo") (Predicate "bar")
-			(CollectionOf (Type 'FlatStream) (OrderedLink item-list)))))
+			(CollectionOf (Type 'FlatStream) item-list))))
 
 ; Verify the stream really does start at the start.
 (Trigger ostream)
