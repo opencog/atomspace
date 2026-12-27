@@ -21,9 +21,6 @@
 
 using namespace opencog;
 
-static const std::vector<std::string> whitespace_delims =
-	{" ", "\t", "\r", "\n", "\v"};
-
 /// Unpack a delimiter atom into the list of delimiters: a Node
 /// contributes its name; a List or Set of Nodes contributes one per
 /// member.  Throws if `delim` is neither.
@@ -61,7 +58,7 @@ StringOpsLink::StringOpsLink(HandleSeq&& oset, Type t)
 const std::vector<std::string>& StringOpsLink::resolve_delims(AtomSpace* as, bool silent) const
 {
 	if (nullptr == _hdelim)
-		return whitespace_delims;
+		return _default_delims;
 
 	// Non-executable delimiters were unpacked at construction.
 	if (not _hdelim->is_executable())

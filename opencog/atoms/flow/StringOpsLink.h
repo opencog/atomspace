@@ -42,6 +42,9 @@ protected:
 	Handle _hdelim;
 	// Delimiters unpacked from a non-executable _hdelim at construction.
 	std::vector<std::string> _delims;
+	// The default delimiters used when no delimiter argument is given.
+	// Left unset here; each subclass assigns it in its constructor.
+	std::vector<std::string> _default_delims;
 
 	/// Unpack a delimiter atom into the list of delimiters: a Node
 	/// contributes its name; a List or Set of Nodes contributes one
@@ -49,7 +52,7 @@ protected:
 	static std::vector<std::string> unpack_delims(const Handle&);
 
 	/// Resolve the delimiter argument into the list of delimiters.
-	/// A null delimiter yields the whitespace default.  A
+	/// A null delimiter yields the default delimiters (_default_delims).  A
 	/// non-executable delimiter was unpacked at construction and is
 	/// returned by reference.  An executable delimiter is resolved
 	/// now, because each execution may produce a different collection:
