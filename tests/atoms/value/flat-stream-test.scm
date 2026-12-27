@@ -172,6 +172,57 @@
 (test-end tname-setvalue)
 
 ; ---------------------------------------------------------------
+; Test CollectionOf re-wrap, as demonstrated in
+; examples/flow/flow-flat.scm.  CollectionOfLink passes the outgoing
+; set of the link being re-wrapped to the value factory, so this
+; exercises the FLAT_STREAM HandleSeq factory, which the LinkSignature
+; test above does not reach.
+;
+(define tname-collectionof "flat-stream-collectionof-test")
+(test-begin tname-collectionof)
+
+; Create a simple list
+(define cof-list
+	(OrderedLink
+		(Concept "first")
+		(Concept "second")
+		(Concept "third")))
+
+; Use SetValue with CollectionOf to create stream in "pure Atomese"
+; Capture as "junk" to avoid accidental stream deref.
+(define cof-junk
+	(TriggerLink
+		(SetValue (Concept "cof-test") (Predicate "location")
+			(CollectionOf (Type 'FlatStream) cof-list))))
+
+; Create ValueOf reference to the stream
+(define cof-stream
+	(TriggerLink (ValueOf (Concept "cof-test") (Predicate "location"))))
+
+; Test that TriggerLink advances the stream one item at a time
+(define cof-ref (cog-value-ref cof-stream 0))
+(format #t "CollectionOf test first: ~A\n" cof-ref)
+(test-assert "collectionof-first"
+	(equal? cof-ref (Concept "first")))
+
+(set! cof-ref (cog-value-ref cof-stream 0))
+(format #t "CollectionOf test second: ~A\n" cof-ref)
+(test-assert "collectionof-second"
+	(equal? cof-ref (Concept "second")))
+
+(set! cof-ref (cog-value-ref cof-stream 0))
+(format #t "CollectionOf test third: ~A\n" cof-ref)
+(test-assert "collectionof-third"
+	(equal? cof-ref (Concept "third")))
+
+(define cof-end (cog-value->list cof-stream))
+(format #t "CollectionOf test eof: ~A\n" cof-end)
+(test-assert "collectionof-end"
+	(equal? cof-end '()))
+
+(test-end tname-collectionof)
+
+; ---------------------------------------------------------------
 ; Test multiple stream references and independence
 ;
 (define tname-multi "flat-stream-multi-test")

@@ -46,6 +46,15 @@ FlatStream::FlatStream(const ValuePtr& vp) :
 	init(vp);
 }
 
+FlatStream::FlatStream(const HandleSeq& hs) :
+	LinkValue(FLAT_STREAM)
+{
+	ValueSeq vsq;
+	for (const Handle& h : hs)
+		vsq.push_back(h);
+	init(createLinkValue(vsq));
+}
+
 // Set up all finite streams here. Finite streams get copied into
 // the collection once and once only, and that's it.
 void FlatStream::init(const ValuePtr& vp)
@@ -212,3 +221,4 @@ std::string FlatStream::to_string(const std::string& indent) const
 // Adds factory when library is loaded.
 DEFINE_VALUE_FACTORY(FLAT_STREAM, createFlatStream, const Handle&)
 DEFINE_VALUE_FACTORY(FLAT_STREAM, createFlatStream, const ValuePtr&)
+DEFINE_VALUE_FACTORY(FLAT_STREAM, createFlatStream, const HandleSeq&)

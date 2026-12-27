@@ -54,6 +54,7 @@ protected:
 public:
 	FlatStream(const Handle&);
 	FlatStream(const ValuePtr&);
+	FlatStream(const HandleSeq&);
 	virtual ~FlatStream() {}
 
 	virtual std::string to_string(const std::string& indent = "") const;
