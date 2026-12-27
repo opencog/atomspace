@@ -8,6 +8,7 @@ ADD_LIBRARY (grant
 	NameNode.cc
 	PipeLink.cc
 	StateLink.cc
+	StateOfLink.cc
 	TypedAtomLink.cc
 	UniqueLink.cc
 )
@@ -31,6 +32,7 @@ INSTALL (FILES
 	NameNode.h
 	PipeLink.h
 	StateLink.h
+	StateOfLink.h
 	TypedAtomLink.h
 	UniqueLink.h
 	DESTINATION "include/opencog/atoms/grant"
