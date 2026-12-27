@@ -29,13 +29,13 @@ namespace opencog
  *  @{
  */
 
-/// The StateOfLink returns the state associated with an alias, as
-/// maintained by a StateLink.  Uniqueness applies only to closed
-/// terms; the variable-containing StateLinks that exist for search
-/// patterns are ignored.  That is, (StateOf room-state) returns the
-/// current state of room-state, even if a State template with
-/// variables is also present in the AtomSpace.
-///
+/// The StateOfLink returns the state held by a StateLink.
+// XXX TODO: add support for an optional second argument,
+// a TypeNode that defaults to (TypeNode 'StateLink) but
+// could optionally specify other UniqueLink kinds, such
+// as PipeLink, DefineLink and GrantLink. Not done cause
+// no one nees this right now.
+//
 class StateOfLink : public FunctionLink
 {
 public:
