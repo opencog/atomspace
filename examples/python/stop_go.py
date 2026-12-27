@@ -22,7 +22,8 @@ from opencog.atomspace import *
 from opencog.atomspace import *
 from opencog.logger import Logger, log
 
-# Logging will be written to opencog.log in the current directory.
+# Logging will be written to $TMPDIR/opencog.log, or /tmp/opencog.log
+# if TMPDIR is not set.
 log.set_level('DEBUG')
 log.info("Starting the stop-go demo")
 

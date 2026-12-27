@@ -6,12 +6,14 @@
 ; part of the cogutils suite. The atomspace just provides a scheme API
 ; for it. This shows how to use it.
 ;
-; Logs are written to a file called "opencog.log", by default, and
-; is written to the current directory, by default.  This can be changed.
+; Logs are written, by default, to "$TMPDIR/opencog.log" if the TMPDIR
+; environment variable is set, and to "/tmp/opencog.log" otherwise.
+; This can be changed.
 ;
 (use-modules (opencog) (opencog logger))
 
-;; Look in the "opencog.log" file for this message.
+;; Look in the log file for this message; by default, that is
+;; "$TMPDIR/opencog.log", or "/tmp/opencog.log" if TMPDIR is unset.
 (cog-logger-info "First info message")
 
 ;; Since the default log level is set to info, this message won't
@@ -24,8 +26,8 @@
 ;; Try again -- debug messages will be logged.
 (cog-logger-debug "Second debug message")
 
-;; By default, the log file is named "opencog.log", located in the
-;; current folder. That can be changed.
+;; By default, the log file is "$TMPDIR/opencog.log", or
+;; "/tmp/opencog.log" if TMPDIR is not set. That can be changed.
 (cog-logger-set-filename! "opencog-scm-logger-example.log")
 
 ;; Subsequent log messages go to the newly created log file.
