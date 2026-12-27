@@ -1072,38 +1072,18 @@ SATISFACTION_LINK <- SATISFYING_LINK,VIRTUAL_LINK
 // The FunctionLink is meant to be a base type for links that define
 // functions.  It is NOT meant to be used as a base type for
 // user-defined structures; users should use the LambdaLink for that.
+//
+// XXX TODO-FIXME The current FunctionLink c++ class is an empty stub,
+// it no longer does anything. The FUNCTION_LINK type remains useful,
+// I guess for type checking and type introspection. Maybe. But no one
+// does this. It might be useful to define ARITY_ONE_SIG and ARITY_TWO_SIG
+// and VARIABLE_ARITY_SIG ... or something like that, for static type
+// checking. But no one needs this today.  The original intent was for
+// FunctionLink to be variable-arity only, and fixed-arity functions
+// weren't part of that plan. Well, now it is jumbled all together, and
+// a better plan for signatures would be nice.
 FUNCTION_LINK <- EXECUTABLE_LINK
 
-// XXX TODO-FIXME: Many of the link types below are derived from
-// FunctionLink, but the gains are marginal. Here's the tradeoff:
-// * The FreeLink ctor takes CPU-time to run, so that costs.
-// * The benefit is that FunctionLinks get beta-reduction capability for
-//   free. This is used in half-a-dozen unit tests. It makes Atomese
-//   expressions simpler to write and easier to read: the alternative
-//   would be to force users to always use Lambda to explicitly declare
-//   the variables that will appear as the function API. The cost is
-//   then one more Atom in the AtomSpace, plus more cognitive load on
-//   the human author of Atomese.
-//
-// How widespread is this? The ExecutionOutputLink makes use of this,
-// and so does FormulaPredicateLink.cc. Altering the first is easy.
-// The second is easy to stub out, but then six unit tests fail. Sooo
-// leave as-is seems like the correct choice.
-//
-// XXX TODO-FIXME Many of link types below take a *single* argument, or
-// perhaps just two, and thus behave quite differently from the original
-// intent for the FunctionLink as a base class. The intent was for
-// FunctionLink to handle arbitrary-arity functions, like PlusLink.
-// That is, PlusLink works directly as
-//     (Plus (Number 1) (Number 1))
-// and not as
-//     (Plus (List (Number 1) (Number 1)))
-// whereas many of the link types below (in particular, the various
-// ValueOf link types) want the second form. Many of these also seem
-// not to need the FreeLink inheritance, either. There does not seem to
-// be any point in inventing a special FixedArityFunctionLink because
-// the ExecutableLink already covers this case. Currently, there is no
-// C++ class for ExecutableLink; perhaps there should be?
 // --------------------
 // Boolean-valued functions
 
