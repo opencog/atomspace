@@ -2,19 +2,20 @@
 ; fsm-basic.scm -- Very Simple Finite State Machine (FSM) Demo.
 ;
 ; This defines a very simple four-state finite state machine: an initial
-; state, and a cycle of three state: green, yellow, red. It then uses a
-; QueryLink and a PutLink to take one step at a time.  The QueryLink is
-; more or less "universal", in that it can run any FSM, not  just this
-; one. However, here it has been a bit simplified, to keep the demo as
-; simple as possible. See the file `fsm-full.scm` for the correct way to
-; define a truly general-purpose FSM, in such a way that multiple FSM's
-; can be run at the same time.
+; state, and state transition rules to cycle through three states: green,
+; yellow, red. The cycling is done by using a QueryLink to find an
+; appropriate state transition, and then a PutLink to effect the state
+; transition.
+;
+; This demo is written in a minimalist fashion; the `fsm-full.scm` demo
+; shows a fully generalized FSM.
 ;
 (use-modules (opencog))
 
 ;; Set of possible states of the state machine.
-;; The definition of this set is not strictly needed; it is not used
-;; for anything in the demo code below.
+;; The definition of this set is not strictly needed;
+;; it is not actually used for anything below.
+;; It is here entirely for documentation.
 (Set
 	(Concept "initial state")
 	(Concept "green")
@@ -53,14 +54,8 @@
 
 
 ;;; Take one step of a finite state machine.
-;;; The Query below is read-only: it finds the next state, but does not
-;;; change the state.  The PutLink then runs the Query and stores its
-;;; result as the new state; the StateLink uniqueness replaces the old
-;;; state, so no DeleteLink is needed.
-;;;
-;;; Note that the algorithm below is "universal": it can run any FSM,
-;;; it does not care about the specific states or state transition
-;;; rules.
+;;; The QueryLink is used to fin the appropriate state transition rule,
+;;; and then return the next state.
 ;;;
 ;;; To define two or more machines that run at the same time, each
 ;;; should use a different AnchorNode, so that the states of the
@@ -101,10 +96,10 @@
 )
 
 ;; Take on step of the FSM
-;(TriggerLink take-one-step)
+;(Trigger take-one-step)
 ;
-;;;; Take three more steps;
-;;;; Try it!  See what happens!
-;(TriggerLink take-one-step)
-;(TriggerLink take-one-step)
-;(TriggerLink take-one-step)
+;;; Take more steps;
+;;; Try it!  See what happens!
+;(Trigger take-one-step)
+;(Trigger take-one-step)
+;(Trigger take-one-step)
