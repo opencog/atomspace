@@ -233,17 +233,11 @@
 (Trigger (Name "list of structures"))
 
 ; -------------------------------------------------------------
-; The above needs to be converted to pure strings. PasteLink does
-; this in a single step: it flattens the nested structures fully
-; recursively, stringifying the Nodes and the count, and glues the
-; result into one string. No delimiter is needed, since each
-; structure carries its own spacing and newline.
+; The above can be converted to pure strings using PasteLink.
+; It will flatten the nested structures, stringifying the Nodes and the
+; count, and glue everything together into one string.
 
-(Pipe
-	(Name "string repr")
-	(Paste (Name "list of structures")))
-
-(Trigger (Name "string repr"))
+(Trigger (Paste (Name "list of structures")))
 
 ; -------------------------------------------------------------
 ; Use the TextFileNode from the sensory subsystem to write the above
@@ -258,7 +252,7 @@
 	(SetValue outfile (Predicate "*-open-*") (Type 'StringValue)))
 
 (Trigger
-	(SetValue outfile (Predicate "*-write-*") (Name "string repr")))
+	(SetValue outfile (Predicate "*-write-*") (Paste (Name "list of structures"))))
 
 (Trigger
 	(SetValue outfile (Predicate "*-close-*") (Node "")))
