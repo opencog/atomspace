@@ -206,5 +206,45 @@
 
 (Trigger get-state)
 
-; ... and so on, ad infinitum
+; ------------------------------------------------
+; The beta-reduction done by PutLink can be emulated with a combination
+; of FilterLink and RuleLink, as shown below. This Filter+Rule combo
+; will usually be more useful in stream processing, in that it can be
+; used to rewrite (beta-reduce) streams of elements, instead of doing
+; them oone-at-a-time the way PutLink does.
+;
+; To make this precise: given
+;      (Put (FoobarLink (Variable "$X")) (Atom A))
+; the result of triggering the Put is
+;      (FoobarLink (Atom A))
+; This same result can be acheived with
+;      (Filter
+;          (Rule
+;              (Variable "$X")  ;; The variable declaration for the rule.
+;              (Variable "$X")  ;; Rule accepts anything as input.
+;              (FoobarLink (Variable "$X"))) ;; Rewrite performed by rule.
+;          (Atom A)) ;; The input to the rule. Attaches to the variable.
+;
+; The notable differences between these two forms are:
+; * The PutLink tracks down all free variables in it's body. It will
+;   find all free variables; there is no particular control as to which
+;   ones will get used during beta reduction: they all will.
+; * The RuleLink requires an explicit Variable declaration; only the
+;   variables in the declaration become bound.
+; * The PutLink will plug anything into the Variable slot.
+;   No typechecking is done.
+; * The Variable(s) declared in a RuleLink can be typed. The type
+;   declaration acts as a guard: if the Atom to be inserted does not
+;   match, the rewrite never fires.
+; * If there are multiple free variables, the PutLink will note them in
+;   sequential order, and then plug into them in that order. The items
+;   being plugged in must appear in the same order.
+; * The RuleLink expects arguments to match the order given in the
+;   variable declaration; these can appear anywhere (or nowhere) in the
+;   rule body.
+;
+; To conclude: the FilterLink+RuleLink is more flexible and powerful
+; than the PutLink. But it is also more verbose and harder to use.
+;
+; --- That's all, Folks! Thanks for Listening! ---
 ; ------------------------------------------------
