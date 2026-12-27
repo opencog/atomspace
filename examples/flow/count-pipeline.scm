@@ -144,79 +144,32 @@
 ; Print (output) the counts in a format such that some graphing
 ; system can graph them.
 ;
-; Interfaces to the external world; the world outside of Atomese,
-; presents practical difficulties. We will jump through some hoops,
-; to demo. For starters, do it the "olde-fashioned" way: use a short
-; snippet of scheme code to print the counts into a string.
-
-(define (data-printer NAME COUNT)
-	(StringValue
-		(format #f "Usage count of type: ~A ~A"
-			(cog-value-ref COUNT 2)
-			(cog-name NAME))))
-
-; Define a simple but inadequate printer. It should be easy to
-; understand how this printer works, which is why it is presented
-; in this demo. However: it fails, as not all TypeNodes will have
-; a count on them, an an exception will be thrown, when attempting
-; to access the count. The reason that not everything has a count
-; yet is because we ran `(TriggerLink (Name "count-types"))` a long
-; long time ago, and added many new types to the AtomSpace since then.
-; We could fix this by running the counter again. But there's also
-; another way.
-(define simple-printer
-	(Filter
-		(Rule
-			(TypedVariable (Variable "$typ") (Type 'Type)) ; vardecl
-			(Variable "$typ") ; body - accept everything
-			(ExecutionOutput
-				(GroundedSchema "scm:data-printer")
-				(LinkSignature (Type 'LinkValue)
-					(Variable "$typ")
-					(ValueOf (Variable "$typ") (Predicate "cnt")))))
-		(Name "sorted-types")))
-
-; Invoke the printer above. Watch it throw.
-; (TriggerLink simple-printer)
-
-; Define a fancier printer that guards against absent counts.
-; This uses a predicate -- the EqualLink, to validate the
-; expected signature.
-(define guarded-printer
-	(Filter
-		(Rule
-			(TypedVariable (Variable "$typ") (Type 'Type)) ; vardecl
-			(And
-				(Variable "$typ") ; body - accept everything
-				(Equal            ; evaluatable guard
-					(Type 'FloatValue)
-					(TypeOf (ValueOf (Variable "$typ") (Predicate "cnt")))))
-
-			(ExecutionOutput
-				(GroundedSchema "scm:data-printer")
-				(LinkSignature (Type 'LinkValue)
-					(Variable "$typ")
-					(ValueOf (Variable "$typ") (Predicate "cnt")))))
-		(Name "sorted-types")))
-
-; This one works fine.
-(Trigger guarded-printer)
-
-; -------------------------------------------------------------
-; A fancier way to arrive at the above is to do the string
-; manipulations entirely in Atomese. This is shown below.
-
+; Perhaps the most interesting part is that the filter guards against
+; printing TypeNodes without a count on them.  The reason that not
+; everything has a count yet is because we ran
+; `(TriggerLink (Name "count-types"))` a long long time ago, and added
+; many new types to the AtomSpace since then. We could fix this by
+; running the counter again. But we can also use a guard.
+;
+; Accessing a missing count would cause an edception to be thrown.
+; To guard against this, a predicate, the EqualLink, is used to
+; validate expected signature.
+;
 (Pipe
 	(Name "list of structures")
 	(Filter
 		(Rule
-			(TypedVariable (Variable "$typ") (Type 'Type)) ; vardecl
+			; The basic vardecl
+			(TypedVariable (Variable "$typ") (Type 'Type))
+
 			; Specify a body that rejects types without counts.
+			; The guard explictly checks that a count is present.
 			(And
 				(Present (Variable "$typ"))
 				(Equal
 					(Type 'FloatValue)
 					(TypeOf (ValueOf (Variable "$typ") (Predicate "cnt")))))
+
 			; Package up the results into a "structure" consisting
 			; Values of various types -- some strings interleaved
 			; with some numbers.
@@ -232,10 +185,10 @@
 ; Run this pipeline.
 (Trigger (Name "list of structures"))
 
-; -------------------------------------------------------------
-; The above can be converted to pure strings using PasteLink.
-; It will flatten the nested structures, stringifying the Nodes and the
-; count, and glue everything together into one string.
+; The above is a structured Atomese blob. It can be converted to one
+; long string using PasteLink.  The PasteLink will flatten the nested
+; structures, stringifying the Nodes and the count, and then glue
+; everything together into one string.
 
 (Trigger (Paste (Name "list of structures")))
 
