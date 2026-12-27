@@ -19,6 +19,7 @@ ADD_LIBRARY (atomflow
 	SizeOfLink.cc
 	SplitLink.cc
 	StreamValueOfLink.cc
+	StringOpsLink.cc
 	TypeOfLink.cc
 	ValueOfLink.cc
 	ValueShimLink.cc
@@ -55,6 +56,7 @@ INSTALL (FILES
 	SizeOfLink.h
 	SplitLink.h
 	StreamValueOfLink.h
+	StringOpsLink.h
 	TypeOfLink.h
 	ValueOfLink.h
 	ValueShimLink.h

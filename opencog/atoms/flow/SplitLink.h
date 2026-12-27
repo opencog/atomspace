@@ -25,7 +25,7 @@
 
 #include <string>
 #include <vector>
-#include <opencog/atoms/flow/CollectionOfLink.h>
+#include <opencog/atoms/flow/StringOpsLink.h>
 
 namespace opencog
 {
@@ -40,22 +40,15 @@ namespace opencog
 /// A single-component StringValue is a scalar split: the parts are
 /// returned as a bare StringValue, with no LinkValue wrapper.
 ///
-class SplitLink : public CollectionOfLink
+class SplitLink : public StringOpsLink
 {
 protected:
-	Handle _hdelim;
-	// Delimiters unpacked from a non-executable _hdelim at construction.
-	std::vector<std::string> _delims;
-
 	virtual ValuePtr rewrap_h(AtomSpace*, const Handle&);
 	virtual ValuePtr rewrap_v(AtomSpace*, const ValuePtr&);
 
 	/// Split one string on any of the delimiters, returning the parts.
 	std::vector<std::string> split_on(const std::string&,
 		const std::vector<std::string>&) const;
-
-	/// Resolve the delimiter argument into the list of delimiters.
-	const std::vector<std::string>& resolve_delims(AtomSpace*, bool=true) const;
 
 public:
 	SplitLink(HandleSeq&&, Type = SPLIT_LINK);
