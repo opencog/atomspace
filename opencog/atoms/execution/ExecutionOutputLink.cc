@@ -225,6 +225,17 @@ ValuePtr ExecutionOutputLink::execute_once(AtomSpace* as, AtomSpace* scratch, bo
 	if (sn->is_type(GROUNDED_PROCEDURE_NODE))
 	{
 		GroundedProcedureNodePtr gsn = GroundedProcedureNodeCast(sn);
+		// A bare GROUNDED_PROCEDURE_NODE is an abstract type: there is
+		// no concrete class registered for it, so the factory produces
+		// a plain Node and the cast above comes back empty. Do not
+		// dereference it; report a clean error instead.
+		if (nullptr == gsn)
+			throw RuntimeException(TRACE_INFO,
+			    "ExecutionOutputLink: cannot execute a bare %s; it is an "
+			    "abstract type with no implementation. Use a GroundedSchema "
+			    "or a GroundedPredicate instead.\n%s",
+			    nameserver().getTypeName(sn->get_type()).c_str(),
+			    sn->to_short_string().c_str());
 		return gsn->execute_args(as, args, silent);
 	}
 
