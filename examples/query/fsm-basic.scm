@@ -24,33 +24,15 @@
 )
 
 ;; The initial state of the FSM
-(State
-	(Anchor "Current State")
-	(Concept "initial state")
-)
+(State (Anchor "Current State") (Concept "initial state"))
 
 ;; The set of allowed state transitions.  Its a triangular cycle,
 ;; of green going to yellow going to red going back to green.
 ;; The initial state transitions into green (and is never visited again).
-(List
-	(Concept "initial state")
-	(Concept "green")
-)
-
-(List
-	(Concept "green")
-	(Concept "yellow")
-)
-
-(List
-	(Concept "yellow")
-	(Concept "red")
-)
-
-(List
-	(Concept "red")
-	(Concept "green")
-)
+(List (Concept "initial state") (Concept "green"))
+(List (Concept "green")         (Concept "yellow"))
+(List (Concept "yellow")        (Concept "red"))
+(List (Concept "red")           (Concept "green"))
 
 
 ;;; Take one step of a finite state machine.
@@ -64,39 +46,43 @@
 ;;; (i.e. the AnchorNode) as part of the transition rules, so that
 ;;; the transition rules for one machine would not get used accidentally
 ;;; for another machine.
-(define next-state-query
+(Pipe
+	(Name "next-state-query")
 	(Query
 		;; We will need to find the current and the next state
 		(VariableList
 			(Variable "$curr-state")
-			(Variable "$next-state")
-		)
+			(Variable "$next-state"))
 		(And
 			;; If we are in the current state ...
 			(Equal
 				(Variable "$curr-state")
-				(StateOf (Anchor "Current State"))
-			)
+				(StateOf (Anchor "Current State")))
 			;; ... and there is a transition to another state...
 			(List
 				(Variable "$curr-state")
-				(Variable "$next-state")
-			)
-		)
+				(Variable "$next-state")))
+
 		;; ... then return the next state.
-		(Variable "$next-state")
-	)
+		(Variable "$next-state"))
 )
 
-(define take-one-step
+; Take a look at the current state:
+(Trigger (StateOf (Anchor "Current State")))
+
+; Take a look at what it will transtion to:
+(Trigger (Name "next-state-query"))
+
+; Define the function that performs the state transition.
+(Pipe
+	(Name "take-one-step")
 	(Put
 		(State (Anchor "Current State") (Variable "$next-state"))
-		next-state-query
-	)
-)
+		(Name "next-state-query")))
 
-;; Take on step of the FSM
-;(Trigger take-one-step)
+;; Take one step of the FSM, and take a look at what we got.
+(Trigger (Name "take-one-step"))
+(Trigger (StateOf (Anchor "Current State")))
 ;
 ;;; Take more steps;
 ;;; Try it!  See what happens!
