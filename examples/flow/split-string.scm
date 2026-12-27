@@ -25,6 +25,12 @@
 ; Run the splitter. The result is a StringValue vector.
 (Trigger (Split (Name "string source")))
 
+; Reassemble it, without intervening spaces.
+(Trigger (Paste (Split (Name "string source"))))
+
+; Reassemble it, glueing with a hash mark.
+(Trigger (Paste (Split (Name "string source")) (Item " #")))
+
 ; It is often convenient to have a list of scalars, rather than a
 ; vector. The TransposeColumnLink can be used to acheive this.
 (Trigger (TransposeColumn (Split (Name "string source"))))
@@ -101,6 +107,9 @@
 ; A single Node specifies one delimiter. It can be any utf-8
 ; single character or string.
 (Trigger (Split (Name "string source") (Item "/")))
+
+; Convert it back to a backslash
+(Trigger (Paste (Split (Name "string source") (Item "/")) (Item "\\")))
 
 ; Multiple delimiters; the list is disjoined, any one will do.
 (set-input (StringValue "one,two;three,four"))
