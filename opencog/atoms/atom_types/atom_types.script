@@ -1285,17 +1285,22 @@ DRAIN_LINK <- EXECUTABLE_LINK // or <- FUNCTION_LINK ??
 // --------------------
 // String functions
 
-// SplitLink will take a StringValue or Node, and split the value/name
-// into multiple strings, according to whitespace.
-SPLIT_LINK <- COLLECTION_OF_LINK
+// String-mangling base class. Currently unpacks an argument specifying
+// a delimiter or set of delimiters. Inherits from CollectionOfLink,
+// but it is not clear why this is useful or desirable.
+STRING_OPS_LINK <- COLLECTION_OF_LINK
 
-// PasteLink glues a collection of strings back into a single string;
-// it is the inverse of SplitLink, which breaks a string into parts.
-// An optional delimiter may be inserted between the parts.
-PASTE_LINK <- COLLECTION_OF_LINK
+// SplitLink takes a StringValue or Node as input, and splits the
+// value/name into multiple strings, according to whitespace or delim.
+SPLIT_LINK <- STRING_OPS_LINK
+
+// PasteLink, opposite of SplitLink. Glues a collection of strings
+// (a StringValue vector) into a single string. And optional delimiter
+// is inserted between the glued strings.
+PASTE_LINK <- STRING_OPS_LINK
 
 // JsonSplitLink will take a StringValue, holding a json string, and
-// parse it into a nested structure composed of LinkValues and
+// parses it into a nested structure composed of LinkValues and
 // StringValues. The key-value pairs in json become pairs of StringValue,
 // wrapped in a LinkValue.
 JSON_SPLIT_LINK <- COLLECTION_OF_LINK
