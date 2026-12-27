@@ -23,6 +23,7 @@
 #include <opencog/atoms/base/Atom.h>
 #include <opencog/atomspace/AtomSpace.h>
 #include <opencog/atoms/constrain/DeleteLink.h>
+#include <opencog/atoms/scope/Variables.h>
 
 using namespace opencog;
 
@@ -44,6 +45,7 @@ public:
 	void tearDown() {}
 
 	void test_free_delete();
+	void test_delete_in_true();
 };
 
 #define N _as.add_node
@@ -104,6 +106,49 @@ void DeleteLinkUTest::test_free_delete()
 	// The incoming set of both should decrease by one.
 	TS_ASSERT_EQUALS(1, pred->getIncomingSetSize());
 	TS_ASSERT_EQUALS(2, list->getIncomingSetSize());
+
+	logger().info("END TEST: %s", __FUNCTION__);
+}
+
+// A closed DeleteLink inside a TrueLink must be evaluable without
+// crashing. Adding a closed DeleteLink to an AtomSpace fails by
+// design: DeleteLink::setAtomSpace() throws a DeleteException, which
+// AtomSpace::add_atom() swallows, returning UNDEFINED. exec_or_eval()
+// used to dereference this null handle, causing a segfault. This was
+// found by the crash of examples/query/query.scm, which uses the
+// (True (Delete ...)) idiom inside query patterns.
+//
+// The test mirrors what the pattern matcher does for evaluatable
+// clauses (TermMatchMixin::eval_term): the Lambda lives in the
+// AtomSpace, and its body is grounded and evaluated. The node to be
+// deleted must not be referenced by any Atom in the AtomSpace, since
+// a non-recursive extract refuses to remove referenced atoms.
+void DeleteLinkUTest::test_delete_in_true()
+{
+	logger().info("BEGIN TEST: %s", __FUNCTION__);
+
+	// (Lambda (Variable "$x") (True (Delete (Variable "$x"))))
+	Handle varx = N(VARIABLE_NODE, "$x");
+	Handle vardecl = L(VARIABLE_LIST, {varx});
+	Handle del = L(DELETE_LINK, {varx});
+	Handle tr = L(TRUE_LINK, {del});
+	Handle lam = L(LAMBDA_LINK, {vardecl, tr});
+
+	// The node to be deleted. Nothing references it, so it can be
+	// deleted.
+	Handle A = N(CONCEPT_NODE, "A");
+
+	// Ground the Lambda body with $x := A, and evaluate it.
+	Variables vars(vardecl);
+	Handle body = lam->getOutgoingAtom(1);
+	Handle grounded = vars.substitute_nocheck(body, HandleSeq({A}));
+	bool result = grounded->bevaluate(&_as, true);
+
+	printf("Got result=%s\n", result ? "true" : "false");
+	TS_ASSERT(result);
+
+	// The DeleteLink should have deleted A from the AtomSpace.
+	TS_ASSERT(nullptr == _as.get_atom(A));
 
 	logger().info("END TEST: %s", __FUNCTION__);
 }

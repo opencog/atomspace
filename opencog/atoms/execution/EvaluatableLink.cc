@@ -175,6 +175,15 @@ static ValuePtr exec_or_eval(AtomSpace* as,
 		return term->execute(scratch);
 	}
 
+	// The add can fail, without throwing an exception: adding a
+	// closed DeleteLink throws a DeleteException inside add_atom(),
+	// which add_atom() swallows, returning UNDEFINED.
+	// Do not dereference the null handle; execute the term directly
+	// instead, just like in the exception case above.  Executing the
+	// DeleteLink is what carries out the deletion.
+	if (not sterm)
+		return term->execute(scratch);
+
 	if (not sterm->is_executable())
 		return sterm;
 
