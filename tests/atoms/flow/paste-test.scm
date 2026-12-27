@@ -4,8 +4,9 @@
 ;
 ; paste-test.scm -- Verify that PasteLink works.
 ;
-; PasteLink is the inverse of SplitLink: it concatenates the components
-; of a StringValue into a single string. (Stage 3: no delimiter yet.)
+; PasteLink is the inverse of SplitLink: it joins the components of a
+; StringValue into a single string, inserting an optional delimiter
+; (or a cycling vector of delimiters) between them.
 ;
 
 (use-modules (opencog))
@@ -51,6 +52,34 @@
 
 (test-assert "concat-single"
 	(equal? glued3 (StringValue "solo")))
+
+; -------------------------------------------------------------
+; A single delimiter is inserted between the components.
+
+(cog-set-value! (Anchor "rock") (Predicate "blab")
+	(StringValue "a" "b" "c"))
+
+(define glued4 (Trigger
+	(Paste (ValueOf (Anchor "rock") (Predicate "blab")) (Item "/"))))
+(format #t "Paste a b c with slash: ~A" glued4)
+
+(test-assert "delim-single"
+	(equal? glued4 (StringValue "a/b/c")))
+
+; -------------------------------------------------------------
+; Several delimiters are used in turn, cycling back to the first once
+; the end is reached; there is no trailing delimiter.
+
+(cog-set-value! (Anchor "rock") (Predicate "blab")
+	(StringValue "a" "b" "c" "d"))
+
+(define glued5 (Trigger
+	(Paste (ValueOf (Anchor "rock") (Predicate "blab"))
+		(List (Item "x") (Item "y")))))
+(format #t "Paste a b c d with x,y cycling: ~A" glued5)
+
+(test-assert "delim-cycle"
+	(equal? glued5 (StringValue "axbycxd")))
 
 ; -------------------------------------------------------------
 (test-end tname)

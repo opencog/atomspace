@@ -27,8 +27,10 @@ namespace opencog
  */
 
 /// The PasteLink glues a collection of strings into a single string.
-/// It is the inverse of SplitLink: a StringValue holding several
-/// strings is concatenated into one string.
+/// It is the inverse of SplitLink. A StringValue holding several
+/// strings is joined into one string; an optional delimiter, or a
+/// cycling vector of delimiters, is inserted between the parts. With
+/// no delimiter (the empty string), the parts are simply concatenated.
 ///
 class PasteLink : public StringOpsLink
 {
