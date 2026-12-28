@@ -61,8 +61,9 @@
 (cog-value-ref l 1)
 
 ; Help for these functions can be viewed at the guile command line:
-,d cog-value->list
-,d cog-value-ref
+; these REPL commands work only at the prompt, not inside a script:
+;    ,d cog-value->list
+;    ,d cog-value-ref
 
 ; Values can be attached to atoms:
 (define a (Concept "some atom"))
@@ -105,7 +106,7 @@
       (And
          (Present (Variable "$dog_node"))
          (GreaterThan
-            (FloatValueOf (Variable "dog_node") (Predicate "weight_in_kg"))
+            (FloatValueOf (Variable "$dog_node") (Predicate "weight_in_kg"))
             (Number 10)))))
 ;
 ; The above query has a problem: it will look at *every* ConceptNode in
@@ -121,9 +122,9 @@
    (Meet
       (TypedVariable (Variable "$dog_node") (Type 'ConceptNode))
       (And
-         (Member (Variable "dog_node") (Concept "things that have weight"))
+         (Member (Variable "$dog_node") (Concept "things that have weight"))
          (GreaterThan
-            (FloatValueOf (Variable "dog_node") (Predicate "weight_in_kg"))
+            (FloatValueOf (Variable "$dog_node") (Predicate "weight_in_kg"))
             (Number "10")))))
 ;
 ; The above will only look at ConceptNodes that have a weight. One can go
