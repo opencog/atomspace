@@ -32,10 +32,10 @@
 (define halt (Concept "halt"))
 
 ;; The initial state of the FSM
-(List my-state halt-state)
+(State my-state halt-state)
 
 ;; The current environment
-(Edge extern-anchor halt)
+(State extern-anchor halt)
 
 ;; The set of allowed state transitions.  The transitions depend on
 ;; both the current state, and the external state; thus, this is
@@ -49,35 +49,35 @@
 ;;
 
 ; All states transition to halt upon halt.
-(ContextLink (And halt-state halt)  (List my-trans halt-state))
-(ContextLink (And red-state halt)   (List my-trans halt-state))
-(ContextLink (And green-state halt) (List my-trans halt-state))
-(ContextLink (And blue-state halt)  (List my-trans halt-state))
-(ContextLink (And cyan-state halt)  (List my-trans halt-state))
-(ContextLink (And magenta-state halt) (List my-trans halt-state))
-(ContextLink (And yellow-state halt) (List my-trans halt-state))
+(ShapeLink (Connector halt-state halt)  (List my-trans halt-state))
+(ShapeLink (Connector red-state halt)   (List my-trans halt-state))
+(ShapeLink (Connector green-state halt) (List my-trans halt-state))
+(ShapeLink (Connector blue-state halt)  (List my-trans halt-state))
+(ShapeLink (Connector cyan-state halt)  (List my-trans halt-state))
+(ShapeLink (Connector magenta-state halt) (List my-trans halt-state))
+(ShapeLink (Connector yellow-state halt) (List my-trans halt-state))
 
 ; The forward cycle
-(ContextLink (And halt-state go-forward)  (List my-trans red-state))
-(ContextLink (And red-state go-forward)   (List my-trans green-state))
-(ContextLink (And green-state go-forward) (List my-trans blue-state))
-(ContextLink (And blue-state go-forward)  (List my-trans red-state))
+(ShapeLink (Connector halt-state go-forward)  (List my-trans red-state))
+(ShapeLink (Connector red-state go-forward)   (List my-trans green-state))
+(ShapeLink (Connector green-state go-forward) (List my-trans blue-state))
+(ShapeLink (Connector blue-state go-forward)  (List my-trans red-state))
 
 ; A reversed state halts before moving forward
-(ContextLink (And cyan-state go-forward)    (List my-trans halt-state))
-(ContextLink (And magenta-state go-forward) (List my-trans halt-state))
-(ContextLink (And yellow-state go-forward)  (List my-trans halt-state))
+(ShapeLink (Connector cyan-state go-forward)    (List my-trans halt-state))
+(ShapeLink (Connector magenta-state go-forward) (List my-trans halt-state))
+(ShapeLink (Connector yellow-state go-forward)  (List my-trans halt-state))
 
 ; The reverse cycle
-(ContextLink (And halt-state go-reverse) (List my-trans cyan-state))
-(ContextLink (And cyan-state go-reverse) (List my-trans magenta-state))
-(ContextLink (And magenta-state go-reverse) (List my-trans yellow-state))
-(ContextLink (And yellow-state go-reverse) (List my-trans cyan-state))
+(ShapeLink (Connector halt-state go-reverse) (List my-trans cyan-state))
+(ShapeLink (Connector cyan-state go-reverse) (List my-trans magenta-state))
+(ShapeLink (Connector magenta-state go-reverse) (List my-trans yellow-state))
+(ShapeLink (Connector yellow-state go-reverse) (List my-trans cyan-state))
 
 ; Stop before reversing.
-(ContextLink (And red-state go-reverse) (List my-trans halt-state))
-(ContextLink (And green-state go-reverse) (List my-trans halt-state))
-(ContextLink (And blue-state go-reverse) (List my-trans halt-state))
+(ShapeLink (Connector red-state go-reverse) (List my-trans halt-state))
+(ShapeLink (Connector green-state go-reverse) (List my-trans halt-state))
+(ShapeLink (Connector blue-state go-reverse) (List my-trans halt-state))
 
 ;;; A Universal Deterministic Finite State Machine Constructor.
 ;;;
@@ -85,9 +85,9 @@
 ;;; transition any arbitrary deterministic FSM from state to state,
 ;;; given only its name, and the name given to the transition rules.
 ;;;
-;;; Create a QueryLink that can take an FSM with the name `fsm-name`
-;;; and stores it's state in `fsm-state`.  After the QueryLink is
-;;; created, each invocation of it will advance the FSM but one step.
+;;; Create a QueryLink that takes an FSM with the name `fsm-name`,
+;;; whose state is stored in `fsm-state`, and whose external state is
+;;; stored in `extern-state`.  Each invocation returns the next state.
 ;;;
 (define (create-fsm fsm-name fsm-state extern-state)
 	(QueryLink
@@ -99,18 +99,16 @@
 		)
 		(And
 			;; If we are in the current state ...
-			(List
-				fsm-state
+			(Equal
 				(Variable "$curr-state")
-			)
+				(StateOf fsm-state))
 			;; ... and the external environment is in the given state
-			(EdgeLink
-				extern-state
+			(Equal
 				(Variable "$extern-state")
-			)
+				(StateOf extern-state))
 			;; ... and there is a transition to another state...
-			(ContextLink
-				(And
+			(ShapeLink
+				(Connector
 					(Variable "$curr-state")
 					(Variable "$extern-state")
 				)
@@ -120,43 +118,34 @@
 				)
 			)
 		)
-		(And
-			;; ... Then, leave the current state ...
-			(DeleteLink
-				(List
-					fsm-state
-					(Variable "$curr-state")
-				)
-			)
-			;; ... and transition to the next state.
-			(List
-				fsm-state
-				(Variable "$next-state")
-			)
-		)
+		;; ... then return the next state.
+		(Variable "$next-state")
 	)
 )
 
 ;;; Create "my-fsm"
 (define my-fsm (create-fsm my-trans my-state extern-anchor))
 
+;;; Take one step of the FSM: run the query, and store the next state.
+(Pipe
+	(Name "take-one-step")
+	(Put
+		(State my-state (Variable "$next-state"))
+		my-fsm))
+
 ;;; A utility to take a step, and display the new state
-(define (take-step) (gar (gar (Trigger my-fsm))))
+(define (take-step)
+	(Trigger (Name "take-one-step"))
+	(show-fsm-state))
 
 ;;; A utility to show the current FSM state
-(define (show-fsm-state)
-	(car (cog-chase-link 'ListLink 'ConceptNode my-state)))
+(define (show-fsm-state) (Trigger (StateOf my-state)))
 
 ;;; As above, but show the environment
-(define (show-environment-state)
-	(car (cog-chase-link 'EdgeLink 'ConceptNode extern-anchor)))
+(define (show-environment-state) (Trigger (StateOf extern-anchor)))
 
 ; Set the direction
-(define (move-dir dir)
-	; First, delete the current external state
-	(cog-extract! (Edge extern-anchor (show-environment-state)))
-	; Next, set the new direction
-	(Edge extern-anchor dir))
+(define (move-dir dir) (State extern-anchor dir))
 
 ; Set the direction
 (define (move-forward) (move-dir go-forward))
