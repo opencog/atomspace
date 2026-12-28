@@ -363,12 +363,14 @@ Handle PutLink::do_reduce(bool silent) const
 	ValuePtr vargs(_arguments);
 
 	// Most arguments can be executed (should be executed) before
-	// reduction. This includes queries and functions; failing to
-	// do so can result in unintended infinite loops. Examples
+	// reduction. This includes queries, functions and names; failing
+	// to do so can result in unintended infinite loops. Examples
 	// include MeetLinks, which are run, to determine what to plug in.
+	// A Name is resolved through its Pipe, and the named atom is run.
 	Type t = _arguments->get_type();
 	if (nameserver().isA(t, SATISFYING_LINK) or
-	    nameserver().isA(t, FUNCTION_LINK))
+	    nameserver().isA(t, FUNCTION_LINK) or
+	    nameserver().isA(t, NAME_NODE))
 	{
 		vargs = _arguments->execute();
 		if (nullptr == vargs)
