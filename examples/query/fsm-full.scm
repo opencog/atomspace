@@ -22,10 +22,7 @@
 (define my-state (Anchor  "My FSM's Current State"))
 
 ;; The initial state of the FSM
-(List
-	my-state
-	(Concept "initial state")
-)
+(State my-state (Concept "initial state"))
 
 ;; The set of allowed state transitions.  Its a triangular cycle,
 ;; of green going to yellow going to red going back to green.
@@ -86,9 +83,9 @@
 ;;; transition any arbitrary deterministic FSM from state to state,
 ;;; given only its name, and the name given to the transition rules.
 ;;;
-;;; Create a QueryLink that can take an FSM with the name `fsm-name`
-;;; and stores it's state in `fsm-state`.  After the QueryLink is
-;;; created, each invocation of it will advance the FSM but one step.
+;;; Create a QueryLink that takes an FSM with the name `fsm-name` and
+;;; whose state is stored in `fsm-state`.  Each invocation of the
+;;; QueryLink returns the next state of the FSM.
 ;;;
 (define (create-fsm fsm-name fsm-state)
 	(Query
@@ -99,10 +96,9 @@
 		)
 		(And
 			;; If we are in the current state ...
-			(List
-				fsm-state
+			(Equal
 				(Variable "$curr-state")
-			)
+				(StateOf fsm-state))
 			;; ... and there is a transition to another state...
 			(Context
 				(Variable "$curr-state")
@@ -112,31 +108,30 @@
 				)
 			)
 		)
-		(And
-			;; ... then transition to the next state ...
-			(List
-				fsm-state
-				(Variable "$next-state")
-			)
-			;; ... and leave the current state.
-			(Delete
-				(List
-					fsm-state
-					(Variable "$curr-state")
-				)
-			)
-		)
+		;; ... then return the next state.
+		(Variable "$next-state")
 	)
 )
 
 ;;; Create "my-fsm"
 (define my-fsm (create-fsm my-trans my-state))
 
-;;; Take one step.
-;(TriggerLink my-fsm)
+;; Take a look at the current state.
+(Trigger (StateOf my-state))
 
-;;; Take three steps.
-;;; Try it!
-;(TriggerLink my-fsm)
-;(TriggerLink my-fsm)
-;(TriggerLink my-fsm)
+;;; Take one step of the FSM: run the query, and store the next state.
+(Pipe
+	(Name "take-one-step")
+	(Put
+		(State my-state (Variable "$next-state"))
+		my-fsm))
+
+;; Take one step, and take a look at what we got.
+(Trigger (Name "take-one-step"))
+(Trigger (StateOf my-state))
+;
+;;; Take more steps;
+;;; Try it!  See what happens!
+;(Trigger (Name "take-one-step"))
+;(Trigger (Name "take-one-step"))
+;(Trigger (Name "take-one-step"))
