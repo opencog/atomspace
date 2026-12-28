@@ -60,6 +60,7 @@ void opencog_python_init(void);
 
 #include <opencog/guile/SchemePrimitive.h>
 #include <opencog/cython/PythonEval.h>
+#include <opencog/util/exceptions.h>
 
 using namespace opencog;
 
@@ -94,7 +95,19 @@ std::string PythonSCM::eval(const std::string& pystr)
 {
 	const AtomSpacePtr& asp = SchemeSmob::ss_get_env_as("python-eval");
 	PythonEval* pyev = PythonEval::get_python_evaluator(asp);
-	return pyev->eval(pystr);
+	std::string result = pyev->eval(pystr);
+
+	// python-eval must not swallow python errors. The shell/REPL
+	// interface reports them as strings, but for scheme, raise them:
+	// if the python code failed (e.g. a missing file), throw the error
+	// so the caller sees the failure instead of a returned error string.
+	if (pyev->eval_error())
+	{
+		throw RuntimeException(TRACE_INFO, "%s",
+			pyev->get_error_string().c_str());
+	}
+
+	return result;
 }
 
 void opencog_python_init(void)
