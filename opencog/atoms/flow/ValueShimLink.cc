@@ -54,6 +54,8 @@ std::string ValueShimLink::to_string(const std::string& indent) const
 std::string ValueShimLink::to_short_string(const std::string& indent) const
 {
 	std::string more_indent = indent + "  ";
+	if (nullptr == val)
+		return indent + "(ValueShim\n" + more_indent + "<null value>\n" + indent + ")";
 	return indent + "(ValueShim\n" + val->to_string(more_indent) + ")";
 }
 

@@ -11,4 +11,5 @@ IF(HAVE_GUILE)
 	ADD_CXXTEST(QuotationUTest)
 
 	ADD_GUILE_TEST(PutRecursiveTest put-recursive-test.scm)
+	ADD_GUILE_TEST(PutValueShimTest put-valueshim-test.scm)
 ENDIF(HAVE_GUILE)

@@ -276,6 +276,10 @@ Handle RewriteLink::consume_quotations(const Variables& variables,
 		return h;
 	}
 
+	// ValueShims are not quotable at this time.
+	if (VALUE_SHIM_LINK == t)
+		return h;
+
 	// Recursive cases
 
 	// Remember current quotation before updating it
