@@ -111,12 +111,12 @@
 ; (TriggerLink love-interval-glob)
 
 ; -----------------------------------------------------------------
-; Globs can have both type and interval restrictions by using TypeSetLink
+; Globs can have both type and interval restrictions by using TypeIntersection
 
 (define love-typeset-glob
     (QueryLink
         (TypedVariable (Glob "$star")
-            (TypeSetLink (IntervalLink (Number 0) (Number -1)) (Type "ConceptNode")))
+            (TypeIntersection (IntervalLink (Number 0) (Number -1)) (Type "ConceptNode")))
         (ListLink
             (Concept "I")
             (Concept "love")
@@ -159,7 +159,7 @@
         (VariableList
             (TypedVariable (Glob "$x") (IntervalLink (Number 0) (Number -1)))
             (TypedVariable (Glob "$y")
-                (TypeSetLink (Type "ConceptNode") (IntervalLink (Number 1) (Number 1))))
+                (TypeIntersection (Type "ConceptNode") (IntervalLink (Number 1) (Number 1))))
             (TypedVariable (Glob "$z") (IntervalLink (Number 0) (Number -1))))
         (ListLink
             (Glob "$x")
