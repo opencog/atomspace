@@ -71,11 +71,11 @@ ValuePtr DefinedProcedureNode::execute(AtomSpace* as,
 	// this is nil, and so we punt.
 	if (_recursing)
 	{
-		// Recursive re-entry: stop the recursion here. Do NOT clear
-		// the flag -- it belongs to the running outer invocation;
-		// clearing it underneath the outer call would make the
-		// execution loop spin (its `not _recursing` condition
-		// becomes true again after every re-entry).
+		// Recursive re-entry: clear the flag and return null. That is
+		// the signal for the trampoline below to run the body again,
+		// and this is how a tail-recursive procedure can loop forever
+		// without growing the C++ stack.
+		_recursing = false;
 		return nullptr;
 	}
 
@@ -89,18 +89,22 @@ ValuePtr DefinedProcedureNode::execute(AtomSpace* as,
 
 	if (not defn->is_executable()) return defn;
 
-	// Execute the definition once, clearing the flag on every exit
-	// path, including exceptions. A throwing defn->execute() that
-	// leaves the flag set would make the NEXT execute() of this atom
-	// wrongly return nullptr; and a recursive re-entry that cleared
-	// the flag underneath the running call would make an execution
-	// loop spin. One pass under an RAII reset covers both.
+	// Trampoline: re-run the body whenever a recursive re-entry
+	// clears the flag. This lets a tail-recursive procedure loop
+	// forever without growing the C++ stack. The RAII guard clears
+	// the flag on every exit path, including exceptions, so the flag
+	// can never get stuck: a throwing execution must not make the
+	// NEXT execute() of this atom return null (BUG-09).
 	struct RecursionFlagReset {
 		bool& flag;
 		~RecursionFlagReset() { flag = false; }
 	} flag_reset{_recursing};
-	_recursing = true;
-	ValuePtr val(defn->execute(defn->getAtomSpace(), silent));
+	ValuePtr val;
+	while (not _recursing)
+	{
+		_recursing = true;
+		val = defn->execute(defn->getAtomSpace(), silent);
+	}
 	return val;
 }
 
