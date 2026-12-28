@@ -19,7 +19,7 @@
 ;
 (use-modules (opencog))
 
-: Demoing a running stream is difficult, and so the demo below will
+; Demoing a running stream is difficult, and so the demo below will
 ; demonstrate sorting on a static list. This has little overall impact.
 ;
 ; The dataset to be sorted will consist of a collection of Atoms of
