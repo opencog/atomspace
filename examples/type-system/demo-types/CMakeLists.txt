@@ -126,6 +126,21 @@ ADD_GUILE_MODULE (FILES
 	MODULE_DESTINATION "${GUILE_SITE_DIR}/opencog/demo-types"
 )
 
+# Copy the module file and the generated chem_types.scm into the
+# build directory's guile load path, so the demo can be run from
+# the build tree without installing. ADD_GUILE_MODULE copies the
+# module file but not the generated types file, and its
+# copy-to-load-path target is not built for EXCLUDE_FROM_ALL
+# examples. (The test-demo-types CMakefile does the same thing.)
+ADD_CUSTOM_COMMAND(TARGET chem-demo-types POST_BUILD
+	COMMAND ${CMAKE_COMMAND} -E copy
+		${CMAKE_CURRENT_SOURCE_DIR}/demo-types.scm
+		${GUILE_BIN_DIR}/opencog/demo-types.scm
+	COMMAND ${CMAKE_COMMAND} -E copy
+		${CMAKE_CURRENT_BINARY_DIR}/chem_types.scm
+		${GUILE_BIN_DIR}/opencog/demo-types/chem_types.scm
+)
+
 # --------------------------------------------------------------
 # Part Four: Build the Python module
 
