@@ -12,18 +12,6 @@
 ; All OpenCog modules are always AtomSpace sub-modules. There is nothing
 ; in the OpenCog project that can work without the AtomSpace!
 ;
-; If you have installed this git repo with `make install`, then start
-; guile simply by saying `guile` at the bash prompt `$`.  Otherwise,
-; you will need to do this:
-;
-;    $ guile -L opencog/scm -L build
-;
-; where `build` is where-ever you built this git repo.
-;
-; Another possibility: add paths to your `~/.guile` file. For example:
-;
-;   (add-to-load-path "/home/yourname/atomspace/opencog/scm")
-;
 
 ; Load the base module for the AtomSpace. Yes, it is called "opencog".
 ; This is a historical artifact; see above.

@@ -15,12 +15,6 @@
 ; In either viewpoint, the numbers, which are probabilities, are
 ; stored in a FloatValue (holding a single number).
 ;
-; The easiest way to run this is to load this file:
-; (add-to-load-path ".")
-; (load-from-path "markov-chain.scm")
-;
-; Then, scroll to the bottom, and some of the commented-out
-; examples.
 
 (use-modules (opencog))
 
