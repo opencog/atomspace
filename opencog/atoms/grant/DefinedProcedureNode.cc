@@ -75,6 +75,13 @@ ValuePtr DefinedProcedureNode::execute(AtomSpace* as,
 	//
 	// The recursion flag is per-thread (t_recursing above), so two
 	// threads executing this same Node do not collide with one another.
+	//
+	// This is one of two tail-recursion handlers in the code base.
+	// The other is in EvaluatableLink::bevaluate(), which loops a
+	// SequentialAnd / SequentialOr whose tail refers back to itself
+	// (see is_tail_rec() there); that one covers DefinedPredicate
+	// self-recursion. This trampoline covers a DefinedProcedure
+	// re-entering itself. The two are independent.
 
 	// If this thread is already executing this atom, then this is a
 	// recursive re-entry (a tail call): clear the flag to signal the

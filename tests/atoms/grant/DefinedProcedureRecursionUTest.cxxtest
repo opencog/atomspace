@@ -14,6 +14,9 @@
  * - Two threads executing the same atom must not collide: with a
  *   single per-atom flag, a second thread would see the first
  *   thread's flag and wrongly return nullptr.
+ * - The trampoline must actually re-run the body on a recursive tail
+ *   call: a bounded self-recursive procedure must iterate, not just
+ *   run its body a single time.
  */
 
 #include <thread>
@@ -23,6 +26,8 @@
 #include <opencog/atoms/base/Node.h>
 #include <opencog/atoms/base/Link.h>
 #include <opencog/atoms/grant/DefineLink.h>
+#include <opencog/atoms/value/FloatValue.h>
+#include <opencog/guile/SchemeEval.h>
 #include <opencog/util/Logger.h>
 
 using namespace opencog;
@@ -31,6 +36,7 @@ class DefinedProcedureRecursionUTest : public CxxTest::TestSuite
 {
 	private:
 		AtomSpacePtr as;
+		SchemeEval* eval;
 
 	public:
 
@@ -38,6 +44,7 @@ class DefinedProcedureRecursionUTest : public CxxTest::TestSuite
 		{
 			logger().set_level(Logger::NONE);
 			as = createAtomSpace();
+			eval = SchemeEval::get_scheme_evaluator(as);
 		}
 
 		void setUp(void) {}
@@ -45,6 +52,7 @@ class DefinedProcedureRecursionUTest : public CxxTest::TestSuite
 
 		void test_exception_clears_flag(void);
 		void test_two_threads_no_collision(void);
+		void test_trampoline_iterates(void);
 };
 
 void DefinedProcedureRecursionUTest::test_exception_clears_flag(void)
@@ -95,4 +103,49 @@ void DefinedProcedureRecursionUTest::test_two_threads_no_collision(void)
 
 	TS_ASSERT(nullptr != a_result);
 	TS_ASSERT(nullptr != b_result);
+}
+
+// The trampoline must actually re-run the body on a recursive tail
+// call. Build a bounded, self-recursive procedure whose body is a
+// PureExec (NOT a SequentialAnd), so the recursive call is routed
+// through the DefinedProcedureNode trampoline rather than through
+// EvaluatableLink's own tail-recursion loop.
+//
+// Each pass increments a FloatValue counter. The PureExec names
+// (cog-atomspace) as its execution context, so the counter is written
+// to the main atomspace and survives across trampoline re-runs (were
+// it left to a pooled scratch space, it would be cleared each pass and
+// the loop would never terminate). The loop stops once the counter
+// reaches 5555.
+//
+// With the trampoline, the body re-runs until the counter hits 5555, so
+// the final counter is 5555. A single-pass (no-trampoline) execution runs
+// the body exactly once, leaving the counter at 1; the assertion below
+// would then fail. That is the regression this test guards.
+void DefinedProcedureRecursionUTest::test_trampoline_iterates(void)
+{
+	eval->eval("(cog-set-value! (Anchor \"tc-tramp\") (Predicate \"count\") "
+	           "(FloatValue 0))");
+	eval->eval("(Define (DefinedPredicate \"tc-tramp-more?\") "
+	           "(GreaterThan (Number 5555) "
+	           "(FloatValueOfLink (Anchor \"tc-tramp\") (Predicate \"count\"))))");
+	eval->eval("(Define (DefinedProcedure \"tc-tramp\") "
+	           "(PureExec (cog-atomspace) "
+	           "(SetValue (Anchor \"tc-tramp\") (Predicate \"count\") "
+	           "(PlusLink (Number 1) "
+	           "(FloatValueOf (Anchor \"tc-tramp\") (Predicate \"count\")))) "
+	           "(CondLink (DefinedPredicate \"tc-tramp-more?\") "
+	           "(DefinedProcedure \"tc-tramp\") "
+	           "(FloatValueOf (Anchor \"tc-tramp\") (Predicate \"count\")))))");
+
+	// Run the loop to completion.
+	eval->eval_v("(Trigger (DefinedProcedure \"tc-tramp\"))");
+
+	// Read the counter back: it must be 5555, proving the body ran
+	// 5555 times. A single-pass run would leave it at 1.
+	ValuePtr vp = eval->eval_v(
+	    "(Trigger (FloatValueOf (Anchor \"tc-tramp\") (Predicate \"count\")))");
+	FloatValuePtr fvp = FloatValueCast(vp);
+	TS_ASSERT(nullptr != fvp);
+	TS_ASSERT_EQUALS(5555.0, fvp->value()[0]);
 }

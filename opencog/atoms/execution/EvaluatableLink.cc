@@ -296,7 +296,15 @@ static bool is_evaluatable_sat(const Handle& satl)
 	return 0 == plp->get_variables().varseq.size();
 }
 
-/** Return true, if `thish` is tail-recursive */
+/** Return true, if `thish` is tail-recursive.
+ *
+ * Tail recursion is handled in two independent places. The
+ * SequentialAnd / SequentialOr loop below (this handler) covers a
+ * SequentialAnd / Or whose tail is a DefinedPredicate defined as this
+ * very link. The other is the trampoline in DefinedProcedureNode::
+ * execute(), for a DefinedProcedure that re-enters itself; a
+ * DefinedProcedure calling itself is handled there, not here.
+ */
 static bool is_tail_rec(const Handle& thish, const Handle& tail)
 {
 	if (DEFINED_PREDICATE_NODE != tail->get_type())
