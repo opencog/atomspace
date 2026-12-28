@@ -104,4 +104,37 @@ ValuePtr DefinedProcedureNode::execute(AtomSpace* as,
 	return val;
 }
 
+/// Evaluate a defined predicate by evaluating its definition.
+/// The definition may itself be a chain of defined predicates; resolve
+/// the chain, and guard against definition cycles, the same way
+/// EvaluationLink does.
+bool DefinedProcedureNode::bevaluate(AtomSpace* as, bool silent)
+{
+	if (DEFINED_PREDICATE_NODE != get_type())
+		throw RuntimeException(TRACE_INFO,
+			"DefinedProcedureNode \"%s\" is not evaluatable",
+			get_name().c_str());
+
+	Handle h(get_handle());
+	Type t = DEFINED_PREDICATE_NODE;
+	HandleSet seen;
+	seen.insert(h);
+	while (DEFINED_PREDICATE_NODE == t)
+	{
+		h = DefineLink::get_definition(h);
+		t = h->get_type();
+		if (not seen.insert(h).second)
+			throw RuntimeException(TRACE_INFO,
+				"DefinedProcedureNode: cyclic definition chain at %s",
+				h->to_short_string().c_str());
+	}
+
+	if (not h->is_evaluatable())
+		throw RuntimeException(TRACE_INFO,
+			"Expecting EvaluatableLink, got %s\n",
+			h->to_string().c_str());
+
+	return h->bevaluate(as, silent);
+}
+
 DEFINE_NODE_FACTORY(DefinedProcedureNode, DEFINED_PROCEDURE_NODE)

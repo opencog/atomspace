@@ -58,6 +58,7 @@ public:
 	void test_nondefault_exp(void);
 	void test_wrapped_exp();
 	void test_grounded_cond();
+	void test_defined_predicate_cond();
 	void test_mixed_formats();
 	void xxxtest_knobs();
 };
@@ -130,6 +131,27 @@ void CondLinkUTest::test_grounded_cond()
 	eval->eval("(load-from-path \"tests/atoms/core/condlink.scm\")");
 
 	Handle result = eval->eval_h("(TriggerLink grounded-cond)");
+
+	Handle baz = eval->eval_h("(NumberNode 2)");
+	printf("got %s", result->to_string().c_str());
+	printf("expected %s\n", baz->to_string().c_str());
+
+	TS_ASSERT(result == baz);
+
+	logger().debug("END TEST: %s", __FUNCTION__);
+}
+
+// A DefinedPredicate used as a CondLink condition is evaluated by
+// evaluating its definition. The first condition here is false (its
+// expression is skipped), the second is true (its expression is
+// executed).
+void CondLinkUTest::test_defined_predicate_cond(void)
+{
+	logger().debug("BEGIN TEST: %s", __FUNCTION__);
+
+	eval->eval("(load-from-path \"tests/atoms/core/condlink.scm\")");
+
+	Handle result = eval->eval_h("(TriggerLink pred-cond)");
 
 	Handle baz = eval->eval_h("(NumberNode 2)");
 	printf("got %s", result->to_string().c_str());

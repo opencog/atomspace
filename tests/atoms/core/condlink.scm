@@ -103,4 +103,25 @@
 (define put-10 (Put (DefinedSchema "rep") (List (Number 1) (Number 0))))
 (define put-11 (Put (DefinedSchema "rep") (List (Number 1) (Number 1))))
 
+; ---------------------------------
+; A DefinedPredicate can be used as a CondLink condition; it is
+; evaluated by evaluating its definition.
+
+(Define (DefinedPredicate "two-greater-one?")
+	(GreaterThanLink (NumberNode 2) (NumberNode 1)))
+
+(Define (DefinedPredicate "two-less-one?")
+	(LessThanLink (NumberNode 2) (NumberNode 1)))
+
+(define pred-cond
+	(CondLink
+		; This condition is false, so its expression is skipped.
+		(DefinedPredicate "two-less-one?")
+		(NumberNode 1)
+		; This condition is true, so its expression is executed.
+		(DefinedPredicate "two-greater-one?")
+		(NumberNode 2)
+		; Default; not reached.
+		(NumberNode 0)))
+
 *unspecified*

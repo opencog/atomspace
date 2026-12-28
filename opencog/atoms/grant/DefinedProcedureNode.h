@@ -49,6 +49,13 @@ public:
 	virtual bool is_executable() const { return true; }
 	virtual ValuePtr execute(AtomSpace*, bool);
 
+	// A DefinedPredicate is evaluated by evaluating its definition,
+	// and so it is evaluatable. A DefinedProcedure produces values,
+	// not truth values, and so it is not evaluatable.
+	virtual bool is_evaluatable() const
+	{ return DEFINED_PREDICATE_NODE == get_type(); }
+	virtual bool bevaluate(AtomSpace*, bool silent=false);
+
 	static Handle factory(const Handle&);
 };
 
