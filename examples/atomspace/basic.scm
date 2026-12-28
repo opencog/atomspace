@@ -61,7 +61,10 @@
 
 ; Access an atom that does not exist. This will return #f.
 (cog-node 'ConceptNode "qwerty")
-(cog-link 'ListLink (cog-node 'ConceptNode "Oh no!"))
+
+; Links are accessed the same way: looking up a Link that does not
+; exist also returns #f, and creates nothing.
+(cog-link 'ListLink (Concept "nonexistent"))
 
 ; -----------------
 ; All Atoms are ordinary scheme objects, and so conventional scheme
@@ -143,23 +146,25 @@ fff
 
 ; -----------------
 ; The guile REPL shell has built-in commands that assist with
-; documentation. For example, the following will print a list of
-; all functions having the string "cog" in them. Note the comma
-; in front; the REPL-shell commands all start with a comma.
-,apropos cog
-
-; The above can be shortened to just ,a:
-,a cog
-
+; documentation. They work only at the REPL prompt, not inside a
+; script, so they are shown here as comments. For example, at the
+; prompt, the following will print a list of all functions having
+; the string "cog" in them. Note the comma in front; the REPL-shell
+; commands all start with a comma.
+;    ,apropos cog
+;
+; The above can be shortened to just:
+;    ,a cog
+;
 ; Get the documentation of a given function:
-,describe cog-new-node
-,describe cog-node
-
+;    ,describe cog-new-node
+;    ,describe cog-node
+;
 ; The above can also be shortened:
-,d cog-link
-
+;    ,d cog-link
+;
 ; Atoms are paired with links to the wiki:
-,d ConceptNode
+;    ,d ConceptNode
 
 ; The End.
 ; That's all, Folks!
