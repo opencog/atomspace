@@ -4,17 +4,20 @@
  * Copyright (C) 2026 OpenCog Foundation
  * All Rights Reserved
  *
- * BUG-09 regression test: DefinedProcedureNode's _recursing flag.
+ * DefinedProcedureNode tail-recursion tests. The recursion flag is
+ * per-thread (t_recursing in DefinedProcedureNode.cc), so:
  *
- * The flag must be cleared on every exit path, including exceptions:
- * a throwing defn->execute() that leaves it set would make the NEXT
- * execute() of the same atom wrongly return nullptr instead of
- * running the definition again; and a recursive re-entry that
- * cleared the flag underneath the running call would make the
- * "while (not _recursing)" execution loop spin. The re-entry guard
- * therefore does not touch the flag, and the execution is a single
- * pass under an RAII reset.
+ * - It must be cleared on every exit path, including exceptions
+ *   (BUG-09): a throwing execution that left it set would make the
+ *   NEXT execute() of the same atom wrongly return nullptr instead
+ *   of running the definition again.
+ * - Two threads executing the same atom must not collide: with a
+ *   single per-atom flag, a second thread would see the first
+ *   thread's flag and wrongly return nullptr.
  */
+
+#include <thread>
+#include <chrono>
 
 #include <opencog/atomspace/AtomSpace.h>
 #include <opencog/atoms/base/Node.h>
@@ -41,6 +44,7 @@ class DefinedProcedureRecursionUTest : public CxxTest::TestSuite
 		void tearDown(void) {}
 
 		void test_exception_clears_flag(void);
+		void test_two_threads_no_collision(void);
 };
 
 void DefinedProcedureRecursionUTest::test_exception_clears_flag(void)
@@ -63,4 +67,32 @@ void DefinedProcedureRecursionUTest::test_exception_clears_flag(void)
 	// return nullptr without throwing. Cleared on every exit path,
 	// the second call runs the definition again and throws again.
 	TS_ASSERT_THROWS_ANYTHING(dp->execute(as.get(), false));
+}
+
+// Two threads executing the same DefinedProcedureNode must not
+// collide. P's body is a SleepLink, so thread A blocks inside
+// execute() (its recursion flag set) while the main thread executes
+// the same atom. With a per-thread flag the main thread runs it and
+// gets a result; with a single per-atom flag it would see A's flag
+// and wrongly return nullptr.
+void DefinedProcedureRecursionUTest::test_two_threads_no_collision(void)
+{
+	Handle num = as->add_node(NUMBER_NODE, "1");
+	Handle sleeper = as->add_link(SLEEP_LINK, HandleSeq({num}));
+	Handle P = as->add_node(DEFINED_PROCEDURE_NODE, "dp-thread-test");
+	as->add_link(DEFINE_LINK, P, sleeper);
+
+	ValuePtr a_result;
+	std::thread A([&]() { a_result = P->execute(as.get(), false); });
+
+	// Let A get inside execute(); it is now sleeping with its flag set.
+	std::this_thread::sleep_for(std::chrono::milliseconds(300));
+
+	// A different thread executes the same atom.
+	ValuePtr b_result = P->execute(as.get(), false);
+
+	A.join();
+
+	TS_ASSERT(nullptr != a_result);
+	TS_ASSERT(nullptr != b_result);
 }

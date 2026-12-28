@@ -25,7 +25,19 @@
 #include <opencog/atoms/grant/DefineLink.h>
 #include <opencog/atomspace/AtomSpace.h>
 
+#include <unordered_map>
+
 using namespace opencog;
+
+namespace {
+	// Per-thread, per-atom recursion tracking for the tail-recursion
+	// trampoline in DefinedProcedureNode::execute(). A single per-atom
+	// flag would collide when two threads execute the same atom; this
+	// gives each thread its own flag for each atom. An entry is created
+	// when an atom starts executing on this thread, and erased when it
+	// finishes, so the map does not accumulate entries.
+	thread_local std::unordered_map<DefinedProcedureNode*, bool> t_recursing;
+}
 
 /// DefinedProcedureNode
 /// Look up the definition, and execute it, when called.
@@ -33,14 +45,12 @@ using namespace opencog;
 /// (cog-execute! (DefinedProcedure "foo"))
 
 DefinedProcedureNode::DefinedProcedureNode(std::string&& str) :
-	Node(DEFINED_PROCEDURE_NODE, std::move(str)),
-	_recursing(false)
+	Node(DEFINED_PROCEDURE_NODE, std::move(str))
 {
 }
 
 DefinedProcedureNode::DefinedProcedureNode(Type t, std::string&& str) :
-	Node(t, std::move(str)),
-	_recursing(false)
+	Node(t, std::move(str))
 {
 	if (not is_type(DEFINED_PROCEDURE_NODE))
 	{
@@ -57,25 +67,24 @@ ValuePtr DefinedProcedureNode::execute(AtomSpace* as,
 	// for several reasons.
 	//
 	// First, we don't check for the recursion happening at the tail;
-	// wherever it happens, that's it; anything after the recrsive
+	// wherever it happens, that's it; anything after the recursive
 	// call is dropped on the floor, and is never executed. So
 	// strictly speaking "that's a bug". However, practical usage of
 	// Atomese means that effectively no one at all will do this and
 	// expect anything different.
 	//
-	// The other problem is that the _recursing flag should be
-	// per-thread i.e. thread-local. As well as instance-local.
-	// That way, two different threads executing this exact same
-	// Node will not collide with one-another. But again, the chances
-	// that anyone using Atomese will actuallly do something like
-	// this is nil, and so we punt.
-	if (_recursing)
+	// The recursion flag is per-thread (t_recursing above), so two
+	// threads executing this same Node do not collide with one another.
+
+	// If this thread is already executing this atom, then this is a
+	// recursive re-entry (a tail call): clear the flag to signal the
+	// trampoline below to re-run the body, and return null. That is
+	// how a tail-recursive procedure can loop forever without growing
+	// the C++ stack.
+	auto it = t_recursing.find(this);
+	if (t_recursing.end() != it)
 	{
-		// Recursive re-entry: clear the flag and return null. That is
-		// the signal for the trampoline below to run the body again,
-		// and this is how a tail-recursive procedure can loop forever
-		// without growing the C++ stack.
-		_recursing = false;
+		it->second = false;
 		return nullptr;
 	}
 
@@ -89,20 +98,23 @@ ValuePtr DefinedProcedureNode::execute(AtomSpace* as,
 
 	if (not defn->is_executable()) return defn;
 
-	// Trampoline: re-run the body whenever a recursive re-entry
-	// clears the flag. This lets a tail-recursive procedure loop
-	// forever without growing the C++ stack. The RAII guard clears
-	// the flag on every exit path, including exceptions, so the flag
-	// can never get stuck: a throwing execution must not make the
-	// NEXT execute() of this atom return null (BUG-09).
+	// Not a re-entry: this is the outermost execution of this atom on
+	// this thread. Mark it, and erase the mark on every exit path,
+	// including exceptions, so the flag can never get stuck: a throwing
+	// execution must not make the NEXT execute() of this atom return
+	// null (BUG-09), and the map does not accumulate entries.
+	t_recursing[this] = false;
 	struct RecursionFlagReset {
-		bool& flag;
-		~RecursionFlagReset() { flag = false; }
-	} flag_reset{_recursing};
+		DefinedProcedureNode* atom;
+		~RecursionFlagReset() { t_recursing.erase(atom); }
+	} flag_reset{this};
+
+	// Trampoline: re-run the body whenever a recursive re-entry
+	// clears the flag.
 	ValuePtr val;
-	while (not _recursing)
+	while (not t_recursing[this])
 	{
-		_recursing = true;
+		t_recursing[this] = true;
 		val = defn->execute(defn->getAtomSpace(), silent);
 	}
 	return val;
