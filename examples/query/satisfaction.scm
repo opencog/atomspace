@@ -3,9 +3,7 @@
 ;
 ; SatisfactionLink usage example.
 ;
-; Using the SatisfactionLink is fairly straightforward; what this
-; example shows is how to obtain the variable grounding that caused
-; the satisfaction to be fulfilled.
+; Using the SatisfactionLink is fairly straightforward.
 ;
 
 (use-modules (opencog))
@@ -26,65 +24,14 @@
 		(Concept "funny")
 		(Concept "thing")))
 
-; Actually run it - this should return TrueTV i.e. `#t`
+; Actually run it - this should return `#t`
 ; because the SatisfactionLink is satisfiable.
 (Trigger satlink)
 
-; Fine, but can we know what variable grounding resulted in the
-; satisfaction? Sure! In several different ways.
-;
-; Define an anchor point, where the result will be placed.
-(define gnd-sat
-	(Satisfaction
-		(Anchor "please put groundings here")
-		(Edge
-			(Predicate "foobar")
-			(List
-				(Concept "funny")
-				(Variable "$x")))))
-
-(Trigger gnd-sat)
-
-; Above returns the same TruthValue as before. The grounding for
-; Variable $x is attached to the Anchor with a MemberLink:
-(define anchr (Anchor "please put groundings here"))
-(cog-incoming-by-type anchr 'Member)
-
-
-; An alternate way of writing the above, this time declaring the
-; the variable explicitly.
-(define gnd-decl-sat
-	(Satisfaction
-		(VariableList
-			(Variable "$x")
-			(Anchor "please put groundings here"))
-		(Edge
-			(Predicate "foobar")
-			(List
-				(Concept "funny")
-				(Variable "$x")))))
-
-(Trigger gnd-decl-sat)
-(cog-incoming-by-type anchr 'Member)
-
-; If there is more than one variable, then the order in which
-; they appear is important, as it is used to report the grounding.
-(define gnd2-sat
-	(Satisfaction
-		(VariableList
-			(Variable "$p")
-			(Variable "$x")
-			(Anchor "please put groundings here"))
-		(Edge
-			(Variable "$p")
-			(List
-				(Concept "funny")
-				(Variable "$x")))))
-
-(Trigger gnd2-sat)
-(cog-incoming-by-type anchr 'Member)
-
-(define gnd2-get
+; The SatisfactionLink halts at the first grounding it finds,
+; and returns #t; if nothing is found, it returns #f. In order
+; to find out what the actual groundings were, use MeetLink.
+(define get-grnds
 	(Meet
 		(VariableList
 			(Variable "$p")
@@ -95,4 +42,7 @@
 				(Concept "funny")
 				(Variable "$x")))))
 
-(Trigger gnd2-get)
+; Run it.
+(Trigger get-grnds)
+
+; ---------------- The End! That's All, Folks! ---------------
