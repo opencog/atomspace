@@ -3,6 +3,7 @@
 ;
 ; A very simple example of using the ChoiceLink.
 ;
+(use-modules (opencog))
 
 ; Populate the AtomSpace with some data
 (Edge
