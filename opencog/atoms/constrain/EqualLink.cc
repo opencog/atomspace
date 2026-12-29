@@ -67,13 +67,23 @@ void EqualLink::setAtomSpace(AtomSpace* as)
 			continue;
 		}
 
-		if (*h != *id)
+		if (not equal(h, id))
 			throw SyntaxException(TRACE_INFO,
-				"Cannot place EqualLink with non-equal elements in the AtomSpace!  Got %s",
+				"Cannot place %s with non-equal elements in the AtomSpace!  Got %s",
+				nameserver().getTypeName(_type).c_str(),
 				to_string().c_str());
 	}
 
 	Link::setAtomSpace(as);
+}
+
+/* ================================================================= */
+
+/// Use Value::operator==() for the equality check.
+/// N.B. this is a virtual method, overloaded by class StrEqualLink.
+bool EqualLink::equal(const ValuePtr& a, const ValuePtr& b)
+{
+	return *a == *b;
 }
 
 /* ================================================================= */
@@ -99,7 +109,7 @@ bool EqualLink::bevaluate(AtomSpace* as, bool silent)
 				continue;
 			}
 
-			if (*(ValueCast(h)) != *id)
+			if (not equal(ValueCast(h), id))
 				return false;
 
 			continue;
@@ -131,7 +141,7 @@ bool EqualLink::bevaluate(AtomSpace* as, bool silent)
 			continue;
 		}
 
-		if (*vp != *id)
+		if (not equal(vp, id))
 			return false;
 	}
 	return true;

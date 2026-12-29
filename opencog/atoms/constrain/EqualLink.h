@@ -41,6 +41,9 @@ class EqualLink : public EvaluatableLink
 {
 protected:
 	virtual void setAtomSpace(AtomSpace*);
+
+	/// The actual equality operator. Overloaded by StrEqualLink.
+	virtual bool equal(const ValuePtr&, const ValuePtr&);
 public:
 	EqualLink(HandleSeq&&, Type=EQUAL_LINK);
 	EqualLink(const EqualLink&) = delete;
