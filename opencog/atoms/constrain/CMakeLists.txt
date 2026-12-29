@@ -11,6 +11,7 @@ ADD_LIBRARY (constrain
 	IdenticalLink.cc
 	IsClosedLink.cc
 	PresentLink.cc
+	StrEqualLink.cc
 )
 
 # Without this, parallel make will race and crap up the generated files.
@@ -35,5 +36,6 @@ INSTALL (FILES
 	IdenticalLink.h
 	IsClosedLink.h
 	PresentLink.h
+	StrEqualLink.h
 	DESTINATION "include/opencog/atoms/constrain"
 )
