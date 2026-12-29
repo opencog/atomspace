@@ -905,6 +905,9 @@ IDENTICAL_LINK <- VIRTUAL_LINK, CONSTRAINT_SIG, COLLECTION_SIG, UNORDERED_SIG
 // after execution, they all evaluate to the same Atom.
 EQUAL_LINK <- VIRTUAL_LINK, CONSTRAINT_SIG, COLLECTION_SIG, UNORDERED_SIG
 
+// Compare string names of Nodes and StringValue, ignoring type differences
+STR_EQUAL_LINK <- EQUAL_LINK
+
 // AlphaEqualLink tests to see if all contained Atoms are the same, up to an
 // alpha-renaming of any variables that they may have.
 ALPHA_EQUAL_LINK <- VIRTUAL_LINK,CONSTRAINT_SIG, COLLECTION_SIG, UNORDERED_SIG
