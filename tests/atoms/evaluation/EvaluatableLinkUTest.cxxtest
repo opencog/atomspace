@@ -1,0 +1,137 @@
+/*
+ * tests/atoms/evaluation/EvaluatableLinkUTest.cxxtest
+ *
+ * Copyright (C) 2026 Linas Vepstas
+ * All Rights Reserved
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License v3 as
+ * published by the Free Software Foundation and including the exceptions
+ * at http://opencog.org/wiki/Licenses
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program; if not, write to:
+ * Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
+#include <opencog/atomspace/AtomSpace.h>
+#include <opencog/atoms/execution/EvaluationLink.h>
+
+using namespace opencog;
+
+class EvaluatableLinkUTest : public CxxTest::TestSuite
+{
+private:
+	AtomSpace _as;
+
+public:
+	EvaluatableLinkUTest()
+	{
+		logger().set_print_to_stdout_flag(true);
+		logger().set_timestamp_flag(false);
+		logger().set_sync_flag(true);
+	}
+
+	void setUp() {}
+
+	void tearDown() {}
+
+	void test_declarative_connectives();
+	void test_executable_connectives();
+};
+
+#define N _as.add_node
+#define L _as.add_link
+
+// AndLink, OrLink and NotLink are declarative -- i.e. they are
+// neither evaluatable nor executable -- if any of their arguments
+// is not evaluatable.
+void EvaluatableLinkUTest::test_declarative_connectives()
+{
+	logger().info("BEGIN TEST: %s", __FUNCTION__);
+
+	Handle A = N(CONCEPT_NODE, "A");
+	Handle B = N(CONCEPT_NODE, "B");
+
+	// (NotLink A) -- A is a ConceptNode, and so is not evaluatable;
+	// the NotLink is therefore declarative.
+	Handle not_a = L(NOT_LINK, {A});
+	TS_ASSERT(not not_a->is_evaluatable());
+	TS_ASSERT(not not_a->is_executable());
+
+	// (AndLink A B) -- declarative.
+	Handle and_ab = L(AND_LINK, {A, B});
+	TS_ASSERT(not and_ab->is_evaluatable());
+	TS_ASSERT(not and_ab->is_executable());
+
+	// (OrLink A B) -- declarative.
+	Handle or_ab = L(OR_LINK, {A, B});
+	TS_ASSERT(not or_ab->is_evaluatable());
+	TS_ASSERT(not or_ab->is_executable());
+
+	// Declarative-ness propagates upwards: the AndLink below has
+	// a single argument, the declarative NotLink above, which is
+	// not evaluatable; so this AndLink is declarative too.
+	Handle and_not_a = L(AND_LINK, {not_a});
+	TS_ASSERT(not and_not_a->is_evaluatable());
+	TS_ASSERT(not and_not_a->is_executable());
+
+	logger().info("END TEST: %s", __FUNCTION__);
+}
+
+// AndLink, OrLink and NotLink are evaluatable and executable if
+// all of their arguments are evaluatable.
+void EvaluatableLinkUTest::test_executable_connectives()
+{
+	logger().info("BEGIN TEST: %s", __FUNCTION__);
+
+	// (TrueLink) and (FalseLink) are evaluatable.
+	Handle tt = L(TRUE_LINK, HandleSeq{});
+	Handle ff = L(FALSE_LINK, HandleSeq{});
+	TS_ASSERT(tt->is_evaluatable());
+	TS_ASSERT(tt->is_executable());
+	TS_ASSERT(ff->is_evaluatable());
+	TS_ASSERT(ff->is_executable());
+
+	// (NotLink (TrueLink)) -- the argument is evaluatable, so
+	// the NotLink is evaluatable and executable.
+	Handle not_tt = L(NOT_LINK, {tt});
+	TS_ASSERT(not_tt->is_evaluatable());
+	TS_ASSERT(not_tt->is_executable());
+	TS_ASSERT(not not_tt->bevaluate());
+
+	// (AndLink (NotLink (TrueLink))) -- all args evaluatable.
+	Handle and_not_tt = L(AND_LINK, {not_tt});
+	TS_ASSERT(and_not_tt->is_evaluatable());
+	TS_ASSERT(and_not_tt->is_executable());
+	TS_ASSERT(not and_not_tt->bevaluate());
+
+	// (OrLink (NotLink (TrueLink))) -- evaluates to false.
+	Handle or_not_tt = L(OR_LINK, {not_tt});
+	TS_ASSERT(or_not_tt->is_evaluatable());
+	TS_ASSERT(not or_not_tt->bevaluate());
+
+	// (NotLink (FalseLink)) is true, so the OrLink below is true.
+	Handle not_ff = L(NOT_LINK, {ff});
+	Handle or_not_ff = L(OR_LINK, {not_ff});
+	TS_ASSERT(or_not_ff->is_evaluatable());
+	TS_ASSERT(or_not_ff->bevaluate());
+
+	// The common real-world case: an AndLink over EvaluationLinks.
+	// EvaluationLinks are always evaluatable, so the AndLink
+	// remains evaluatable and executable. (Flag check only; a
+	// bare (Evaluation predicate) cannot be bevaluated.)
+	Handle pred = N(PREDICATE_NODE, "foo");
+	Handle evl = L(EVALUATION_LINK, {pred});
+	Handle and_evl = L(AND_LINK, {evl});
+	TS_ASSERT(and_evl->is_evaluatable());
+	TS_ASSERT(and_evl->is_executable());
+
+	logger().info("END TEST: %s", __FUNCTION__);
+}

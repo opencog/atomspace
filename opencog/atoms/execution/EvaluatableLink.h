@@ -38,14 +38,20 @@ namespace opencog
 class EvaluatableLink : public Link
 {
 	bool _unordered;
+
+	// AndLink, OrLink and NotLink are "declarative" if any of their
+	// arguments is not evaluatable; such links are declarative
+	// formulas, not executable code, and so they report themselves
+	// as neither evaluatable nor executable. See the ctor.
+	bool _declarative;
 public:
 	EvaluatableLink(HandleSeq&&, Type=EVALUATABLE_LINK);
 
 	EvaluatableLink(const EvaluatableLink&) = delete;
 	EvaluatableLink& operator=(const EvaluatableLink&) = delete;
 
-	virtual bool is_evaluatable() const { return true; }
-	virtual bool is_executable() const { return true; }
+	virtual bool is_evaluatable() const { return not _declarative; }
+	virtual bool is_executable() const { return not _declarative; }
 
 	virtual bool bevaluate(AtomSpace*, bool silent=false);
 	virtual ValuePtr execute(AtomSpace* as, bool silent=false) {

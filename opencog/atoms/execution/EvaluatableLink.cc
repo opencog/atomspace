@@ -37,7 +37,7 @@
 using namespace opencog;
 
 EvaluatableLink::EvaluatableLink(HandleSeq&& oset, Type t)
-	: Link(std::move(oset), t), _unordered(false)
+	: Link(std::move(oset), t), _unordered(false), _declarative(false)
 {
 	if (not nameserver().isA(t, EVALUATABLE_LINK))
 	{
@@ -53,6 +53,26 @@ EvaluatableLink::EvaluatableLink(HandleSeq&& oset, Type t)
 		throw InvalidParamException(TRACE_INFO,
 			"NotLink expects one argument, got %zu",
 			_outgoing.size());
+
+	// AndLink, OrLink and NotLink are boolean connectives; they
+	// are evaluatable only if all of their arguments are
+	// evaluatable. If any argument is not evaluatable, then this
+	// link is a declarative formula rather than executable code,
+	// and so it is marked "declarative": it reports itself as
+	// neither evaluatable nor executable. Note that the arguments
+	// are fully constructed by the time we get here, so a nested
+	// And/Or/Not argument carries its own _declarative flag.
+	if (AND_LINK == t or OR_LINK == t or NOT_LINK == t)
+	{
+		for (size_t i=0; i < _outgoing.size(); i++)
+		{
+			if (not _outgoing[i]->is_evaluatable())
+			{
+				_declarative = true;
+				break;
+			}
+		}
+	}
 
 	// A kind of a hack, to do what the UnorderedLink ctor does.
 	// We do this mostly because we're lazy about writing lots
