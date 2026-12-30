@@ -80,14 +80,14 @@ void Boolean2NotUTest::setUp(void)
 	// Create an implication link that will be tested.
 	clauses =
 		al(AND_LINK,
-			al(EVALUATION_LINK,
+			al(EDGE_LINK,
 				an(PREDICATE_NODE, "_subj"),
 				al(LIST_LINK,
 					an(VARIABLE_NODE, "$winst"),
 					an(VARIABLE_NODE, "$var1")
 				)
 			),
-			al(EVALUATION_LINK,
+			al(EDGE_LINK,
 				an(PREDICATE_NODE, "_obj"),
 				al(LIST_LINK,
 					an(VARIABLE_NODE, "$winst"),
@@ -125,7 +125,7 @@ void Boolean2NotUTest::setUp(void)
 			)
 		);
 	implicand =
-		al(EVALUATION_LINK,
+		al(EDGE_LINK,
 			his_a = an(PREDICATE_NODE, "is_a"),
 			al(LIST_LINK,
 				an(VARIABLE_NODE, "$var1"),
@@ -139,14 +139,14 @@ void Boolean2NotUTest::setUp(void)
 		an(CONCEPT_NODE, "Berlin"),
 		an(CONCEPT_NODE, "definite")
 	);
-	al(EVALUATION_LINK,
+	al(EDGE_LINK,
 		an(PREDICATE_NODE, "_subj"),
 		al(LIST_LINK,
 			an(CONCEPT_NODE, "be@1111"),
 			hberlin = an(CONCEPT_NODE, "Berlin")
 		)
 	);
-	al(EVALUATION_LINK,
+	al(EDGE_LINK,
 		an(PREDICATE_NODE, "_obj"),
 		al(LIST_LINK,
 			an(CONCEPT_NODE, "be@1111"),
@@ -186,14 +186,14 @@ void Boolean2NotUTest::setUp(void)
 		an(CONCEPT_NODE, "be@2222"),
 		an(CONCEPT_NODE, "truth-query")
 	);
-	al(EVALUATION_LINK,
+	al(EDGE_LINK,
 		an(PREDICATE_NODE, "_subj"),
 		al(LIST_LINK,
 			an(CONCEPT_NODE, "be@2222"),
 			an(CONCEPT_NODE, "Madrid")
 		)
 	);
-	al(EVALUATION_LINK,
+	al(EDGE_LINK,
 		an(PREDICATE_NODE, "_obj"),
 		al(LIST_LINK,
 			an(CONCEPT_NODE, "be@2222"),
@@ -223,7 +223,7 @@ void Boolean2NotUTest::setUp(void)
  *
  * Expect to get the following result, given the above data:
  *
- *    EvaluationLink
+ *    EdgeLink
  *       PredicateNode "is_a"
  *       ListLink
  *          ConceptNode "Berlin"
@@ -241,7 +241,7 @@ void Boolean2NotUTest::test_isa(void)
 	// ABSENT_LINK rejects the definite feature of 'captial'.
 	TSM_ASSERT_EQUALS("wrong number of solutions found", 1, getarity(result));
 
-	// Then, evaluationLink, as above.
+	// Then, edgeLink, as above.
 	Handle heval = getlink(result, 0);
 	Handle vis_a = getlink(heval, 0);
 	Handle hlist = getlink(heval, 1);

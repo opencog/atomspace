@@ -5,7 +5,7 @@
 ;;
 
 ;; Person1 lives in the red house.
-(EvaluationLink
+(EdgeLink
 	(PredicateNode "LivesIn")
 	(ListLink
 		(FeatureNode "person1") ; AvatarNode
@@ -14,7 +14,7 @@
 )
 
 ;; Person2 lives the red house.
-(EvaluationLink
+(EdgeLink
 	(PredicateNode "LivesIn")
 	(ListLink
 		(FeatureNode "person2")
@@ -49,14 +49,14 @@
 		)
 		;; body -- if all parts of AndLink hold true ... then
 		(AndLink
-			(EvaluationLink
+			(EdgeLink
 				(VariableNode "$predicate")
 				(ListLink
 					(VariableNode "$person_a")
 					(VariableNode "$property")
 				)
 			)
-			(EvaluationLink
+			(EdgeLink
 				(VariableNode "$predicate")
 				(ListLink
 					(VariableNode "$person_b")
@@ -67,7 +67,7 @@
 			;; Basically, if we already know that person A and B
 			;; are the same person, then lets not deduce it again.
 			(AbsentLink
-				(EvaluationLink
+				(EdgeLink
 					(PredicateNode "IsSamePerson")
 					(ListLink
 						(VariableNode "$person_a")
@@ -77,7 +77,7 @@
 			)
 		)
 		;; implicand -- then the following is true too
-		(EvaluationLink
+		(EdgeLink
 			(PredicateNode "IsSamePerson")
 			(ListLink
 				(VariableNode "$person_a")
@@ -104,7 +104,7 @@
 		)
 		;; body -- if all parts of AndLink hold true ... then
 		(AndLink
-			(EvaluationLink
+			(EdgeLink
 				(PredicateNode "IsSamePerson")
 				(ListLink
 					(VariableNode "$person_a")

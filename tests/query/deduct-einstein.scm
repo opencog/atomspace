@@ -14,7 +14,7 @@
 ;; results. We declare that person1 is the same as person1, etc.
 ;; A kind-of pauli-exclusion-principle at work.
 (define (same person)
-	(EvaluationLink
+	(EdgeLink
 		(PredicateNode "IsSamePerson")
 		(ListLink
 			(FeatureNode person) ; AvatarNode
@@ -26,7 +26,7 @@
 ;; A declaration of fact: it is true that pred has value for person.
 (define (fact person pred value)
 	(same person)
-	(EvaluationLink
+	(EdgeLink
 		(PredicateNode pred)
 		(ListLink
 			(FeatureNode person)
@@ -39,7 +39,7 @@
 (define (neighbor person1 person2)
 	(same person1)
 	(same person2)
-	(EvaluationLink
+	(EdgeLink
 		(PredicateNode "Neighbor")
 		(ListLink
 			(FeatureNode person1)
@@ -50,7 +50,7 @@
 
 ;; A left-of predicate: one house is left of another
 (define (left-of house1 house2)
-	(EvaluationLink
+	(EdgeLink
 		(PredicateNode "LeftOf")
 		(ListLink
 			(ConceptNode house1)
@@ -137,7 +137,7 @@
 ;; State some implicitly assumed facts about neighboring houses
 ;; This is the 'successor' function for ordinal numbers.
 (define (successor house1 house2)
-	(EvaluationLink
+	(EdgeLink
 		(PredicateNode "Successor")
 		(ListLink
 			(ConceptNode house1)

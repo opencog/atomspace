@@ -35,15 +35,15 @@
 )
 
 
-(EvaluationLink
+(EdgeLink
    (PredicateNode "grab@123_Manipulation_Agent")
    (ConceptNode "#you")
 )
-(EvaluationLink
+(EdgeLink
    (PredicateNode "grab@123_Manipulation_Depictive")
    (ConceptNode "#grab")
 )
-(EvaluationLink
+(EdgeLink
    (PredicateNode "grab@123_Manipulation_Entity")
    (WordInstanceNode "ball@456")
 )
@@ -73,11 +73,11 @@
     (Feature (Variable "$framePred") (Variable "$frameAgent"))
     (Feature (Variable "$framePred") (Variable "$frameDepictive"))
 
-    (Evaluation (Variable "$frameAgent") (Variable "$agent"))
-    (Evaluation (Variable "$frameDepictive") (Concept "#grab"))
-    (Evaluation (Variable "$frameEntity") (Variable "$targetEntity"))
+    (Edge (Variable "$frameAgent") (Variable "$agent"))
+    (Edge (Variable "$frameDepictive") (Concept "#grab"))
+    (Edge (Variable "$frameEntity") (Variable "$targetEntity"))
    )
-   (Evaluation
+   (Edge
     (Predicate "grab")
     (List (Variable "$targetEntity") (Variable "$frameDepictive")))
   )

@@ -55,14 +55,14 @@
 					(Variable "$X"))))
 
 		; Then X is a student
-		(Evaluation
+		(Edge
 			(Predicate "Is student")
 			(List
 				(Variable "$X"))))))
 
 (test-assert "John is student"
 	(equal?  (TriggerLink rewrite-student) (Set
-		(Evaluation
+		(Edge
 			(Predicate "Is student")
 			(List (Concept "John"))))))
 

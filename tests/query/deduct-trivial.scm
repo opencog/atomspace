@@ -7,7 +7,7 @@
 ;;
 
 ;; The Englishman lives in the red house.
-(EvaluationLink
+(EdgeLink
 	(PredicateNode "Nationality")
 	(ListLink
 		(FeatureNode "person1") ; AvatarNode
@@ -15,7 +15,7 @@
 	)
 )
 
-(EvaluationLink
+(EdgeLink
 	(PredicateNode "LivesIn")
 	(ListLink
 		(FeatureNode "person1") ; AvatarNode
@@ -24,7 +24,7 @@
 )
 
 ;; The person who lives in the red house keeps fish.
-(EvaluationLink
+(EdgeLink
 	(PredicateNode "LivesIn")
 	(ListLink
 		(FeatureNode "person2")
@@ -32,7 +32,7 @@
 	)
 )
 
-(EvaluationLink
+(EdgeLink
 	(PredicateNode "KeepsPet")
 	(ListLink
 		(FeatureNode "person2")

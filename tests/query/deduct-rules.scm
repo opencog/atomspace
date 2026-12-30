@@ -37,7 +37,7 @@
 
 ;; Predicate clause specifies a predicate that associates attribute to person
 (define (clause t1 v1 t2 v2 t3 v3)
-	(EvaluationLink
+	(EdgeLink
 		(t1 v1)
 		(ListLink
 			(t2 v2)
@@ -48,7 +48,7 @@
 
 ;; Predicate clause negating the third attribute.
 (define (not-clause t1 v1 t2 v2 t3 v3)
-	(EvaluationLink
+	(EdgeLink
 		(t1 v1)
 		(ListLink
 			(t2 v2)

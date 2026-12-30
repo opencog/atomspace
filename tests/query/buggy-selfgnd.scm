@@ -3,12 +3,12 @@
 ; QueryLink atom to Atomspace, throwing exception. More details here:
 ; https://github.com/opencog/atomspace/issues/210
 
-(EvaluationLink
+(EdgeLink
     (ConceptNode "arkle")
     (ConceptNode "barkle")
     (ConceptNode "curry"))
 
-(EvaluationLink
+(EdgeLink
     (ConceptNode "glib")
     (ConceptNode "blab"))
 
@@ -24,13 +24,13 @@
     (QueryLink
         (AndLink
             (VariableNode "$lnk")
-            (EvaluationLink
+            (EdgeLink
                 (VariableNode "$a")
                 (VariableNode "$b"))
             ; (EqualLink
             (IdenticalLink
                 (VariableNode "$lnk")
-                (EvaluationLink
+                (EdgeLink
                     (VariableNode "$a")
                     (VariableNode "$b")
                 )

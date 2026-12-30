@@ -78,14 +78,14 @@ void BooleanUTest::setUp(void)
 	// Create a clauses and implicand links that will be tested.
 	clauses =
 		al(AND_LINK,
-			al(EVALUATION_LINK,
+			al(EDGE_LINK,
 				an(PREDICATE_NODE, "_subj"),
 				al(LIST_LINK,
 					an(CONCEPT_NODE, "be"),
 					an(VARIABLE_NODE, "$var1")
 				)
 			),
-			al(EVALUATION_LINK,
+			al(EDGE_LINK,
 				an(PREDICATE_NODE, "_obj"),
 				al(LIST_LINK,
 					an(CONCEPT_NODE, "be"),
@@ -109,7 +109,7 @@ void BooleanUTest::setUp(void)
 			)
 		);
 	implicand =
-		al(EVALUATION_LINK,
+		al(EDGE_LINK,
 			his_a = an(PREDICATE_NODE, "is_a"),
 			al(LIST_LINK,
 				an(VARIABLE_NODE, "$var1"),
@@ -122,14 +122,14 @@ void BooleanUTest::setUp(void)
 		an(CONCEPT_NODE, "Berlin"),
 		an(CONCEPT_NODE, "definite")
 	);
-	al(EVALUATION_LINK,
+	al(EDGE_LINK,
 		an(PREDICATE_NODE, "_subj"),
 		al(LIST_LINK,
 			an(CONCEPT_NODE, "be"),
 			hberlin = an(CONCEPT_NODE, "Berlin")
 		)
 	);
-	al(EVALUATION_LINK,
+	al(EDGE_LINK,
 		an(PREDICATE_NODE, "_obj"),
 		al(LIST_LINK,
 			an(CONCEPT_NODE, "be"),
@@ -158,21 +158,21 @@ void BooleanUTest::setUp(void)
 		an(CONCEPT_NODE, "capital"),
 		an(CONCEPT_NODE, "definite")
 	);
-	al(EVALUATION_LINK,
+	al(EDGE_LINK,
 		an(PREDICATE_NODE, "_subj"),
 		al(LIST_LINK,
 			an(CONCEPT_NODE, "be"),
 			an(CONCEPT_NODE, "capital")
 		)
 	);
-	al(EVALUATION_LINK,
+	al(EDGE_LINK,
 		an(PREDICATE_NODE, "_obj"),
 		al(LIST_LINK,
 			an(CONCEPT_NODE, "be"),
 			an(CONCEPT_NODE, "Madrid")
 		)
 	);
-	al(EVALUATION_LINK,
+	al(EDGE_LINK,
 		an(PREDICATE_NODE, "of"),
 		al(LIST_LINK,
 			an(CONCEPT_NODE, "capital"),
@@ -194,7 +194,7 @@ void BooleanUTest::setUp(void)
  *
  * Expect to get the following result, given the above data:
  *
- *    EvaluationLink
+ *    EdgeLink
  *       PredicateNode "is_a"
  *       ListLink
  *          ConceptNode "Berlin"
@@ -213,7 +213,7 @@ void BooleanUTest::test_isa(void)
 	// should reject that.
 	TSM_ASSERT_EQUALS("wrong number of solutions found", 1, getarity(result));
 
-	// Then, evaluationLink, as above.
+	// Then, edgeLink, as above.
 	Handle heval = getlink(result, 0);
 	Handle vis_a = getlink(heval, 0);
 	Handle hlist = getlink(heval, 1);

@@ -69,10 +69,10 @@ void CacheHitUTest::add_cruft(char junk)
 {
 	char buf[8192];
 	snprintf(buf, 8192,
-"  (EvaluationLink"
+"  (EdgeLink"
 "    (PredicateNode \"*-word-shape pair-*\")"
 "    (ConceptNode \"d\")"
-"    (EvaluationLink"
+"    (EdgeLink"
 "      (PredicateNode \"*-shape-*\")"
 "      (ConceptNode \"%c\")"
 "      (Connector (ConceptNode \"e\") (Sex \"-\"))"
@@ -108,10 +108,10 @@ void CacheHitUTest::test_hit(void)
 		printf("Start iteration %c\n", c);
 		as->clear();
 		eval->eval(
-		"  (EvaluationLink"
+		"  (EdgeLink"
 		"    (PredicateNode \"*-word-shape pair-*\")"
 		"    (Concept \"b\")"
-		"    (EvaluationLink"
+		"    (EdgeLink"
 		"      (PredicateNode \"*-shape-*\")"
 		"      (Concept \"b\")"
 		"      (Connector (Concept \"###LEFT-WALL###\") (Sex \"-\"))"
@@ -120,12 +120,12 @@ void CacheHitUTest::test_hit(void)
 		""
 		"  (define var (Variable \"$api-right-star\"))"
 		"  (define term "
-		"    (EvaluationLink"
+		"    (EdgeLink"
 		"      (PredicateNode \"*-word-shape pair-*\")"
 		"      (ConceptNode \"b\")"
 		"      (VariableNode \"$api-right-star\")))"
 		""
-		"  (define b (CollectionOf (Query (TypedVariable var (Type \"Evaluation\")) term term)))"
+		"  (define b (CollectionOf (Query (TypedVariable var (Type \"Edge\")) term term)))"
 		);
 
 		for (char j='0'; j<c; j++)
@@ -139,10 +139,10 @@ void CacheHitUTest::test_hit(void)
 		// Create the expected answer, and compare
 		Handle expected = eval->eval_h(
 		"(SetLink"
-		"  (EvaluationLink"
+		"  (EdgeLink"
 		"    (PredicateNode \"*-word-shape pair-*\")"
 		"    (ConceptNode \"b\")"
-		"    (EvaluationLink"
+		"    (EdgeLink"
 		"      (PredicateNode \"*-shape-*\")"
 		"      (ConceptNode \"b\")"
 		"      (Connector (ConceptNode \"###LEFT-WALL###\") (Sex \"-\"))"

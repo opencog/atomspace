@@ -20,21 +20,21 @@
 		)
 		;; body -- if all parts of AndLink hold true ... then
 		(AndLink
-			(EvaluationLink
+			(EdgeLink
 				(PredicateNode "Nationality")
 				(ListLink
 					(VariableNode "$person")
 					(VariableNode "$nationality")
 				)
 			)
-			(EvaluationLink
+			(EdgeLink
 				(PredicateNode "LivesIn")
 				(ListLink
 					(VariableNode "$person")
 					(VariableNode "$house")
 				)
 			)
-			(EvaluationLink
+			(EdgeLink
 				(PredicateNode "KeepsPet")
 				(ListLink
 					(VariableNode "$person")
@@ -69,7 +69,7 @@
 		)
 		;; body -- if all parts of AndLink hold true ... then
 		(AndLink
-			(EvaluationLink
+			(EdgeLink
 				(VariableNode "$pred")
 				(ListLink
 					(VariableNode "$person")
