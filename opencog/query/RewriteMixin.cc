@@ -142,8 +142,6 @@ bool RewriteMixin::propose_grounding(const GroundingMap& var_soln,
 	if (_num_results >= max_results)
 		return true;
 
-	_num_results ++;
-
 	// Record marginals for variables.
 	record_marginals(var_soln);
 
@@ -151,15 +149,17 @@ bool RewriteMixin::propose_grounding(const GroundingMap& var_soln,
 	{
 		ValuePtr v(instantiate(_as, var_soln, _implicand[0], true));
 		// AbsentLinks can result in nullptr v's
-		if (nullptr != v)
+		if (nullptr == v) goto done;
+		if (v->is_atom())
 		{
-			if (v->is_atom())
-				v = _as->add_atom(HandleCast(v));
-			auto it = _implicand_grnds.find(_implicand[0]);
-			if (_implicand_grnds.end() != it)
-				(*it).second->add(v);
-			insert_result(v);
+			// DeleteLinks can result in nullptr v's
+			v = _as->add_atom(HandleCast(v));
+			if (nullptr == v) goto done;
 		}
+		auto it = _implicand_grnds.find(_implicand[0]);
+		if (_implicand_grnds.end() != it)
+			(*it).second->add(v);
+		insert_result(v);
 	}
 	else
 	{
@@ -167,19 +167,23 @@ bool RewriteMixin::propose_grounding(const GroundingMap& var_soln,
 		for (const Handle& himp: _implicand)
 		{
 			ValuePtr v(instantiate(_as, var_soln, himp, true));
-			if (nullptr != v)
+			// AbsentLinks can result in nullptr v's
+			if (nullptr == v) continue;
+			if (v->is_atom())
 			{
-				if (v->is_atom())
-					v = _as->add_atom(HandleCast(v));
-				auto it = _implicand_grnds.find(himp);
-				if (_implicand_grnds.end() != it)
-					(*it).second->add(v);
-				vs.emplace_back(v);
+				// DeleteLinks can result in nullptr v's
+				v = _as->add_atom(HandleCast(v));
+				if (nullptr == v) continue;
 			}
+			auto it = _implicand_grnds.find(himp);
+			if (_implicand_grnds.end() != it)
+				(*it).second->add(v);
+			vs.emplace_back(v);
 		}
 		insert_result(createLinkValue(std::move(vs)));
 	}
 
+done:
 	// If we found as many as we want, then stop looking for more.
 	return (_num_results >= max_results);
 }
@@ -196,6 +200,7 @@ void RewriteMixin::insert_result(ValuePtr v)
 
 	if (_result_set.end() != _result_set.find(v)) return;
 
+	_num_results ++;
 	_result_set.insert(v);
 	_result_queue->add(std::move(v));
 }
