@@ -62,7 +62,7 @@ EvaluatableLink::EvaluatableLink(HandleSeq&& oset, Type t)
 	// neither evaluatable nor executable. Note that the arguments
 	// are fully constructed by the time we get here, so a nested
 	// And/Or/Not argument carries its own _declarative flag.
-	if (AND_LINK == t or OR_LINK == t or NOT_LINK == t)
+	if (AND_LINK == t or OR_LINK == t or NOT_LINK == t or MEMBER_LINK == t)
 	{
 		for (size_t i=0; i < _outgoing.size(); i++)
 		{
