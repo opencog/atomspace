@@ -108,15 +108,7 @@ static ValuePtr instantiate(AtomSpace* as,
 	Handle grounded(Replacement::replace_nocheck(expr, varmap));
 
 	// Fire executable links.
-	// We currently exclude EVALUATABLE_LINK here; the evaluatables
-	// will have (true == grounded->is_executable()) but currently
-	// a dozen unit tests fail if we execute them. They fail for two
-	// reasons: (a) Some of the unit tests use EvaluationLinks that
-	// aren't actually evaluatable, and (b) AndLink, OrLink, MemberLink
-	// etc. can all appear here, but executing them will give us
-	// undesirable results.
-	if (grounded->is_executable() and
-	    not grounded->is_type(EVALUATABLE_LINK))
+	if (grounded->is_executable())
 		return grounded->execute(as, silent);
 
 	return grounded;

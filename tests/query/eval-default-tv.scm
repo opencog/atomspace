@@ -13,22 +13,15 @@
 (Inheritance (ConceptNode "Red") (ConceptNode "Color"))
 
 (define has-color
-        (EvaluationLink
-            (GroundedPredicateNode "scm:check-color")
-            (ListLink (VariableNode "$X")
-                      (VariableNode "$C"))
-        )
-)
-
+    (EvaluationLink
+        (GroundedPredicateNode "scm:check-color")
+        (ListLink (VariableNode "$X")
+                  (VariableNode "$C"))))
 
 (define query
-    (CollectionOf
     (QueryLink
         (AndLink
-          (InheritanceLink (VariableNode "$X") (ConceptNode "colored"))
-          (InheritanceLink (VariableNode "$C") (ConceptNode "Color"))
-          has-color
-        )
-    has-color)
-    )
-)
+            (InheritanceLink (VariableNode "$X") (ConceptNode "colored"))
+            (InheritanceLink (VariableNode "$C") (ConceptNode "Color"))
+            has-color)
+        has-color))

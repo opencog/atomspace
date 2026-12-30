@@ -22,8 +22,10 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include <opencog/guile/SchemeEval.h>
 #include <opencog/atomspace/AtomSpace.h>
+#include <opencog/atoms/value/BoolValue.h>
+#include <opencog/atoms/value/LinkValue.h>
+#include <opencog/guile/SchemeEval.h>
 #include <opencog/util/Logger.h>
 using namespace opencog;
 
@@ -65,11 +67,14 @@ public:
 		logger().debug("BEGIN TEST: %s", __FUNCTION__);
 		this->eval->eval("(load-from-path \"tests/query/eval-default-tv.scm\")");
 		Handle query = eval->eval_h("query");
-		Handle answers = HandleCast(query->execute(as.get()));
-		Handle answer = answers->getOutgoingAtom(0);
-		int num_results = answers->getOutgoingSet().size();
+		ValuePtr vp = query->execute(as.get());
+		int num_results = vp->size();
 		TS_ASSERT_EQUALS(num_results, 1);
-		ValuePtr stv = answer->getValue(tk);
-		TS_ASSERT_EQUALS(nullptr, stv);
+		ValuePtr stv = LinkValueCast(vp)->value()[0];
+		printf("Evaluated to %s\n", stv->to_string().c_str());
+		ValuePtr truf = createBoolValue(true);
+		printf("Compare to %s\n", truf->to_string().c_str());
+		// Perform content compare
+		TS_ASSERT(*stv == *truf);
 	}
 };
