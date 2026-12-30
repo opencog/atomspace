@@ -119,6 +119,7 @@ IF (HAVE_GUILE)
 	ADD_GUILE_TEST(UnifyTest unify-test.scm)
 	ADD_GUILE_TEST(MarginalsTest marginals-test.scm)
 	ADD_GUILE_TEST(TrueDeleteTest true-delete.scm)
+	ADD_GUILE_TEST(RewriteDeleteTest rewrite-delete.scm)
 ENDIF (HAVE_GUILE)
 
 # -------------------------------------------------------------
