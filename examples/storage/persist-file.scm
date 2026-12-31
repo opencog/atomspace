@@ -17,34 +17,60 @@
 ; interpreter.  See `persist-store.scm` for a demo of additional
 ; `StorageNode` features, such as storing individual Atoms and Values.
 ;
+; Two AtomSpaces are used.  The main AtomSpace holds the data that is
+; saved and restored.  A second AtomSpace holds only the FileStorage
+; directives, so that the dump contains the data alone, without the
+; storage machinery mixed in with it.
+;
 (use-modules (opencog) (opencog persist) (opencog persist-file))
 
-; Place some atoms into the AtomSpace
+; Create the two AtomSpaces: one for the data, and one for the storage
+; directives.  Note that creating an AtomSpace also places a marker
+; node for it into the current AtomSpace; both markers land in the
+; AtomSpace that guile starts up in, which this demo never uses.
+(define data-as (cog-new-atomspace))
+(define storage-as (cog-new-atomspace))
+
+; Switch over to the data space, and place some atoms into it.
+(cog-set-atomspace! data-as)
 (cog-set-value! (Concept "asdf") (Predicate "my key") (FloatValue 0.42 0.24))
 (List (Concept "cat") (Concept "dog"))
 
 ; Take a look at what is in the AtomSpace
 (cog-prt-atomspace)
 
-; Write the entire contents of the AtomSpace to a file.
+; Switch over to the storage space, and write the entire contents of
+; the data space to a file.
+(cog-set-atomspace! storage-as)
 (define wfsn (FileStorageNode "/tmp/x.scm"))
 (cog-set-value! wfsn (*-open-*))
-(cog-set-value! wfsn (*-store-atomspace-*) (cog-atomspace))
+
+; The file is opened in append mode, so erase any previous contents
+; first.  Otherwise, the dumps of previous runs would pile up in the
+; file, and would be read back in below.
+(cog-set-value! wfsn (*-erase-*) (VoidValue))
+
+; Store the data space.  The argument to *-store-atomspace-* is the
+; AtomSpace to be stored.
+(cog-set-value! wfsn (*-store-atomspace-*) data-as)
 (cog-set-value! wfsn (*-close-*))
 
-; Erase the entire AtomSpace
+; Erase the data space.
+(cog-set-atomspace! data-as)
 (cog-atomspace-clear)
 
 ; Verify that the AtomSpace is empty.
 (cog-prt-atomspace)
 
-; Load the AtomSpace back from the file.
+; Load the data space back from the file, again using the storage space.
+(cog-set-atomspace! storage-as)
 (define rfsn (FileStorageNode "/tmp/x.scm"))
 (cog-set-value! rfsn (*-open-*))
-(cog-set-value! rfsn (*-load-atomspace-*) (cog-atomspace))
+(cog-set-value! rfsn (*-load-atomspace-*) data-as)
 (cog-set-value! rfsn (*-close-*))
 
-; Verify that everything loaded.
+; Verify that everything loaded, back in the data space.
+(cog-set-atomspace! data-as)
 (cog-prt-atomspace)
 
 ; Verify that the Value on the Concept was restored as well.
