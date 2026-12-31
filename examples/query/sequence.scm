@@ -38,7 +38,7 @@
 (define num-green 0)
 (define num-red 0)
 
-; Return SimpleTruthValue of true if green light, false if red light,
+; Return true if green light, false if red light,
 ; and throw an exception if neither.  Increment counters so that we
 ; can verify that this was invoked.
 (define (stop-go atom)

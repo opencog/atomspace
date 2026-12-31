@@ -311,9 +311,8 @@
 ; The above demos all used the EvaluationLink, which, by definition,
 ; will always return a TruthValue.  By contrast, the ExecutionOutput
 ; link behaves similarly, except that it can return general Values or
-; even Atoms. Of course, in this demo, it returns the same
-; SimpleTruthValue as before, because that is what the PresentLink
-; returns.
+; even Atoms. Of course, in this demo, it returns a BoolValue,
+; because that is what the PresentLink returns.
 (Trigger
 	(ExecutionOutput
 		(Lambda

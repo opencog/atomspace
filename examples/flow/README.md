@@ -14,7 +14,6 @@ Sensory streams can be rapidly time-varying (video, audio). There is
 usually a combined motor element: one not only "looks"; one actively
 steers the eyes towards "where to look".
 
-* [`values.scm`](values.scm)                 -- Using Values and attaching them to Atoms.
 * [`stream.scm`](stream.scm)                 -- Using a stream of time-varying Values.
 * [`formulas.scm`](formulas.scm)             -- Representing arithmetic and computing Values.
 * [`flows.scm`](flows.scm)                   -- Flowing Values around.
@@ -29,6 +28,4 @@ steers the eyes towards "where to look".
 * [`sorted-value.scm`](sorted-value.scm)     -- Sort items.
 * [`count-pipeline.scm`](count-pipeline.scm) -- Long, multi-stage pipeline.
 * [`table.scm`](table.scm)                   -- Fetching Values from a CSV/TSV table.
-* [`multi-space.scm`](multi-space.scm)       -- Using multiple AtomSpaces at once.
-* [`episodic-space.scm`](episodic-space.scm) -- Managing multiple AtomSpaces.
 * [`bootstrap.scm`](bootstrap.scm)           -- Loading analytics pipelines.

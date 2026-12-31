@@ -81,7 +81,7 @@ around inside of it.
 
 Basic Examples
 --------------
-The first five examples provide a basic introduction to basic
+The first four examples provide a basic introduction to basic
 pattern matching.
 
 * `satisfaction.scm` -- Determining satisfiability of a query.
@@ -112,6 +112,7 @@ are the logics of theorem-proving, in general.)
 * `absent.scm`       -- Using the AbsentLink ("there-does-not-exist").
 * `always.scm`       -- Testing if a clause always holds ("for-all").
 * `group-by.scm`     -- Grouping results together ("local for-all").
+* `group-by-key.scm` -- Grouping results by a key function (GroupByValue).
 * `recursive.scm`    -- Recursive pattern matching aka forward chaining.
 * `value-of.scm`     -- Looking for high or low TruthValues.
 * `dot-product.scm`  -- Numeric computations on query results.

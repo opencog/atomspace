@@ -23,7 +23,7 @@ typically encountered:
 * ... and much much more.
 
 Most of the querying and pattern matching examples are in the
-[**pattern-matcher**](../pattern-matcher) folder. Once you've gotten
+[**query**](../query) folder. Once you've gotten
 a good idea of the basics from the demos here, go and explore the
 examples there. Return to the advanced examples here after exploring
 the pattern engine.
@@ -49,7 +49,7 @@ which has the same form no matter what the wrapper language (python, scheme,
 
 * [`basic.scm`](basic.scm)                   -- How to start the guile shell.
 * [`knowledge.scm`](knowledge.scm)           -- Representing knowledge.
-* [`querylink.scm`](bindlink.scm)            -- Queries and inference with the pattern matcher.
+* [`querylink.scm`](querylink.scm)            -- Queries and inference with the pattern matcher.
 * [`assert-retract.scm`](assert-retract.scm) -- Asserting facts in the AtomSpace.
 * [`state.scm`](state.scm)                   -- Maintaining unique state.
 * [`property.scm`](property.scm)             -- Designing Atoms with properties.
@@ -162,7 +162,7 @@ Most functions have documentation, which can be viewed by saying
 `,describe` and the name of the function.  Note the comma, and no
 parentheses.  For example:
 ```
-,describe cog-chase-link
+,describe cog-value
 ```
 Additional help can be gotten by saying
 ```
@@ -173,7 +173,7 @@ and more generally
 ,help
 ```
 
-See also AtomSpace [guile wrapper README](../../opencog/guile/README)
+See also AtomSpace [guile wrapper README](../../opencog/guile/README.md)
 or [OpenCog Scheme wiki page](https://wiki.opencog.org/w/Scheme) for
 additional documentation.
 

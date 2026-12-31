@@ -113,5 +113,5 @@ and simpler to understand.
 ## Python Virtualenv issues
 Some users report unusual/unexpected issues when using Python VirtualEnv.
 If you are experiencing issues with undefined symbols, then try adding
-`/usr/local/lib/python3.11/dist-packages/` to your `PYTHON_PATH` and
+`/usr/local/lib/python3.14/dist-packages/` to your `PYTHONPATH` and
 adding `/usr/local/lib/opencog/` to your `LD_LIBRARY_PATH`.

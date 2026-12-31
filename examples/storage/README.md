@@ -21,10 +21,10 @@ is `CogStorageNode`, which uses TCP/IP to communicate with remote
 All of these examples require the assorted storage-related modules to be
 compiled and installed.  They can be obtained via `git clone` of
 
-   https://gitub.com/opencog/atomspace-storage
-   https://gitub.com/opencog/atomspace-rocks
-   https://gitub.com/opencog/cogserver
-   https://gitub.com/opencog/atomspace-cog
+   https://github.com/opencog/atomspace-storage
+   https://github.com/opencog/atomspace-rocks
+   https://github.com/opencog/cogserver
+   https://github.com/opencog/atomspace-cog
 
 The build and install steps are identical to those for the AtomSpace.
 The `atomspace-storage` component provides the generic network and file

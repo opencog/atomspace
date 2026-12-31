@@ -54,7 +54,7 @@
 			(FloatValueOf (Concept "foo") tvkey)
 			(FloatValueOf (Concept "foo") tvkey))))
 
-; Formulas can be used to compute TV's, as shown in the `formula.scm`
+; Formulas can be used to compute TV's, as shown in the `formulas.scm`
 ; example. Consider a named formula, with variables.
 (define (strength-of ATOM) (ElementOf (Number 0) (ValueOf ATOM tvkey)))
 (define (confidence-of ATOM) (ElementOf (Number 1) (ValueOf ATOM tvkey)))
@@ -103,7 +103,7 @@
 ; In many ways, the SetValueLink behaves a lot like a generalized
 ; EvaluationLink. So: normally, an EvaluationLink consists of a
 ; predicate, and the list of arguments that it applies to. The
-; SetTVLink is similar, except that it couples the predicate to
+; SetValueLink is similar, except that it couples the predicate to
 ; the target Atom that it should apply to.  This can be seen in
 ; the equivalent form, below.
 (Trigger

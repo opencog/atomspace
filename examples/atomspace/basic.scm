@@ -1,7 +1,7 @@
 ;
 ; basic.scm -- Basic guile usage example!
 ;
-; See `opencog/guile/README` or http://wiki.opencog.org/w/Scheme
+; See `opencog/guile/README.md` or http://wiki.opencog.org/w/Scheme
 ; for additional documentation.
 ;
 ; The AtomSpace guile module is called `opencog`, and not `atomspace`,

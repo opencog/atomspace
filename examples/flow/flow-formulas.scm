@@ -17,7 +17,7 @@
 
 ; Atomese is verbose, and this demo is easier to understand if some
 ; of that is hidden a bit. So, define two scheme functions that get
-; the strength and confidence of a SimpleTruthValue.
+; the strength and confidence of a FloatValue.
 (define tvkey (Predicate "*-TruthValueKey-*"))
 (define (strength-of ATOM) (ElementOf (Number 0) (ValueOf ATOM tvkey)))
 (define (confidence-of ATOM) (ElementOf (Number 1) (ValueOf ATOM tvkey)))

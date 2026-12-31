@@ -85,15 +85,15 @@
 
 ;;;; Expected output for each case above:
 
-; (QueueValue
+; (UnisetValue
 ;    (Concept "Ben")
 ;    (Concept "Linas"))
 ;
-; (QueueValue
+; (UnisetValue
 ;    (InheritanceLink (Concept "Linas") (Concept "animal"))
 ;    (InheritanceLink (Concept "Ben") (Concept "animal")))
 ;
-; (QueueValue
+; (UnisetValue
 ;    (InheritanceLink   ; with FloatValue (0.3 0.99) at tvkey
 ;       (Concept "Linas")
 ;       (Concept "animal"))
