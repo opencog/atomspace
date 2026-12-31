@@ -4,8 +4,8 @@ Demo of various StorageNodes
 Examples of saving, restoring and moving around Atoms and AtomSpaces
 between disk and network nodes.
 
-The prefered disk storage backend is `RocksStorageNode`, which uses
-RocksDB to store Atoms and AtomSpaces. The prefered network interface
+The preferred disk storage backend is `RocksStorageNode`, which uses
+RocksDB to store Atoms and AtomSpaces. The preferred network interface
 is `CogStorageNode`, which uses TCP/IP to communicate with remote 
 `CogServerNode`s "out in the cloud".
 
@@ -32,5 +32,5 @@ system API, while `atomspace-rocks` adapts it for the RocksDB database.
 The `cogserver` repo has code for the `CogServerNode`. This is an `Atom`
 (a real, bona-fide, full-fledged `Node`) with some complex network
 capabilities built in. The `atomspace-cog` repo provides the
-`CogStorageNode`, which implements the ~StorageNode` API for network
+`CogStorageNode`, which implements the `StorageNode` API for network
 communications.

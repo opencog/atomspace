@@ -2,13 +2,13 @@
 
 ## Intro Remarks
 The examples below are written in python. From the point of view of
-this projet (Atomese, the AtomSpace) programming in python (or scheme,
+this project (Atomese, the AtomSpace) programming in python (or scheme,
 or even c++, for that matter) is an abuse. It is even wrong, in a sense.
 The goal of this project is to provide infrastructure for sensori-motor
 agents and organisms that can remember, create, move, analyze and react.
 That infrastructure is "Atomese"; it is not python, scheme, c++ or any
 other "human-oriented" programming language.  That is, Atomese is not
-for "programming" but for "knowledge represetntation" in a machine-
+for "programming" but for "knowledge representation" in a machine-
 readable, self-assembling, self-describing, self-reflecting manner.
 Sensori-motor organisms are "made out of" Atomese.  Structures and
 processes are embodied in Atomese, and are not to be glued together
@@ -107,7 +107,7 @@ Simple measurement of the performance overhead of invoking the scheme
 
 #### ground
 The [ground](ground) directory contains an example of calling python
-from with Atomese.  The `stop_go.py` demo above is more clearly written
+from within Atomese.  The `stop_go.py` demo above is more clearly written
 and simpler to understand.
 
 ## Python Virtualenv issues

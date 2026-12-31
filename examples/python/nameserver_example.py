@@ -22,7 +22,7 @@ print("Is A a concept?", is_a(A.type, get_type("ConceptNode")))
 print("Is A a predicate?", is_a(A.type, get_type("PredicateNode")))
 
 # Every Atom Type has a corresponding number. These numbers change
-# regularly, and depend on the order in whoch modules are loaded.
+# regularly, and depend on the order in which modules are loaded.
 # However ... they do exist. Here they are:
 
 # To get one type name

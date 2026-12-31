@@ -16,7 +16,7 @@ be stored in the AtomSpace. That means that the language in question can
 now be used as a knowledge representation system, it can be used to
 store data, in the conventional sense of "a database".  That database
 comes with a fairly powerful search engine/query system, "for free" --
-its provided by the AtomSpace pattern engine.
+it is provided by the AtomSpace pattern engine.
 
 To the best of my knowledge, there does not exist any database that
 allows you to store data in a python format. If there was such a thing,
@@ -35,7 +35,7 @@ goal here is not to just store "source code"; that would be silly. Every
 competent programmer has their favorite tools for searching source code
 for certain expressions. The point here is that vast oceans of trees can
 be stored, and very complex queries can be performed on the data.
-Explcitly, the data is represented as a graph, and the queries are
+Explicitly, the data is represented as a graph, and the queries are
 written in a (hyper-)graph query language (HQL).
 
 Well, that's all very nice. But for now, the existing code is still

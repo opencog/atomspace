@@ -108,7 +108,7 @@
 ;
 ; RuleLinks are used to implement rewrites on streams. Rules resemble
 ; bot logical implications, and also rewrites, thus having the form
-; P(X)->Q(X). Rules are guarded in thier application: if the input
+; P(X)->Q(X). Rules are guarded in their application: if the input
 ; matches the form P(X), then the rewrite is applied to create Q(X).
 ; If the input does not match, the rewrite is never performed.
 ; Here, X is one or more variable declarations that are matched in

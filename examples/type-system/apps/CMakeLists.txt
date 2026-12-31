@@ -9,7 +9,6 @@ ADD_EXECUTABLE(cpp-types-demo
 )
 
 TARGET_LINK_LIBRARIES(cpp-types-demo
-	${OPENCOG_atomspace_LIRARIES}
 	chem-demo-types
 	atomspace
 )

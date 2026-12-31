@@ -13,7 +13,7 @@
 ;; Some arbitrary function, taking one atom as an argument.
 ;; This function could take zero, two or more arguments; however,
 ;; in general, it should always return an atom.  It doesn't have to;
-;; if it returns something else, then that will e discarded and
+;; if it returns something else, then that will be discarded and
 ;; replaced by the invalid atom.
 (define (say-hello atom)
 	(display "Hello, ")

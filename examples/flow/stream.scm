@@ -30,7 +30,7 @@
 
 ; Fetch it again, using the FloatValueOfLink. Values can be strings,
 ; lists or other Atoms; asking for FloatValueOf can expose type errors
-; earlier, making debugging easiesr.
+; earlier, making debugging easier.
 (define fvo (FloatValueOf a k))
 (Trigger fvo)
 

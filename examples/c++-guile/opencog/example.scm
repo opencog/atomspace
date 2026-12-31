@@ -9,7 +9,7 @@
 ; The first argument is the C++ library, and the second is the
 ; initialization routine to call. If the library is installed into
 ; the default shared library search path (i.e. /usr/local/lib/opencog),
-; then the sring-append is not needed. However, we are not installing
+; then the string-append is not needed. However, we are not installing
 ; the example library, and so the explicit path is needed.
 (load-extension
 	(string-append (getcwd) "/examples/c++-guile/libexample")

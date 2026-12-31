@@ -30,7 +30,7 @@ FV = createFloatValue([0.444, 0.777])
 get_thread_atomspace().set_value(banana, mykey, FV)
 ")
 
-; Verify that the "Bannana" atom was created, as expected.
+; Verify that the "Banana" atom was created, as expected.
 (define banana (cog-node 'Concept "Banana"))
 (format #t "The AtomSpace now contains this: ~A\n" banana)
 (define banana-fv (cog-value banana (Predicate "My Key")))

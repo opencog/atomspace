@@ -69,7 +69,7 @@
 		(Name "bootloader")))
 
 ; --------------------------------------------------------------------
-; The above, as written, will fail, because the the dataset located
+; The above, as written, will fail, because the dataset located
 ; at /tmp/foo is empty. It is up to you to populate it with something
 ; meaningful. The code below will do that.
 

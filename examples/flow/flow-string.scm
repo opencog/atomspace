@@ -116,9 +116,9 @@
 ; stream.
 (Trigger tag-sentence-words)
 
-; Where dd those words go? Well, they are now Atoms in the Atompace.
+; Where do those words go? Well, they are now Atoms in the AtomSpace.
 ; Conventional AtomSpace processing can now be applied to them.
-; The query below will fish out all of th words that have flowed in.
+; The query below will fish out all of the words that have flowed in.
 (define query
 	(Meet
 		(TypedVariable (Variable "$word") (Type 'Concept))

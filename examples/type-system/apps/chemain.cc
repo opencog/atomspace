@@ -44,7 +44,7 @@ int main(int argc, char* argv[])
 	printf("Ammonia looks like this:\n%s\n\n",
 		ammonia->to_short_string().c_str());
 
-	// Atoms can also be created indirectly, from thier types.
+	// Atoms can also be created indirectly, from their types.
 	// This form is more verbose, but avoids using named functions,
 	// and instead uses only two functions: createNode and createLink.
 	Handle water = asp->add_atom(

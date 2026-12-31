@@ -83,7 +83,7 @@
 ; Note that LambdaLink is a link type; it computes the same things as
 ; the FormulaStream, except that ... it is not a Value! It's a Link.
 
-; Create an EexecutionOutputLink that will apply the formula above to
+; Create an ExecutionOutputLink that will apply the formula above to
 ; a pair of Atoms. This is as before; see the `formulas.scm` example
 ; for details.
 (define exolnk

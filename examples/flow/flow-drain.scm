@@ -7,7 +7,7 @@
 ; forever. There are several ways of doing this. One of the most
 ; convenient ways is to use DrainLink to run a stream dry.
 ;
-; The demo below moks up a short finite stream, by declaring a
+; The demo below mocks up a short finite stream, by declaring a
 ; static array, and then doling out from that array, one by one,
 ; via the FlatStream iterator. The items handed out will each
 ; have their use count incremented by one, and a total count

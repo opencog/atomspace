@@ -1,16 +1,16 @@
 ;
 ; count-pipeline.scm -- multi-stage pipeline that counts things
 ;
-; Named pipes allow long data procesing systems to be constructed.
+; Named pipes allow long data processing systems to be constructed.
 ; This demo creates a multi-stage pipeline that counts how often
-; different Atom types appear in the AtomSpace, sorting the couts,
-; and finally printing the results in a form suitale for graphing.
+; different Atom types appear in the AtomSpace, sorting the counts,
+; and finally printing the results in a form suitable for graphing.
 ;
 ; The pipeline processing stages are written in "pure" Atomese,
 ; avoiding scheme as much as (currently) possible.  Each stage of the
 ; pipeline is a small individual step. Many of these stages could have
 ; been combined to create a shorter pipeline which larger more complex
-; steps. It seems bette, however, to leave that as an exercise to the
+; steps. It seems better, however, to leave that as an exercise to the
 ; reader, so as to make the demo as easy to understand as possible.
 ;
 (use-modules (opencog))
@@ -57,10 +57,10 @@
 ; Chain a rewrite that counts each Type as it occurs. As before, this
 ; is chained onto the end of the previous pipe. The variable declaration
 ; for the rewrite rule accepts only TypeNodes; this is not really needed
-; here but is illuustrative. The count attaches a vector to the
-; TyppeNode itself, and increments this by the vector "0 0 1". Why this?
+; here but is illustrative. The count attaches a vector to the
+; TypeNode itself, and increments this by the vector "0 0 1". Why this?
 ; No particular reason; it serves only to illustrate that the increments
-; are themselves vectors (of arbitary length).
+; are themselves vectors (of arbitrary length).
 ;
 (Pipe
 	(Name "count-types")
@@ -103,17 +103,17 @@
 ;
 ; The order relation is presumably obvious: more or less.
 ; * It takes two inputs, left and right.
-; * It gets the Value attached at the key (Preicate "cnt") on each.
+; * It gets the Value attached at the key (Predicate "cnt") on each.
 ; * This value was a vector, of the form (0 0 N) for some count N..
 ; * The ElementOf extracts the third number, zero-based.
 ; * The LessThan compares the left and right counts.
-; * The NotLink is a trick, to make suere that N <> N, so thtat two
+; * The NotLink is a trick, to make sure that N <> N, so that two
 ;   different types, having the same count, compare as not-equal.
 ;   Were they treated as equal, then one of the two would have been
 ;   discarded.
 ; * The DefineLink is used, instead of PipeLink, because this is a
-;   function defintion, not a pipeline stage. The function has two
-;   free-floationg inputs: left and right, that are not attached to
+;   function definition, not a pipeline stage. The function has two
+;   free-floating inputs: left and right, that are not attached to
 ;   anything. The VariableNodes assign names to the inputs, and are
 ;   used in the "internal wiring" of the function. The Define is used
 ;   to give a name the function.
@@ -151,7 +151,7 @@
 ; many new types to the AtomSpace since then. We could fix this by
 ; running the counter again. But we can also use a guard.
 ;
-; Accessing a missing count would cause an edception to be thrown.
+; Accessing a missing count would cause an exception to be thrown.
 ; To guard against this, a predicate, the EqualLink, is used to
 ; validate expected signature.
 ;
@@ -163,7 +163,7 @@
 			(TypedVariable (Variable "$typ") (Type 'Type))
 
 			; Specify a body that rejects types without counts.
-			; The guard explictly checks that a count is present.
+			; The guard explicitly checks that a count is present.
 			(And
 				(Present (Variable "$typ"))
 				(Equal

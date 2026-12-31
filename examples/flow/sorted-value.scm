@@ -3,11 +3,11 @@
 ;
 ; ContainerValues provide thread-safe, multi-reader, multi-writer
 ; dynamically-varying buffers for Values. The most basic container
-; is the QueueValue; it provides a equential first-in, first-out FIFO.
+; is the QueueValue; it provides a sequential first-in, first-out FIFO.
 ; The UnisetValue is a deduplicating; it holds at most only once
 ; instance of an item (Atom or Value).
 ;
-; The SortedValue allows a custom order relation to be specifed,
+; The SortedValue allows a custom order relation to be specified,
 ; and it holds it's contents in that order.  When items are removed,
 ; they come from the head of the order; when added, they are added in
 ; appropriate sort order.
@@ -31,12 +31,12 @@
 ; different, are discarded.
 ;
 ; The ordering relation can be any function that takes two arguments,
-; and return a crisp ture/false BoolValue. In this wxample, the relation
+; and return a crisp true/false BoolValue. In this example, the relation
 ; will be a LambdaLink binding two variables: left and right. These can
 ; then be used in arbitrarily complicated expressions in the lambda
 ; body. For the demo, the SizeOfLink provides a numerical value for the
 ; size of an Atom; the GreaterThanLink, LessThanLink, EqualLink and the
-; boolean ops AndLin, OrLink can be combined.
+; boolean ops AndLink, OrLink can be combined.
 ;
 (Define
 	(DefinedPredicate "greater-or-equal")

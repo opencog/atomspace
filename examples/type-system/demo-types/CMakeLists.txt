@@ -54,7 +54,6 @@ ADD_CUSTOM_TARGET(chem_demo_atom_types
 	DEPENDS chem_types.h chem_types.scm ${CHEM_TYPES_PYX}
 )
 
-# For OCaml, see the `ocaml` subdirectory in the main project.
 # Building the OCaml bindings is more complex. Note that, in
 # general, OCaml and AtomSpace clash in the notion of a type:
 # OCaml wants all types to be compile-time types, whereas the

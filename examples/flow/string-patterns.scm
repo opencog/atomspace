@@ -32,7 +32,7 @@
 		(LinkSignature (Type 'LinkValue)
 			(Variable "$from") (Variable "$to") (Variable "$msg"))
 
-		; Mesages will be rewritten into this form. The first and
+		; Messages will be rewritten into this form. The first and
 		; third part of the incoming message will be echoed.
 		(LinkSignature (Type 'LinkValue)
 			(Item "PRIVMSG")
@@ -55,7 +55,7 @@
 ; -----------
 ; Place a message at the source. Or, more precisely, place a
 ; void-terminated string stream at the source. The VoidValue
-; is not strictly neccessary; it just helps illustrate that the
+; is not strictly necessary; it just helps illustrate that the
 ; first LinkValue wraps a message stream, and the second wraps
 ; the message itself.
 (set-input

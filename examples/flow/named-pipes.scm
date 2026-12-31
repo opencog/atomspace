@@ -51,7 +51,7 @@
 ; Atom (the PredicateNode).  Setting the value would normally just
 ; dereference the random number generator; to keep it flowing, it needs
 ; to be converted to a stream, with the LinkSignatureLink.  Its clearly
-; much more verbose tthan simply using the PipeLink.
+; much more verbose than simply using the PipeLink.
 
 ; To get samples from the stream, ValueOfLink is used:
 
@@ -62,13 +62,13 @@
 
 ; -----------
 ; A much more complex example.
-; The ability to process streams of words is desriable. Thus, this demo
+; The ability to process streams of words is desirable. Thus, this demo
 ; shows how this can be done. It is a bit painfully over-wrought, as
 ; juggling such streams is not an entirely easy matter.
 ;
-; Start by declaring a static data source.  Dynamic data sources ae
+; Start by declaring a static data source.  Dynamic data sources are
 ; possible, by using one of the sensory nodes to read from a file or
-; some social media feed; but this is outside the scop of this demo.
+; some social media feed; but this is outside the scope of this demo.
 ;
 ; Just to make it a little bit interesting, the collection of strings
 ; are obtained as the output of a LinkSignature. It is used to convert

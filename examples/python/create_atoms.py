@@ -37,7 +37,7 @@ A.get_value(key)
 B.get_value(key)
 C.get_value(key)
 
-# Weights convert to ptyhon lists:
+# Weights convert to python lists:
 print("ello, there:", list(C.get_value(key)))
 
 # Add three InheritanceLinks, asserting that apples are berries
@@ -55,7 +55,7 @@ is_red = EdgeLink(PredicateNode("often colored"), ListLink(A, ConceptNode("red")
 # But only half the time:
 is_red.set_value(key, FloatValue(0.5))
 
-# Although set_value() works, it is a proceedural call, and should
+# Although set_value() works, it is a procedural call, and should
 # only be used under duress. The correct Atomse fashion is to create
 # a graph, that, when executed, sets the weight.
 #

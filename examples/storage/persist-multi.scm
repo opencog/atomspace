@@ -31,7 +31,7 @@
 (use-modules (opencog persist-cog))
 
 ; For postgres, use the test database credentials. These are the
-; credentials thatthe unit tests use. Next time the unit tests run,
+; credentials that the unit tests use. Next time the unit tests run,
 ; they will wipe out this data, and so you should probably create
 ; and use your own private login.
 (define psn (PostgresStorageNode "postgres://opencog_tester:cheese@localhost/opencog_test"))

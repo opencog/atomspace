@@ -118,10 +118,10 @@
 ; basics: database login, logout and atom loading and storage. The
 ; RocksDB node requires zero configuration to run, and thus is very easy.
 ;
-; This demo can also run, almost unchanged, with the Posgres backend,
+; This demo can also run, almost unchanged, with the Postgres backend,
 ; or the CogServer backend.
 ;
-; The Postrges node is considerably more difficult: It assumes that
+; The Postgres node is considerably more difficult: It assumes that
 ; PostgreSQL has been configured to run with the AtomSpace.
 ; Unfortunately, this can be quite challenging. Sorry!
 ; The instructions are here

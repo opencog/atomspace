@@ -2,12 +2,12 @@
 ; table.scm -- Formulas applied to Values from a CSV/TSV table.
 ;
 ; This is similar to the `flows.scm` demo, except that the values
-; are feteched from a conventional DSV (delimiter-separated-value)
+; are fetched from a conventional DSV (delimiter-separated-value)
 ; table. The demo is in two parts. The first part reads the table,
 ; (a one-liner) and explores how it is represented in the AtomSpace.
 ; The second part applies some formulas to the table columns.
 ;
-; The second part of the demo is intereasting, because it shows how
+; The second part of the demo is interesting, because it shows how
 ; functions, written in Atomese, can be applied to tables, and how
 ; a "utility function" or a "scoring function" can be written.
 ; Utility functions are commonly used in machine learning, they

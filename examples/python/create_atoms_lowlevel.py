@@ -48,7 +48,7 @@ a.add_link(inh_type, [A, B])
 a.add_link(inh_type, [B, C])
 a.add_link(inh_type, [A, C])
 
-# A verbose way of writing M = MeetLink(VariableNode('x"))
+# A verbose way of writing M = MeetLink(VariableNode("x"))
 V = a.add_node(types.VariableNode, "x")
 M = a.add_link(types.MeetLink, [V])
 

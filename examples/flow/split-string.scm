@@ -2,7 +2,7 @@
 ; split-string.scm -- Splitting strings into parts.
 ;
 ; The SplitLink can be used to break strings into parts. This demo
-; shows a variety of different styles that can be used to acheive various
+; shows a variety of different styles that can be used to achieve various
 ; effects.
 ;
 (use-modules (opencog))
@@ -32,7 +32,7 @@
 (Trigger (Paste (Split (Name "string source")) (Item " #")))
 
 ; It is often convenient to have a list of scalars, rather than a
-; vector. The TransposeColumnLink can be used to acheive this.
+; vector. The TransposeColumnLink can be used to achieve this.
 (Trigger (TransposeColumn (Split (Name "string source"))))
 
 ; Doing it twice turns it back into a vector:
@@ -92,7 +92,7 @@
 (Trigger (Split (Name "string source")))
 
 ; The SplitLink is a type of CollectionOfLink, and thus can be used to
-; sepcify an output type. If the default ListValue output is not wanted,
+; specify an output type. If the default ListValue output is not wanted,
 ; a different type can be specified:
 (Trigger (Split (Type 'ListLink) (Name "string source")))
 

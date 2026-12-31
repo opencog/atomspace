@@ -42,10 +42,10 @@ happens, and how the system reacts.
 
 These are written in Scheme; they can be "easily" translated to Python
 by re-arranging parenthesis. Nothing here is special or specific to
-scheme or python.  The deoms would look the same in c++ or Haskell. This
+scheme or python.  The demos would look the same in c++ or Haskell. This
 is because they are deoming [Atomese](https://wiki.opencog.org/w/Atomese),
-which has the same form no mater what the wrapper language (python, scheme,
-...) The "Introcution" further below provides a HOWTO get started.
+which has the same form no matter what the wrapper language (python, scheme,
+...) The "Introduction" further below provides a HOWTO get started.
 
 * [`basic.scm`](basic.scm)                   -- How to start the guile shell.
 * [`knowledge.scm`](knowledge.scm)           -- Representing knowledge.
@@ -78,7 +78,7 @@ biologically-inspired idea of "membrane computing".
 Advanced Demos
 --------------
 A hodge-podge of more abstruse demos. These roughly correspond to
-conventional ideas from "(operating) system programmming", such as
+conventional ideas from "(operating) system programming", such as
 threading, locking, fore-gin-function calls. exceptions, logging,
 tail-recursive calls, etc. These ideas are all expressed in Atomese,
 and appear to be necessary to master, in order to build complex systems.
@@ -208,7 +208,7 @@ List of the various modules
 ---------------------------
 Several modules are provided by the AtomSpace. The main module is just
 called `opencog`.  The logger module is here, as a historical artifact.
-The test-runner is used by the unit tess. The python module allows
+The test-runner is used by the unit tests. The python module allows
 python code to be called from scheme.
 ```
 (use-modules (opencog))
@@ -245,7 +245,7 @@ into action for when they are next needed:
 ```
 
 The modules below are obsolete; they are no longer maintained. They
-have served thier purpose as research projects, but are now bit-rotted
+have served their purpose as research projects, but are now bit-rotted
 and won't compile.
 ```
 (use-modules (opencog attention))

@@ -23,7 +23,7 @@ wiki.
                   contents that match a given subgraph or pattern.
 
 * storage       - Moving Atoms and AtomSpaces between disk and memory
-                  (i.e. RAM), or between network nodes ("Districuted
+                  (i.e. RAM), or between network nodes ("Distributed
                   AtomSpace")
 
 * python        - Python usage examples.

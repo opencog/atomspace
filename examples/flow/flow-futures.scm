@@ -12,7 +12,7 @@
 ; This is a fairly complex demo, as it attempts to be more realistic.
 ;
 ; As before, the core function is provided by the FormulaStream, which
-; which wraps an arithmetic expression so that it behaves like a future.
+; wraps an arithmetic expression so that it behaves like a future.
 ; See https://en.wikipedia.org/wiki/Futures_and_promises for the general
 ; idea.
 
