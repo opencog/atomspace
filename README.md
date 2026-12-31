@@ -82,7 +82,7 @@ listed below.  Things are things that no one else does:
   It resembles the
   [intermediate representation](https://en.wikipedia.org/wiki/Intermediate_representation)
   commonly found in compilers, except that, here, its explicitly exposed
-  to the user as a storable, queriable, manipulable, executable graph.
+  to the user as a storable, queryable, manipulable, executable graph.
 * **Graphs are typed**
   ([TypeNode](https://wiki.opencog.org/w/TypeNode) and
   [type constructors](https://wiki.opencog.org/w/Type_constructor).)
@@ -149,7 +149,7 @@ listed below.  Things are things that no one else does:
   storing frames, it is possible to revert to earlier graph state. It is
   possible to compare different branches and to explore different
   rewrite histories starting from the same base graph.  Different
-  branches may be merged, forming a set-union of thier contents. This
+  branches may be merged, forming a set-union of their contents. This
   is useful for inference and learning algos, which explore long chains
   of large, complex graph rewrites.
 
@@ -184,11 +184,11 @@ So, a few things it is not.
   of "data" is structured data, then you will be confused by the AtomSpace.
 
 * **It's not a vertex+edge store**. (Almost?) all graph databases
-  decompose graphs into lists of vertexes and edges. This is just fine,
+  decompose graphs into lists of vertices and edges. This is just fine,
   if you don't use complex algorithms. The problem with this storage
   format is locality: graph traversal becomes a game of repeatedly
   looking up a specific vertex and then, a specific edge, each located
-  in a large table of vertexes and edges. This is non-local; it
+  in a large table of vertices and edges. This is non-local; it
   requires large indexes on those tables (requires a lot of RAM),
   and the lookups are CPU consuming. Graph traversal can be a
   bottleneck. The AtomSpace [avoids much of this overhead by using
@@ -196,7 +196,7 @@ So, a few things it is not.
   This enables more effective and simpler
   traversal algorithms, which in turn allows more sophisticated
   search features to be implemented.  If your mental model of
-  graph data is lists of vertexes and edges, then you will be confused
+  graph data is lists of vertices and edges, then you will be confused
   by the AtomSpace.
 
 
@@ -270,7 +270,7 @@ A short list of some related concepts:
   mechanical, electrical, electronic, hydraulic, thermal, control,
   electric power and process-oriented systems. The descriptions are
   static, object-oriented, file-based, and meant to be written by
-  humans. That is, the models are atomated, but not the creation and
+  humans. That is, the models are automated, but not the creation and
   management of them. Not suitable for general graph structures.
 
 * The concept of graph programming.
@@ -490,7 +490,7 @@ can flow indefinitely.
 
 That is to say, Atomese programs are neither procedural nor functional;
 they are flow-oriented or process-oriented. Atomese programs specify
-processs networks.
+process networks.
 
 ### More info
 The primary documentation for the atomspace and Atomese is here:
@@ -647,16 +647,16 @@ Current work is split between two locations: the "sheaf" subdirectory
 in this repo, and the [generate](https://github.com/opencog/generate)
 repo.
 
-Obsolesence
+Obsolescence
 ===========
-The AtomSpace gets ongoing maintance. This includes marking certain
+The AtomSpace gets ongoing maintenance. This includes marking certain
 things as being obsolete, and then removing them. Here's a list of
 things that are gone:
 * OCaml bindings. The OCaml static type systems appears to be
   fundamentally incompatible with the OpenCog dynamic type system.
   There seems to be no point in trying to reconcile them. The
   OCaml binds wer removed in Octoboer 2025.
-* Haskell bindings. Its been ten years since thier creation. No one
+* Haskell bindings. Its been ten years since their creation. No one
   used them. They are gone.
 
 On the way out:
@@ -809,7 +809,7 @@ language of communication. Atomese attempts to capture the most basic,
 porimitve form of agency and being-ness (Heidegger's "Dasein") possible.
 
 In practice, Atomese is bootstrapped from scheme or python (or both).
-The boostraps are stored in flat files. Such Atomese is "pure" when
+The bootstraps are stored in flat files. Such Atomese is "pure" when
 that python/scheme does absolutely nothing at all, except to represent
 the Atoms as string text. To merely make sure that parenthesis balance.
 
