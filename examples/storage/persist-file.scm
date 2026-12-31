@@ -33,6 +33,11 @@
 
 ; Switch over to the data space, and place some atoms into it.
 (cog-set-atomspace! data-as)
+
+; Attach a Value to the Concept.  The pure-Atomese form
+; (SetValue ... (FloatValue ...)) is not legal, because a FloatValue
+; is a Value, and only Atoms may appear inside a link.  So this one
+; line uses cog-set-value! instead.
 (cog-set-value! (Concept "asdf") (Predicate "my key") (FloatValue 0.42 0.24))
 (List (Concept "cat") (Concept "dog"))
 
@@ -40,20 +45,20 @@
 (cog-prt-atomspace)
 
 ; Switch over to the storage space, and write the entire contents of
-; the data space to a file.
+; the data space to a file.  The file is opened in append mode, so
+; erase any previous contents first; otherwise, the dumps of previous
+; runs would pile up in the file, and would be read back in below.
+; A SetValue with two arguments sets a VoidValue, which is what the
+; *-open-* and *-erase-* messages expect.
 (cog-set-atomspace! storage-as)
 (define wfsn (FileStorageNode "/tmp/x.scm"))
-(cog-set-value! wfsn (*-open-*))
+(Trigger (SetValue wfsn (*-open-*)))
+(Trigger (SetValue wfsn (*-erase-*)))
 
-; The file is opened in append mode, so erase any previous contents
-; first.  Otherwise, the dumps of previous runs would pile up in the
-; file, and would be read back in below.
-(cog-set-value! wfsn (*-erase-*) (VoidValue))
-
-; Store the data space.  The argument to *-store-atomspace-* is the
-; AtomSpace to be stored.
-(cog-set-value! wfsn (*-store-atomspace-*) data-as)
-(cog-set-value! wfsn (*-close-*))
+; Store the data space.  The AtomSpace to be stored is the third
+; argument of the SetValue.
+(Trigger (SetValue wfsn (*-store-atomspace-*) data-as))
+(Trigger (SetValue wfsn (*-close-*)))
 
 ; Erase the data space.
 (cog-set-atomspace! data-as)
@@ -65,16 +70,16 @@
 ; Load the data space back from the file, again using the storage space.
 (cog-set-atomspace! storage-as)
 (define rfsn (FileStorageNode "/tmp/x.scm"))
-(cog-set-value! rfsn (*-open-*))
-(cog-set-value! rfsn (*-load-atomspace-*) data-as)
-(cog-set-value! rfsn (*-close-*))
+(Trigger (SetValue rfsn (*-open-*)))
+(Trigger (SetValue rfsn (*-load-atomspace-*) data-as))
+(Trigger (SetValue rfsn (*-close-*)))
 
 ; Verify that everything loaded, back in the data space.
 (cog-set-atomspace! data-as)
 (cog-prt-atomspace)
 
 ; Verify that the Value on the Concept was restored as well.
-(cog-value (Concept "asdf") (Predicate "my key"))
+(Trigger (ValueOf (Concept "asdf") (Predicate "my key")))
 
 ; --------------------------
 ; That's all for now.
