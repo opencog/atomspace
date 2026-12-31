@@ -176,11 +176,9 @@
 		;; ... then adjust the probability...
 		(ExecutionOutput
 			(GroundedSchema "scm: accum-probability")
-			(List
-				next-state
-				state-trans
-				curr-state
-			)
+			next-state
+			state-trans
+			curr-state
 		)
 	)
 )
@@ -239,7 +237,7 @@
 		;; Find the state vector...
 		(List chain-state (Variable "$state"))
 		;; Delete the state vector.
-		(Delete
+		(DeleteRecursive
 			(List chain-state (Variable "$state"))
 		)
 	)
@@ -295,7 +293,7 @@
 			chain-from
 			(Variable "$state")
 		)
-		(List
+		(True
 			;; Copy it to the copy-to state vector.
 			;; We need to use an execution-output link to copy
 			;; the tv values from one to the other.
@@ -307,7 +305,7 @@
 				)
 			)
 			;; Delete the copy-from state vector
-			(Delete
+			(DeleteRecursive
 				(List chain-from (Variable "$state"))
 			)
 		)
