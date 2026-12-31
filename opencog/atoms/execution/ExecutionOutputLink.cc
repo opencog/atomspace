@@ -63,11 +63,6 @@ ExecutionOutputLink::ExecutionOutputLink(HandleSeq&& oset, Type t)
 		throw SyntaxException(TRACE_INFO,
 		                      "Not an ExecutionOutputLink!");
 
-	if (2 != size())
-		throw SyntaxException(TRACE_INFO,
-		       "ExecutionOutputLink must have schema and args! Got arity=%d",
-		        size());
-
 	check_schema(_outgoing[0]);
 	cache_reduction();
 }
@@ -92,9 +87,15 @@ void ExecutionOutputLink::cache_reduction(void)
 	ScopeLinkPtr slp(ScopeLinkCast(schema));
 	Handle body(slp->get_body());
 	Variables vars(slp->get_variables());
+
 	const Handle& args(_outgoing[1]);
-	const HandleSeq& oset(LIST_LINK == args->get_type() ?
-		args->getOutgoingSet() : HandleSeq{args});
+	HandleSeq argl;
+	const HandleSeq& oset(
+		2 == size() ?
+			(LIST_LINK == args->get_type() ?
+				args->getOutgoingSet() : HandleSeq{args}) :
+			({ argl.assign(_outgoing.begin()+1, _outgoing.end());
+			argl; }));
 
 	// The substitution is range-checked: with fewer arguments than
 	// variables it throws. The generic path throws the same way at
@@ -222,6 +223,14 @@ ValuePtr ExecutionOutputLink::execute_once(AtomSpace* as, AtomSpace* scratch, bo
 {
 	Handle sn(_outgoing[0]);
 	Handle args(_outgoing[1]);
+	// Flat form: (ExOut schema arg1 arg2 ...).  Collect the trailing
+	// arguments into a ListLink so the schema sees the same argument
+	// list it would for the canonical (ExOut schema (List ...)).
+	if (size() > 2)
+	{
+		HandleSeq oset(_outgoing.begin()+1, _outgoing.end());
+		args = createLink(std::move(oset), LIST_LINK);
+	}
 	if (sn->is_type(GROUNDED_PROCEDURE_NODE))
 	{
 		GroundedProcedureNodePtr gsn = GroundedProcedureNodeCast(sn);
