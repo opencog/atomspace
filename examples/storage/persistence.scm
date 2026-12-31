@@ -125,7 +125,7 @@
 ; PostgreSQL has been configured to run with the AtomSpace.
 ; Unfortunately, this can be quite challenging. Sorry!
 ; The instructions are here
-:   https://github.com/opencog/atomspace-pgres/blob/master/opencog/persist/sql/README.md
+;   https://github.com/opencog/atomspace-pgres/blob/master/opencog/persist/sql/README.md
 ; Please make sure that the unit tests pass: if you misconfigured
 ; the database, the unit tests will fail! Caveat Emptor!
 ;

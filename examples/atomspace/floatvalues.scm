@@ -42,8 +42,9 @@
 (cog-value-ref tv 1)
 
 ; Help for these functions can be viewed at the guile command line:
-,d cog-value->list
-,d cog-value-ref
+; these REPL commands work only at the prompt, not inside a script:
+;    ,d cog-value->list
+;    ,d cog-value-ref
 
 ; FloatValues can be attached to atoms. The attachment point is
 ; indicated with a key.

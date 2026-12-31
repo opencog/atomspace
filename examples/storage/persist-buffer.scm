@@ -45,7 +45,7 @@
 	(lambda (N)
 		(cog-set-value! (Concept "foo") (Predicate "bar") (FloatValue 1 2 N))
 		(cog-set-value! (WriteBufferProxy "write buffer") (*-store-value-*)
-			(Concept "foo") (Predicate "bar"))))
+			(Concept "foo") (Predicate "bar")))
 	(iota 10))
 
 ; The buffer will drain itself, eventually. The drain can be forced with
