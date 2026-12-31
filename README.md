@@ -770,24 +770,60 @@ After building, you MUST install the atomspace.
 
 Writing Atomese
 ===============
-Atomese -- that is -- all of the different Atom types, can be thought
-of as the primary API to the AtomSpace.  Atoms can, of course, be
-created and manipulated with Atomese; but, in practice, programmers
-will work with either Scheme (guile), Python, C++, OCaml or Haskell.
+The AtomSpace implements the Atomese programming language. It is quite
+unlike other programming languages, in several respects. Atomese was
+designed to be "agentic" at a very low level, from the bottom up.
+In practice, this means that the instructions to store Atomese or to
+move it across the network are written in Atomese itself. The Atomese
+programs are not kept in flat files, they live in the AtomSpace. They
+can travel to anywhere there is an AtomSpace, including reachable
+servers on the network. No external tool calls are needed to do this:
+all tools are Atoms themselves. One could say that Atomese is nothing
+but tool calls, and the tools allow themselves to be saved, copied and
+communicated.
 
-The simplest, most complete and extensive interface to Atoms and the
-Atomspace is via scheme, and specifically, the GNU Guile scheme
-implementation.  An extensive set of examples can be found in the
-[`/examples/atomspace`](/examples/atomspace) and the
-[`/examples/pattern-matcher`](/examples/pattern-matcher) directories.
+The other way that Atomese differs from other programming languages is
+that it attempts to be pipeline-oriented or flow-oriented: a process
+description language. Imagine a network of pipes carrying fluids, or
+a network of electronics components carrying electrical currents.
+Atomese Atoms can be thought of as the pipes, or the wires; they are
+designed to process data flows, to manipulate and transform the shape
+of that data, to move it and carry it from one place to another. The
+trick is, of course: the data is itself just Atomese. This is why
+Atomese can flow from place to place, transforming and rewriting along
+the way.
 
-Python is more familiar than scheme to most programmers, and it offers
-another way of interfacing to the atomspace. Unfortunately, it is not
-as easy and simple to use as scheme; it also has various technical issues.
-Thus, it is significantly less-used than scheme in the OpenCog project.
-None-the-less, it remains vital for various applications. See the
-[`/examples/python`](/examples/python) directory for how to use python
-with the AtomSpace.
+Both of these aspects remain experimental. In some sense, the problem
+of agency and of flowing is already solved by present-day LLM agents:
+just ask them to copy data from here to there, to write some programs
+that do things, take over system management, communicate with one-another
+and spread over the network, as far as allowed. The Atomese language is
+an experimental exploration of these abilities, at the smallest or
+lowest level possible. Atomese Atoms are meant to be the most basic,
+simplest building blocks for describing and working with networks.
+The shape of networks can be described; the mutation of networks can
+be described; networks can move, from here to to there. Networks can
+perceive other networks, create models of other networks, and of self,
+and communicate with other networks, using networks (Atomese) as the
+language of communication. Atomese attempts to capture the most basic,
+porimitve form of agency and being-ness (Heidegger's "Dasein") possible.
+
+In practice, Atomese is bootstrapped from scheme or python (or both).
+The boostraps are stored in flat files. Such Atomese is "pure" when
+that python/scheme does absolutely nothing at all, except to represent
+the Atoms as string text. To merely make sure that parenthesis balance.
+
+This goal is largely met, but incompletely; the examples and tutorials
+are still rife with scheme and python idioms. This is especially the
+case in the oldest demos and examples; they are being modernized.
+
+An extensive set of examples can be found in the
+[`/examples/`](/examples/) directory. Notable places to look are:
+* [`/examples/atomspace`](/examples/atomspace) for intro basics;
+* [`/examples/query`](/examples/query) the query language;
+* [`/examples/flow`](/examples/flow) the pipeline flow language;
+* [`/examples/storage`](/examples/storage) the disk/network language.
+
 
 TODO - Notes - Open Projects
 ============================
