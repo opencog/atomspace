@@ -450,17 +450,19 @@ bool PythonEval::check_for_error()
 
     // Let the shell know what is going on. Publish the state under
     // _poll_mtx, so poll_result() sees it as a unit. The result stays
-    // empty here: eval_expr_line() publishes the error string once,
-    // when the evaluation has really finished.
+    // empty, and no completion is signalled here: eval_expr_line()
+    // publishes the error string and signals completion once the
+    // evaluation has really finished. Signalling completion here would
+    // let poll_result() return an empty result before the error string
+    // is published, and the shell could then report the error via its
+    // error channel and deliver the result afterwards: twice.
     {
         std::lock_guard<std::mutex> lck(_poll_mtx);
         _caught_error = true;
         _error_string = error_string;
         _pending_input = false;
         _result = "";
-        _eval_done = true;
     }
-    _wait_done.notify_all();
     throw SilentException();
 }
 

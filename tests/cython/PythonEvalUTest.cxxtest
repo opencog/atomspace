@@ -344,4 +344,59 @@ public:
 
         logger().debug("[PythonEvalUTest] testParenCountDoesNotLeakThroughPool() DONE");
     }
+
+    // Expression statements should echo their value, the way a Python
+    // REPL does. Statements and compound blocks still run as code, and
+    // a runtime error must not cause the expression to be re-run.
+    void testExpressionEcho()
+    {
+        logger().debug("[PythonEvalUTest] testExpressionEcho()");
+
+        global_python_initialize();
+
+        // A previous test's Py_Finalize cycles can leave a stray
+        // AttributeError pending on this thread (the cython module's
+        // missing __pyx_capi__, on Python 3.14). Clear it, so this
+        // test isolates its own behavior. Catalogued separately.
+        PyGILState_STATE gstate = PyGILState_Ensure();
+        PyErr_Clear();
+        PyGILState_Release(gstate);
+
+        AtomSpacePtr as = createAtomSpace();
+        PythonEval* pyev = PythonEval::get_python_evaluator(as);
+
+        pyev->clear_pending();
+
+        std::string r = pyev->eval("2+2\n");
+        TSM_ASSERT("expression result should echo",
+                   r.find("4") != std::string::npos);
+
+        r = pyev->eval("print('printed')\n");
+        TSM_ASSERT("print output still shown",
+                   r.find("printed") != std::string::npos);
+
+        pyev->eval("x = 42\n");
+        r = pyev->eval("x\n");
+        TSM_ASSERT("variable reference should echo",
+                   r.find("42") != std::string::npos);
+
+        // Compound multi-line statements still work, and their calls echo.
+        pyev->eval("def dbl(n):\n    return n * 2\n");
+        r = pyev->eval("dbl(21)\n");
+        TSM_ASSERT("function call should echo",
+                   r.find("42") != std::string::npos);
+
+        // A runtime error must not re-run the expression: the side
+        // effect happens exactly once.
+        pyev->eval("hits = []\n"
+                   "def side_effect():\n"
+                   "    hits.append(1)\n"
+                   "    return 1/0\n");
+        pyev->eval("side_effect()\n");
+        pyev->clear_pending();
+        r = pyev->eval("len(hits)\n");
+        TS_ASSERT_EQUALS(r, "1\n");
+
+        logger().debug("[PythonEvalUTest] testExpressionEcho() DONE");
+    }
 };

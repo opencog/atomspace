@@ -213,21 +213,26 @@ ValuePtr PythonEval::apply_v(AtomSpace* as,
  */
 std::string PythonEval::execute_string(const char* command)
 {
-    // We use Py_file_input here, instead of Py_single_input, because
-    // Py_single_input spews errors on blank lines.  However, the
-    // flip-side is that simple expressions, such as 2+2, generate no
-    // output at all when Py_file_input is used; they do generate output
-    // when Py_single_input is used.
-    //
-    // In either case, the pyResult does not have any string
-    // representation; using PyObject_Str(pyResult) and then
-    // PyString_AsString to print it gives "None" in all situations.
-    // Because of this, I don't know how to write a valid command
-    // interpreter for the python shell ...
+    // Try the block as a single expression first, so that expression
+    // statements such as 2+2 echo their value, the way a Python REPL
+    // does.  If the block is not a single expression - an assignment,
+    // a compound statement, ... - compiling it in expression mode
+    // fails with a SyntaxError, and the block is run as code instead.
+    // Py_single_input is not used: it spews errors on blank lines.
+    // Runtime errors (1/0, NameError, ...) are deliberately not
+    // caught here: falling back would re-run the expression and
+    // repeat its side effects.
     PyObject* pyRootDictionary = PyModule_GetDict(_pyRootModule);
     PyObject* pyResult = PyRun_StringFlags(command,
-            Py_file_input, pyRootDictionary, pyRootDictionary,
+            Py_eval_input, pyRootDictionary, pyRootDictionary,
             nullptr);
+    if (nullptr == pyResult and PyErr_ExceptionMatches(PyExc_SyntaxError))
+    {
+        PyErr_Clear();
+        pyResult = PyRun_StringFlags(command,
+                Py_file_input, pyRootDictionary, pyRootDictionary,
+                nullptr);
+    }
 
     // Check for error before collecting the result.
     check_for_error();
@@ -367,6 +372,20 @@ void PythonEval::eval_expr_line(const std::string& partial_expr)
     // and we must wait for more input, i.e. more input is pending.
     if (0 < part_size and part.find_last_of(":\\") + 1 == part_size)
         goto wait_for_more;
+
+    // The trailing empty line of eval_expr() flushes whatever has been
+    // accumulated. If nothing was accumulated and this line adds
+    // nothing, there is nothing to evaluate; do not clobber the pending
+    // result with its "None".
+    if (part.empty() and _input_line.empty())
+    {
+        {
+            std::lock_guard<std::mutex> lck(_poll_mtx);
+            _eval_done = true;
+        }
+        _wait_done.notify_all();
+        return;
+    }
 
     _input_line += part;
     _input_line += '\n';  // we stripped this off, above
