@@ -35,28 +35,27 @@ but also to move themselves around the network. Atomese Atoms
 speaking, its "tools all the way down". Agents communicate by sending
 each other tools.
 
-The second core idea is of process flow or pipeline flow:
+The second core idea is of process flow or pipeline flow: Atomese is
+a process description language. Imagine a network of pipes carrying
+water, or perhaps a network of electronics components conducting
+electrical currents.  Atomese Atoms describe process flows. But they
+also implement the processing: the description is active, and can run
+the moment it is written and connected up. The recursive trick is (of
+course!) that the data flowing in these pipelines are Atoms (and Values)
+themselves! Atoms are both "pipes" and "water", they play both roles.
 
-xxxxxxxxx
+The AtomSpace has old historical roots. It has been used in many
+commercial and production settings, and is "stable" in this sense.
+However, the idea that all tools are agents, all agents are tools,
+all messages are agents, and everything flows remains a topic of
+experimentation and exploration. Stable parts include the KR language
+itself, the query language, graph rewriting, and the agents for
+storing to disk and communicating over the network. Experiments
+continue with how to best perform process flows and transform arbitrary
+data: how to make Values fast, efficient, compact. How to implemnt
+sensory agents and agents capable of action: sensori-motor, in the
+abstract.
 
-The other way that Atomese differs from other programming languages is
-that it attempts to be pipeline-oriented or flow-oriented: a process
-description language. Imagine a network of pipes carrying fluids, or
-a network of electronics components carrying electrical currents.
-Atomese Atoms can be thought of as the pipes, or the wires; they are
-designed to process data flows, to manipulate and transform the shape
-of that data, to move it and carry it from one place to another. The
-trick is, of course: the data is itself just Atomese. This is why
-Atomese can flow from place to place, transforming and rewriting along
-the way.
-
-Both of these aspects remain experimental. In some sense, the problem
-of agency and of flowing is already solved by present-day LLM agents:
-just ask them to copy data from here to there, to write some programs
-that do things, take over system management, communicate with one-another
-and spread over the network, as far as allowed. The Atomese language is
-an experimental exploration of these abilities, at the smallest or
-lowest level possible.
 
 xxxxxxxxxxxxxxxx
 
