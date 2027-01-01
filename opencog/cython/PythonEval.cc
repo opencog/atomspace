@@ -343,6 +343,14 @@ std::string PythonEval::exec_wrap_stdout(const std::string& expr)
         if (nullptr != sysmod) Py_DECREF(sysmod);
     });
 
+    // Record this thread as the one running python for this evaluator,
+    // so interrupt() can aim the KeyboardInterrupt at it. Clear any
+    // stale async interrupt first, so that a Ctrl-C landing after the
+    // previous evaluation finished cannot poison this one.
+    _py_thread_id.store(PyThread_get_thread_ident());
+    PyThreadState_SetAsyncExc(_py_thread_id.load(), nullptr);
+    scope_exit clear_py_thread([&](void) { _py_thread_id.store(0); });
+
     std::string res;
     try {
         res = execute_script(expr);
@@ -517,18 +525,48 @@ std::string PythonEval::poll_result()
 
 void PythonEval::interrupt(void)
 {
-    // What we want to do here is to somehow interrupt or throw an
-    // exception to the code that is running in the PyRun(), up above,
-    // in the execute_string() method. That is, we want to make it
-    // stop whatever infinite loop the user told it to run, and just
-    // return to the C code (possibly spewing exceptions, etc.)
-    // However, I cannot figure out how to implement this ...
+    // Stop whatever is running in the PyRun(), up above, in the
+    // execute_string() method: the user asked for it to stop (Ctrl-C),
+    // and we do that the way a terminal Ctrl-C stops a Python REPL.
+    // CPython checks for an asynchronous exception at its next eval
+    // breaker, raises it in the frame that is running, and the frame
+    // unwinds with a KeyboardInterrupt, which the error path then
+    // reports to the user as usual.
+    //
+    // The interrupt is aimed at the thread that is running this
+    // evaluator's python: that thread records its thread id while it
+    // runs (in exec_wrap_stdout), and PyThreadState_SetAsyncExc()
+    // raises the exception in that thread's state alone, so concurrent
+    // evaluations on other threads are not disturbed.
+    //
+    // Note that the interrupt lands at the next eval breaker: a busy
+    // loop stops immediately, while a loop that is sleeping stops when
+    // the sleep returns.
+    unsigned long tid = _py_thread_id.load();
+    if (0 == tid)
     {
-        std::lock_guard<std::mutex> lck(_poll_mtx);
-        _result += "PythonEval: interrupt not implemented!\n";
+        // No python of this evaluator is running; there is nothing to
+        // interrupt. The shell still shows its abort prompt and resets
+        // its own state.
+        logger().debug("[PythonEval] interrupt requested, but nothing is running");
+        return;
     }
 
-    logger().warn("[PythonEval] interrupt not implemented!\n");
+    // PyThreadState_SetAsyncExc() must be called with the GIL held, and
+    // it takes ownership of the exception reference, so pass a new one.
+    GILGuard gil;
+    Py_INCREF(PyExc_KeyboardInterrupt);
+    int n = PyThreadState_SetAsyncExc(tid, PyExc_KeyboardInterrupt);
+    if (0 == n)
+    {
+        // The thread went away between recording its id and here;
+        // nothing to interrupt. Harmless race.
+        logger().debug("[PythonEval] interrupt target thread %lu is gone", tid);
+    }
+    else
+    {
+        logger().debug("[PythonEval] interrupt aimed at python thread %lu", tid);
+    }
 }
 
 extern "C" {

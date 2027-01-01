@@ -1,6 +1,8 @@
 #include <string>
 #include <cstdio>
 #include <thread>
+#include <future>
+#include <chrono>
 
 #include <opencog/atomspace/AtomSpace.h>
 #include <opencog/cython/PythonEval.h>
@@ -398,5 +400,65 @@ public:
         TS_ASSERT_EQUALS(r, "1\n");
 
         logger().debug("[PythonEvalUTest] testExpressionEcho() DONE");
+    }
+
+    // Ctrl-C must stop an infinite loop running in the evaluator, the
+    // way it does in a Python REPL. The loop runs on a separate thread
+    // (like the shell's eval thread); the interrupt is aimed at it
+    // from another thread.
+    void testInterruptStopsInfiniteLoop()
+    {
+        logger().debug("[PythonEvalUTest] testInterruptStopsInfiniteLoop()");
+
+        global_python_initialize();
+
+        // Construct the evaluator directly, not through the pool: if
+        // the interrupt fails, the worker thread is detached and keeps
+        // running, and a pooled evaluator could be handed to a later
+        // test while still in use. Leaked deliberately: the worker may
+        // outlive the test, and freeing it then would be a
+        // use-after-free.
+        AtomSpacePtr as = createAtomSpace();
+        PythonEval* pyev = new PythonEval();
+        pyev->set_atomspace(as);
+        pyev->clear_pending();
+
+        // Run an infinite loop on a separate thread, like the shell's
+        // eval thread does. A sleep loop, so that a failing interrupt
+        // does not burn a CPU core for the rest of the suite.
+        std::promise<bool> done_p;
+        std::future<bool> done_f = done_p.get_future();
+        std::thread worker([pyev, &done_p]() {
+            pyev->eval_expr("import time\nwhile True:\n    time.sleep(0.05)\n");
+            done_p.set_value(true);
+        });
+
+        // Let the loop start and run for a bit.
+        std::this_thread::sleep_for(std::chrono::milliseconds(300));
+
+        // Ctrl-C from another thread: must stop the loop.
+        pyev->interrupt();
+
+        // The evaluation must end promptly...
+        if (std::future_status::timeout ==
+            done_f.wait_for(std::chrono::seconds(10)))
+        {
+            worker.detach();
+            TS_FAIL("interrupt did not stop the infinite loop");
+            return;
+        }
+        worker.join();
+
+        // ...and report a KeyboardInterrupt, as a REPL does.
+        std::string result = pyev->poll_result();
+        TSM_ASSERT("KeyboardInterrupt must be reported",
+                   result.find("KeyboardInterrupt") != std::string::npos);
+
+        // The evaluator must still work afterwards.
+        std::string after = pyev->eval("2+2");
+        TSM_ASSERT("evaluator must still work after an interrupt",
+                   after.find("4") != std::string::npos);
+
+        logger().debug("[PythonEvalUTest] testInterruptStopsInfiniteLoop() DONE");
     }
 };

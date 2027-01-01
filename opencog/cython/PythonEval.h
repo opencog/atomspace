@@ -40,6 +40,8 @@
 
 #include "PyIncludeWrapper.h"
 
+#include <atomic>
+
 #include <opencog/atoms/base/Handle.h>
 #include <opencog/atomspace/AtomSpace.h>
 #include <opencog/eval/GenericEval.h>
@@ -76,6 +78,12 @@ class PythonEval : public GenericEval
         std::mutex _poll_mtx;
         std::mutex _eval_mutex;
         std::condition_variable _wait_done;
+
+        // The OS thread id of the thread running this evaluator's python,
+        // recorded while python runs, so interrupt() can aim the
+        // KeyboardInterrupt at that thread alone. 0 when no python of
+        // this evaluator is running.
+        std::atomic<unsigned long> _py_thread_id{0};
 
         PyObject* _pyRootModule;
 
