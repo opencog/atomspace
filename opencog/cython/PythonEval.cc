@@ -333,6 +333,9 @@ void PythonEval::eval_expr_line(const std::string& partial_expr)
     std::string part = partial_expr.substr(0,
                      partial_expr.find_last_not_of(" \t\n\r") + 1);
 
+    // Declared here, before the gotos below jump over it.
+    std::string res;
+
     size_t cmnt = part.find('#');
     if (std::string::npos != cmnt)
         part = part.substr(0, cmnt);
@@ -370,28 +373,37 @@ void PythonEval::eval_expr_line(const std::string& partial_expr)
     logger().debug("[PythonEval] eval_expr length=%zu:\n%s",
                   _input_line.length(), _input_line.c_str());
 
-    _result = exec_wrap_stdout(_input_line);
+    res = exec_wrap_stdout(_input_line);
 
     _input_line = "";
     _paren_count = 0;
-    _pending_input = false;
-    logger().debug("[PythonEval] eval_expr result length=%zu:\n%s",
-                  _result.length(), _result.c_str());
 
-    _eval_done = true;
+    // Publish the result under _poll_mtx, so poll_result() reads it
+    // as a unit and cannot see a stale or half-written state.
+    {
+        std::lock_guard<std::mutex> lck(_poll_mtx);
+        _result = res;
+        _pending_input = false;
+        _eval_done = true;
+    }
+    logger().debug("[PythonEval] eval_expr result length=%zu:\n%s",
+                  res.length(), res.c_str());
     _wait_done.notify_all();
     return;
 
 wait_for_more:
-    _caught_error = false;
-    _error_string = "";
-    _pending_input = true;
     // Add this expression to our evaluation buffer.
     _input_line += part;
     _input_line += '\n';  // we stripped this off, above
 
-    _result = "";
-    _eval_done = true;
+    {
+        std::lock_guard<std::mutex> lck(_poll_mtx);
+        _caught_error = false;
+        _error_string = "";
+        _pending_input = true;
+        _result = "";
+        _eval_done = true;
+    }
     _wait_done.notify_all();
 }
 
@@ -400,6 +412,7 @@ wait_for_more:
 
 void PythonEval::begin_eval()
 {
+    std::lock_guard<std::mutex> lck(_poll_mtx);
     _eval_done = false;
     _caught_error = false;
     _pending_input = false;
@@ -437,18 +450,15 @@ void PythonEval::eval_expr(const std::string& partial_expr)
 
 std::string PythonEval::poll_result()
 {
-    // We don't have a real need to lock anything here; we're just
-    // using this as a hack, so that the condition variable will
-    // wake us up. The goal here is to block when there's no output
-    // to be reported. We're doing this in a spinloop, because sometimes
-    // ... I dunno, the cogserver hangs ... here ... !? Something's
-    // buggy.
+    // Block until the eval is done, then take the result. The mutex
+    // guards the result state: the eval thread publishes the result
+    // and the done flag under it, so what is read here is always a
+    // complete, current state, never stale or torn.
     std::unique_lock<std::mutex> lck(_poll_mtx);
     while (not _eval_done)
     {
         _wait_done.wait_for(lck, 100ms);
     }
-    lck.unlock();
 
     if (0 == _result.compare("None")) _result.clear();
     std::string r = _capture_stdout + _result;
@@ -473,7 +483,10 @@ void PythonEval::interrupt(void)
     // stop whatever infinite loop the user told it to run, and just
     // return to the C code (possibly spewing exceptions, etc.)
     // However, I cannot figure out how to implement this ...
-    _result += "PythonEval: interrupt not implemented!\n";
+    {
+        std::lock_guard<std::mutex> lck(_poll_mtx);
+        _result += "PythonEval: interrupt not implemented!\n";
+    }
 
     logger().warn("[PythonEval] interrupt not implemented!\n");
 }

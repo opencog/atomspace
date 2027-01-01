@@ -448,12 +448,18 @@ bool PythonEval::check_for_error()
     _input_line = "";
     PyErr_Clear();
 
-    // Let the shell know what is going on.
-    _caught_error = true;
-    _error_string = error_string;
-    _pending_input = false;
-    _result = "";
-    _eval_done = true;
+    // Let the shell know what is going on. Publish the state under
+    // _poll_mtx, so poll_result() sees it as a unit. The result stays
+    // empty here: eval_expr_line() publishes the error string once,
+    // when the evaluation has really finished.
+    {
+        std::lock_guard<std::mutex> lck(_poll_mtx);
+        _caught_error = true;
+        _error_string = error_string;
+        _pending_input = false;
+        _result = "";
+        _eval_done = true;
+    }
     _wait_done.notify_all();
     throw SilentException();
 }
