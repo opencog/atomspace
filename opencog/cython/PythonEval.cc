@@ -59,9 +59,6 @@ class scope_exit
 		~scope_exit() { _callback(); }
 };
 
-#define SCOPE_GUARD4(A,B,C,D) scope_exit scope_guard([&](void)
-#define SCOPE_GUARD_END )
-
 using namespace opencog;
 using namespace std::chrono_literals;
 
@@ -281,46 +278,70 @@ std::string PythonEval::execute_script(const std::string& script)
     return rc;
 }
 
-/// Exactly the same as execute_script, but stdout is redirected.
-/// Grab what is printed on stdout, and save it, so that we can
-/// then return it to the user.
-//
+/// Run the script, capturing what python prints to stdout, and return
+/// the result. The capture redirects sys.stdout to a StringIO, so that
+/// only python's own output is collected. (An earlier version dup2'd a
+/// pipe onto fd 1 process-wide; that also captured unrelated stdio --
+/// log lines, startup banners from other threads -- and delivered them
+/// to the session.)
+///
+/// The GIL is held across the whole redirect/run/restore, so concurrent
+/// python evaluations serialize and cannot race on sys.stdout.
 std::string PythonEval::exec_wrap_stdout(const std::string& expr)
 {
-    // Capture whatever python prints to stdout
-    // What used to be stdout will now go to the pipe.
-    int pipefd[2];
-    int rc = pipe(pipefd);
-    OC_ASSERT(0 == rc, "pipe creation failure");
-    int stdout_backup = dup(fileno(stdout));
-    OC_ASSERT(0 < stdout_backup, "stdout dup failure");
-    rc = dup2(pipefd[1], fileno(stdout));
-    OC_ASSERT(0 < rc, "pipe splice failure");
+    GILGuard gil;
 
-    SCOPE_GUARD4(&pipefd, &rc, &stdout_backup, &_capture_stdout)
+    // Redirect sys.stdout to a StringIO for the duration of the script.
+    // fd 1 is left alone, so unrelated process stdio is not captured.
+    // If the redirect cannot be set up, the script simply runs without
+    // capture.
+    PyObject* sysmod = PyImport_ImportModule("sys");
+    PyObject* old_stdout = nullptr;
+    PyObject* stringio = nullptr;
+    if (nullptr != sysmod)
     {
-        // Restore stdout
-        fflush(stdout);
-        rc = write(pipefd[1], "", 1); // null-terminated string!
-        OC_ASSERT(0 < rc, "pipe termination failure");
-        rc = close(pipefd[1]);
-        OC_ASSERT(0 == rc, "pipe close failure");
-        rc = dup2(stdout_backup, fileno(stdout)); // restore stdout
-        OC_ASSERT(0 < rc, "restore stdout failure");
-
-        char buf[4097];
-        int nr = read(pipefd[0], buf, sizeof(buf)-1);
-        while (0 < nr)
+        old_stdout = PyObject_GetAttrString(sysmod, "stdout");
+        PyObject* iomod = PyImport_ImportModule("io");
+        if (nullptr != iomod)
         {
-           buf[nr] = 0;
-           if (1 < nr or 0 != buf[0]) _capture_stdout += buf;
-
-           nr = read(pipefd[0], buf, sizeof(buf)-1);
+            PyObject* cls = PyObject_GetAttrString(iomod, "StringIO");
+            if (nullptr != cls)
+            {
+                stringio = PyObject_CallFunction(cls, nullptr);
+                Py_DECREF(cls);
+            }
+            else PyErr_Clear();
+            Py_DECREF(iomod);
         }
+        else PyErr_Clear();
 
-        // Cleanup.
-        close(pipefd[0]);
-    } SCOPE_GUARD_END;
+        if (nullptr != stringio)
+            PyObject_SetAttrString(sysmod, "stdout", stringio);
+    }
+    else PyErr_Clear();
+
+    // Collect the captured output and restore sys.stdout. This runs
+    // even if the script throws.
+    scope_exit restore([&](void)
+    {
+        if (nullptr != stringio)
+        {
+            PyObject* val = PyObject_CallMethod(stringio, "getvalue", nullptr);
+            if (nullptr != val)
+            {
+                const char* utf8 = PyUnicode_AsUTF8(val);
+                if (nullptr != utf8) _capture_stdout.append(utf8);
+                Py_DECREF(val);
+            }
+            else PyErr_Clear();
+
+            if (nullptr != old_stdout)
+                PyObject_SetAttrString(sysmod, "stdout", old_stdout);
+            Py_DECREF(stringio);
+        }
+        if (nullptr != old_stdout) Py_DECREF(old_stdout);
+        if (nullptr != sysmod) Py_DECREF(sysmod);
+    });
 
     std::string res;
     try {
