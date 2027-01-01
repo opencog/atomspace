@@ -3,6 +3,63 @@ OpenCog AtomSpace
 
 [![CircleCI](https://circleci.com/gh/opencog/atomspace.svg?style=svg)](https://circleci.com/gh/opencog/atomspace)
 
+The OpenCog AtomSpace is both a programming language, and a database.
+The database is an in-RAM knowledge representation (KR) system, and
+the an associated query engine and graph-re-writing system. The Atomese
+language is the langauge of the data stored in that system.
+
+The Atomese language is an experiment in "agentic" coding at the very
+lowest level possible. This makes it quite unlike other programming
+languages. Atomese programs are made of Atoms. These are meant to be
+the most basic, simplest building blocks for describing and working
+with networks.  The shape of networks can be described; the mutation
+of networks can be described; networks can move, from here to to there.
+Networks can perceive other networks, create models of other networks,
+and of self, and communicate with other networks, using networks
+(Atomese) as the language of communication. Atomese attempts to capture
+the most basic, primitve form of agency and being-ness (Heidegger's
+"Dasein") possible.
+
+
+xxxxxxxxx
+
+In practice, this means that the instructions to store Atomese or to
+move it across the network are written in Atomese itself. The Atomese
+programs are not kept in flat files, they live in the AtomSpace. They
+can travel to anywhere there is an AtomSpace, including reachable
+servers on the network. No external tool calls are needed to do this:
+all tools are Atoms themselves. One could say that Atomese is nothing
+but tool calls, and the tools allow themselves to be saved, copied and
+communicated.
+
+The other way that Atomese differs from other programming languages is
+that it attempts to be pipeline-oriented or flow-oriented: a process
+description language. Imagine a network of pipes carrying fluids, or
+a network of electronics components carrying electrical currents.
+Atomese Atoms can be thought of as the pipes, or the wires; they are
+designed to process data flows, to manipulate and transform the shape
+of that data, to move it and carry it from one place to another. The
+trick is, of course: the data is itself just Atomese. This is why
+Atomese can flow from place to place, transforming and rewriting along
+the way.
+
+Both of these aspects remain experimental. In some sense, the problem
+of agency and of flowing is already solved by present-day LLM agents:
+just ask them to copy data from here to there, to write some programs
+that do things, take over system management, communicate with one-another
+and spread over the network, as far as allowed. The Atomese language is
+an experimental exploration of these abilities, at the smallest or
+lowest level possible. Atomese Atoms are meant to be the most basic,
+simplest building blocks for describing and working with networks.
+The shape of networks can be described; the mutation of networks can
+be described; networks can move, from here to to there. Networks can
+perceive other networks, create models of other networks, and of self,
+and communicate with other networks, using networks (Atomese) as the
+language of communication. Atomese attempts to capture the most basic,
+primitve form of agency and being-ness (Heidegger's "Dasein") possible.
+
+xxxxxxxxxxxxxxxx
+
 The OpenCog AtomSpace is an in-RAM knowledge representation (KR)
 database with an associated query engine and graph-re-writing system.
 It is a kind of in-RAM generalized hypergraph (metagraph) database.
@@ -770,44 +827,6 @@ After building, you MUST install the atomspace.
 
 Writing Atomese
 ===============
-The AtomSpace implements the Atomese programming language. It is quite
-unlike other programming languages, in several respects. Atomese was
-designed to be "agentic" at a very low level, from the bottom up.
-In practice, this means that the instructions to store Atomese or to
-move it across the network are written in Atomese itself. The Atomese
-programs are not kept in flat files, they live in the AtomSpace. They
-can travel to anywhere there is an AtomSpace, including reachable
-servers on the network. No external tool calls are needed to do this:
-all tools are Atoms themselves. One could say that Atomese is nothing
-but tool calls, and the tools allow themselves to be saved, copied and
-communicated.
-
-The other way that Atomese differs from other programming languages is
-that it attempts to be pipeline-oriented or flow-oriented: a process
-description language. Imagine a network of pipes carrying fluids, or
-a network of electronics components carrying electrical currents.
-Atomese Atoms can be thought of as the pipes, or the wires; they are
-designed to process data flows, to manipulate and transform the shape
-of that data, to move it and carry it from one place to another. The
-trick is, of course: the data is itself just Atomese. This is why
-Atomese can flow from place to place, transforming and rewriting along
-the way.
-
-Both of these aspects remain experimental. In some sense, the problem
-of agency and of flowing is already solved by present-day LLM agents:
-just ask them to copy data from here to there, to write some programs
-that do things, take over system management, communicate with one-another
-and spread over the network, as far as allowed. The Atomese language is
-an experimental exploration of these abilities, at the smallest or
-lowest level possible. Atomese Atoms are meant to be the most basic,
-simplest building blocks for describing and working with networks.
-The shape of networks can be described; the mutation of networks can
-be described; networks can move, from here to to there. Networks can
-perceive other networks, create models of other networks, and of self,
-and communicate with other networks, using networks (Atomese) as the
-language of communication. Atomese attempts to capture the most basic,
-porimitve form of agency and being-ness (Heidegger's "Dasein") possible.
-
 In practice, Atomese is bootstrapped from scheme or python (or both).
 The bootstraps are stored in flat files. Such Atomese is "pure" when
 that python/scheme does absolutely nothing at all, except to represent
