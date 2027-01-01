@@ -22,17 +22,22 @@ and of self, and communicate with other networks, using networks
 the most basic, primitve form of agency and being-ness (Heidegger's
 "Dasein") possible.
 
+General Outlines
+----------------
+The above vision is implemented with two core ideas. The first is that
+all processing commands, instructions, configurations and paramters are
+written in Atomese itself: everything lives inside the database, and
+there are no external configs, files or programs. Since Atomese
+implements both disk storage and network protocols, this means that
+agents written in Atomese can not only store themselves to storage,
+but also to move themselves around the network. Atomese Atoms
+"do things" -- most Atoms are active, and implement some tool. Roughly
+speaking, its "tools all the way down". Agents communicate by sending
+each other tools.
+
+The second core idea is of process flow or pipeline flow:
 
 xxxxxxxxx
-
-In practice, this means that the instructions to store Atomese or to
-move it across the network are written in Atomese itself. The Atomese
-programs are not kept in flat files, they live in the AtomSpace. They
-can travel to anywhere there is an AtomSpace, including reachable
-servers on the network. No external tool calls are needed to do this:
-all tools are Atoms themselves. One could say that Atomese is nothing
-but tool calls, and the tools allow themselves to be saved, copied and
-communicated.
 
 The other way that Atomese differs from other programming languages is
 that it attempts to be pipeline-oriented or flow-oriented: a process
@@ -51,14 +56,7 @@ just ask them to copy data from here to there, to write some programs
 that do things, take over system management, communicate with one-another
 and spread over the network, as far as allowed. The Atomese language is
 an experimental exploration of these abilities, at the smallest or
-lowest level possible. Atomese Atoms are meant to be the most basic,
-simplest building blocks for describing and working with networks.
-The shape of networks can be described; the mutation of networks can
-be described; networks can move, from here to to there. Networks can
-perceive other networks, create models of other networks, and of self,
-and communicate with other networks, using networks (Atomese) as the
-language of communication. Atomese attempts to capture the most basic,
-primitve form of agency and being-ness (Heidegger's "Dasein") possible.
+lowest level possible.
 
 xxxxxxxxxxxxxxxx
 
@@ -70,12 +68,6 @@ of representing graphs: [a metagraph store is literally just-plain
 better than a graph store.](https://github.com/opencog/atomspace/blob/master/opencog/sheaf/docs/ram-cpu.pdf)
 On top of this, the Atomspace provides a large variety of advanced
 features not available anywhere else.
-
-The AtomSpace is a platform for building Artificial General Intelligence
-(AGI) systems. It provides the central knowledge representation component
-for OpenCog. As such, it is a fairly mature component, on which a lot of
-other systems are built, and which depend on it for stable, correct
-operation in a day-to-day production environment.
 
 There are several dozen modules built on top of the AtomSpace. Notable
 ones include:
