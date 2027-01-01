@@ -3,14 +3,16 @@ OpenCog AtomSpace
 
 [![CircleCI](https://circleci.com/gh/opencog/atomspace.svg?style=svg)](https://circleci.com/gh/opencog/atomspace)
 
-The OpenCog AtomSpace is both a programming language, and a database.
+The OpenCog AtomSpace is both a database and a programming language.
 The database is an in-RAM knowledge representation (KR) system, and
-the an associated query engine and graph-re-writing system. The Atomese
-language is the langauge of the data stored in that system.
+the associated query engine and graph-re-writing system. The Atomese
+language is the language of data stored in that database: it not only
+controls and manipulates data, but has the form of data itself. In this
+sense, it is self-modifying and fluid.
 
 The Atomese language is an experiment in "agentic" coding at the very
 lowest level possible. This makes it quite unlike other programming
-languages. Atomese programs are made of Atoms. These are meant to be
+languages. The Atoms (and Values) in Atomese are attempts at being
 the most basic, simplest building blocks for describing and working
 with networks.  The shape of networks can be described; the mutation
 of networks can be described; networks can move, from here to to there.
