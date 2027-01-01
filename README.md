@@ -3,6 +3,104 @@ OpenCog AtomSpace
 
 [![CircleCI](https://circleci.com/gh/opencog/atomspace.svg?style=svg)](https://circleci.com/gh/opencog/atomspace)
 
+The OpenCog AtomSpace is both a database and a programming language.
+The database is an in-RAM knowledge representation (KR) system, and
+the associated query engine and graph-re-writing system. The Atomese
+language is the language of data stored in that database: it not only
+controls and manipulates data, but has the form of data itself. In this
+sense, it is self-modifying and fluid.
+
+The Atomese language is an experiment in "agentic" coding at the very
+lowest level possible. This makes it quite unlike other programming
+languages. The Atoms (and Values) in Atomese are attempts at being
+the most basic, simplest building blocks for describing and working
+with networks.  The shape of networks can be described; the mutation
+of networks can be described; networks can move, from here to to there.
+Networks can perceive other networks, create models of other networks,
+and of self, and communicate with other networks, using networks
+(Atomese) as the language of communication. Atomese attempts to capture
+the most basic, primitve form of agency and being-ness (Heidegger's
+"Dasein") possible.
+
+General Outlines
+----------------
+The above vision is implemented with two core ideas. The first is that
+all processing commands, instructions, configurations and paramters are
+written in Atomese itself: everything lives inside the database, and
+there are no external configs, files or programs. Since Atomese
+implements both disk storage and network protocols, this means that
+agents written in Atomese can not only store themselves to storage,
+but also to move themselves around the network. Atomese Atoms
+"do things" -- most Atoms are active, and implement some tool. Roughly
+speaking, its "tools all the way down". Agents communicate by sending
+each other tools.
+
+The second core idea is of process flow or pipeline flow: Atomese is
+a process description language. Imagine a network of pipes carrying
+water, or perhaps a network of electronics components conducting
+electrical currents.  Atomese Atoms describe process flows. But they
+also implement the processing: the description is active, and can run
+the moment it is written and connected up. The recursive trick is (of
+course!) that the data flowing in these pipelines are Atoms (and Values)
+themselves! Atoms are both "pipes" and "water", they play both roles.
+
+The AtomSpace has old historical roots. It has been used in many
+commercial and production settings, and is "stable" in this sense.
+However, the idea that all tools are agents, all agents are tools,
+all messages are agents, and everything flows remains a topic of
+experimentation and exploration. Stable parts include the KR language
+itself, the query language, graph rewriting, and the agents for
+storing to disk and communicating over the network. Experiments
+continue with how to best perform process flows and transform arbitrary
+data: how to make Values fast, efficient, compact. How to implemnt
+sensory agents and agents capable of action: sensori-motor, in the
+abstract.
+
+What About LLM's, Models and Agency?
+------------------------------------
+As I write this (New Years 2026/2027), AI models are at the cusp of
+recursive self-improvement. "Why bother?" is a valid question; the
+AI models will be better at this than I could ever be. The short answer
+is that this is a worthy task, even at this late stage.
+
+Some background. Today, you can talk to an AI model in any natural
+language you choose, ask it wo write programs for you, to move data,
+to control systems, and to relenquish sysadmin, if you so choose.
+But LLM models are large, and they manipulate "small" things:
+A billion-parameter model that took CPU-years (or CPU-centuries)
+to train can change a filename; everything in between consists of
+conventional, hand-written, customized code: the operating system,
+the GPU's, the programming languages and system libraries.
+
+Atomese is an attempt to shrink this massive feedback loop to the
+smallest scale possible. Imagine, perhaps, a human in a well-equiped
+laboratory using an electron microscope to perform chemistry: to
+manipulate molecules. In this analogy, conventional AI agents take the
+role of humans: large complex beings capable of manipulating small,
+detailed items. This project asks instead: can molecules manipulate
+other molecules directly? Of course they can: Ribosomes can transcribe
+DNA into proteins. Ribosomes are agents with sensory adaptations for
+perceiving DNA and acting on amino acids. This project asks: What
+might the computational analog of this look like? The current answer
+is "atomese".
+
+This projject also poses questions about physics and philosophy.
+On the physics side, we, as humans, appear to be trapped in the
+here-and-now, wedged between an untouchable past and an unwritten
+future. We are made of physical atoms, yet are able to conjure
+abstract ideas out of thin air. We appear to be agents: we have
+a bounded interior, are embed in an unbounded exterior which we
+can sense and act upon. But this definition of agency is extremely
+broad: it encompases bacteria and ribosomes, but also economic
+systems and geopolitics. The physical world seems to consist of
+agents, made of physical atoms, all the way up and all the way down.
+We seem to communicate in messages that we seem to understand,
+but what are these? What is a message really? What is information?
+How does this relate to the subjective sense of being-ness? Do
+bacteria posess a sense of being-ness? Do geopolical systems?
+
+Technical Details
+-----------------
 The OpenCog AtomSpace is an in-RAM knowledge representation (KR)
 database with an associated query engine and graph-re-writing system.
 It is a kind of in-RAM generalized hypergraph (metagraph) database.
@@ -11,12 +109,6 @@ of representing graphs: [a metagraph store is literally just-plain
 better than a graph store.](https://github.com/opencog/atomspace/blob/master/opencog/sheaf/docs/ram-cpu.pdf)
 On top of this, the Atomspace provides a large variety of advanced
 features not available anywhere else.
-
-The AtomSpace is a platform for building Artificial General Intelligence
-(AGI) systems. It provides the central knowledge representation component
-for OpenCog. As such, it is a fairly mature component, on which a lot of
-other systems are built, and which depend on it for stable, correct
-operation in a day-to-day production environment.
 
 There are several dozen modules built on top of the AtomSpace. Notable
 ones include:
@@ -770,44 +862,6 @@ After building, you MUST install the atomspace.
 
 Writing Atomese
 ===============
-The AtomSpace implements the Atomese programming language. It is quite
-unlike other programming languages, in several respects. Atomese was
-designed to be "agentic" at a very low level, from the bottom up.
-In practice, this means that the instructions to store Atomese or to
-move it across the network are written in Atomese itself. The Atomese
-programs are not kept in flat files, they live in the AtomSpace. They
-can travel to anywhere there is an AtomSpace, including reachable
-servers on the network. No external tool calls are needed to do this:
-all tools are Atoms themselves. One could say that Atomese is nothing
-but tool calls, and the tools allow themselves to be saved, copied and
-communicated.
-
-The other way that Atomese differs from other programming languages is
-that it attempts to be pipeline-oriented or flow-oriented: a process
-description language. Imagine a network of pipes carrying fluids, or
-a network of electronics components carrying electrical currents.
-Atomese Atoms can be thought of as the pipes, or the wires; they are
-designed to process data flows, to manipulate and transform the shape
-of that data, to move it and carry it from one place to another. The
-trick is, of course: the data is itself just Atomese. This is why
-Atomese can flow from place to place, transforming and rewriting along
-the way.
-
-Both of these aspects remain experimental. In some sense, the problem
-of agency and of flowing is already solved by present-day LLM agents:
-just ask them to copy data from here to there, to write some programs
-that do things, take over system management, communicate with one-another
-and spread over the network, as far as allowed. The Atomese language is
-an experimental exploration of these abilities, at the smallest or
-lowest level possible. Atomese Atoms are meant to be the most basic,
-simplest building blocks for describing and working with networks.
-The shape of networks can be described; the mutation of networks can
-be described; networks can move, from here to to there. Networks can
-perceive other networks, create models of other networks, and of self,
-and communicate with other networks, using networks (Atomese) as the
-language of communication. Atomese attempts to capture the most basic,
-porimitve form of agency and being-ness (Heidegger's "Dasein") possible.
-
 In practice, Atomese is bootstrapped from scheme or python (or both).
 The bootstraps are stored in flat files. Such Atomese is "pure" when
 that python/scheme does absolutely nothing at all, except to represent
