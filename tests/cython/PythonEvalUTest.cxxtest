@@ -1,5 +1,6 @@
 #include <string>
 #include <cstdio>
+#include <thread>
 
 #include <opencog/atomspace/AtomSpace.h>
 #include <opencog/cython/PythonEval.h>
@@ -297,5 +298,50 @@ public:
         global_python_finalize();
 
         logger().debug("[PythonEvalUTest] testGlobalPythonInitializationFinalization() DONE");
+    }
+
+    // The evaluator's paren count must not leak through the evaluator
+    // pool: a session that ends with unbalanced parens must not brick
+    // the next session that picks the evaluator back up from the pool.
+    void testParenCountDoesNotLeakThroughPool()
+    {
+        logger().debug("[PythonEvalUTest] testParenCountDoesNotLeakThroughPool()");
+
+        global_python_initialize();
+        AtomSpacePtr as = createAtomSpace();
+
+        // Thread 1: obtain an evaluator and leave it with unbalanced
+        // parens.  When the thread exits, the evaluator is returned to
+        // the pool, carrying whatever state it has.
+        bool was_pending = false;
+        std::thread th1([&as, &was_pending]() {
+            PythonEval* ev = PythonEval::get_python_evaluator(as);
+            ev->begin_eval();
+            ev->eval_expr("def f(:\n");
+            ev->poll_result();
+            was_pending = ev->input_pending();
+        });
+        th1.join();
+        TS_ASSERT(was_pending);
+
+        // Thread 2: a fresh thread must receive a clean evaluator, and
+        // a simple print must produce output.  If the paren count leaked
+        // from thread 1, this print would wait forever for a closing
+        // paren that never arrives, and produce no output.
+        bool is_clean = false;
+        bool printed = false;
+        std::thread th2([&as, &is_clean, &printed]() {
+            PythonEval* ev = PythonEval::get_python_evaluator(as);
+            is_clean = not ev->input_pending();
+            ev->begin_eval();
+            ev->eval_expr("print('paren-leak-check')\n");
+            std::string res = ev->poll_result();
+            printed = (std::string::npos != res.find("paren-leak-check"));
+        });
+        th2.join();
+        TS_ASSERT(is_clean);
+        TS_ASSERT(printed);
+
+        logger().debug("[PythonEvalUTest] testParenCountDoesNotLeakThroughPool() DONE");
     }
 };

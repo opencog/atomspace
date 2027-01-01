@@ -407,6 +407,17 @@ void PythonEval::begin_eval()
     _capture_stdout = "";
 }
 
+// Note that begin_eval() deliberately does not reset the paren count:
+// it is called once per queued line, and multi-line input legitimately
+// accumulates across lines. The paren count is reset by clear_pending()
+// (at shell start, at pool return, and on user interrupt) and by the
+// successful-eval path in eval_expr_line().
+void PythonEval::clear_pending(void)
+{
+    GenericEval::clear_pending();
+    _paren_count = 0;
+}
+
 void PythonEval::eval_expr(const std::string& partial_expr)
 {
     // XXX FIXME this does a lot of wasteful string copying.

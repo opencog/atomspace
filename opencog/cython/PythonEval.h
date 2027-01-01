@@ -106,6 +106,11 @@ class PythonEval : public GenericEval
         virtual std::string poll_result(void);
         virtual void interrupt(void);
 
+        // Clear pending input. Overridden to also reset the paren
+        // count, which is PythonEval-specific state that
+        // GenericEval::clear_pending() knows nothing about.
+        virtual void clear_pending(void);
+
         // The synchronous-output interface.
         std::string eval(const std::string& expr)
         {
