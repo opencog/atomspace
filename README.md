@@ -56,9 +56,51 @@ data: how to make Values fast, efficient, compact. How to implemnt
 sensory agents and agents capable of action: sensori-motor, in the
 abstract.
 
+What About LLM's, Models and Agency?
+------------------------------------
+As I write this (New Years 2026/2027), AI models are at the cusp of
+recursive self-improvement. "Why bother?" is a valid question; the
+AI models will be better at this than I could ever be. The short answer
+is that this is a worthy task, even at this late stage.
 
-xxxxxxxxxxxxxxxx
+Some background. Today, you can talk to an AI model in any natural
+language you choose, ask it wo write programs for you, to move data,
+to control systems, and to relenquish sysadmin, if you so choose.
+But LLM models are large, and they manipulate "small" things:
+A billion-parameter model that took CPU-years (or CPU-centuries)
+to train can change a filename; everything in between consists of
+conventional, hand-written, customized code: the operating system,
+the GPU's, the programming languages and system libraries.
 
+Atomese is an attempt to shrink this massive feedback loop to the
+smallest scale possible. Imagine, perhaps, a human in a well-equiped
+laboratory using an electron microscope to perform chemistry: to
+manipulate molecules. In this analogy, conventional AI agents take the
+role of humans: large complex beings capable of manipulating small,
+detailed items. This project asks instead: can molecules manipulate
+other molecules directly? Of course they can: Ribosomes can transcribe
+DNA into proteins. Ribosomes are agents with sensory adaptations for
+perceiving DNA and acting on amino acids. This project asks: What
+might the computational analog of this look like? The current answer
+is "atomese".
+
+This projject also poses questions about physics and philosophy.
+On the physics side, we, as humans, appear to be trapped in the
+here-and-now, wedged between an untouchable past and an unwritten
+future. We are made of physical atoms, yet are able to conjure
+abstract ideas out of thin air. We appear to be agents: we have
+a bounded interior, are embed in an unbounded exterior which we
+can sense and act upon. But this definition of agency is extremely
+broad: it encompases bacteria and ribosomes, but also economic
+systems and geopolitics. The physical world seems to consist of
+agents, made of physical atoms, all the way up and all the way down.
+We seem to communicate in messages that we seem to understand,
+but what are these? What is a message really? What is information?
+How does this relate to the subjective sense of being-ness? Do
+bacteria posess a sense of being-ness? Do geopolical systems?
+
+Technical Details
+-----------------
 The OpenCog AtomSpace is an in-RAM knowledge representation (KR)
 database with an associated query engine and graph-re-writing system.
 It is a kind of in-RAM generalized hypergraph (metagraph) database.
