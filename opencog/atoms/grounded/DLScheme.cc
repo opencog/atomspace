@@ -20,6 +20,7 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+#include <atomic>
 #include <dlfcn.h>
 #include <mutex>
 #include <opencog/util/exceptions.h>
@@ -30,8 +31,12 @@ using namespace opencog;
 SchemeEval* opencog::get_evaluator_for_scheme(AtomSpace* as)
 {
 	typedef SchemeEval* (*SEGetter)(AtomSpace*);
-	static SEGetter getter = nullptr;
-	if (getter) return getter(as);
+	// The fast path below reads this without the lock, while another
+	// thread may be storing to it under the lock; keep it atomic.
+	static std::atomic<SEGetter> getter{nullptr};
+
+	SEGetter g = getter.load();
+	if (g) return g(as);
 
 	static std::mutex mtx;
 	std::lock_guard<std::mutex> lock(mtx);
@@ -51,9 +56,9 @@ SchemeEval* opencog::get_evaluator_for_scheme(AtomSpace* as)
 			dlerror());
 
 	// static SEGetter getter = std::reinterpret_cast<SEGetter>(getev);
-	getter = (SEGetter) getev;
+	getter.store((SEGetter) getev);
 
-	return getter(as);
+	return ((SEGetter) getev)(as);
 }
 
 static __attribute__ ((destructor)) void fini(void)
