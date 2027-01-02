@@ -9,7 +9,7 @@
 ; An interesting use case is for long-running (complex) queries is
 ; running them in distinct threads. The QueryLink deposits query
 ; results into a UnisetValue as they arrive. This is a thread-safe
-; subtype of CollectionValue; other threads can wait (block) for
+; subtype of ContainerValue; other threads can wait (block) for
 ; query results to arrive. This can offer significant parallelism
 ; for complex queries.
 ;
