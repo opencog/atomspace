@@ -55,8 +55,12 @@ template <typename T>
 class EvaluatorPool
 {
 private:
-	static std::stack<T*> _pool;
-	static std::mutex _pool_mtx;
+	// The pool and its mutex are allocated once and intentionally never
+	// destroyed: worker threads (e.g. from ParallelLink) may still be
+	// using them when static destructors run at process exit.  Leaked
+	// on purpose.
+	static std::stack<T*>* _pool;
+	static std::mutex* _pool_mtx;
 
 	static T* get_from_pool();
 	static void return_to_pool(T* ev);
@@ -70,19 +74,19 @@ public:
 
 // Template implementation
 template <typename T>
-std::stack<T*> EvaluatorPool<T>::_pool;
+std::stack<T*>* EvaluatorPool<T>::_pool = new std::stack<T*>();
 
 template <typename T>
-std::mutex EvaluatorPool<T>::_pool_mtx;
+std::mutex* EvaluatorPool<T>::_pool_mtx = new std::mutex();
 
 template <typename T>
 T* EvaluatorPool<T>::get_from_pool()
 {
-	std::lock_guard<std::mutex> lock(_pool_mtx);
+	std::lock_guard<std::mutex> lock(*_pool_mtx);
 
-	if (!_pool.empty()) {
-		T* ev = _pool.top();
-		_pool.pop();
+	if (!_pool->empty()) {
+		T* ev = _pool->top();
+		_pool->pop();
 		return ev;
 	}
 
@@ -96,8 +100,8 @@ void EvaluatorPool<T>::return_to_pool(T* ev)
 	ev->set_atomspace(nullptr);
 	ev->clear_pending();
 
-	std::lock_guard<std::mutex> lock(_pool_mtx);
-	_pool.push(ev);
+	std::lock_guard<std::mutex> lock(*_pool_mtx);
+	_pool->push(ev);
 }
 
 // Return evaluator for this AtomSpace/thread combo.
