@@ -9,14 +9,14 @@
 (use-modules (opencog))
 
 ; Define a condition that will be checked, to see if a subsequent action
-; should be taken or not. It returns a TruthValue of true or false,
+; should be taken or not. It returns true or false,
 ; depending on whether its argument is the ConceptNode "good" or "bad".
 ; If it is neither, it throws an error.
 (define (truf x)
 	(format #t "Perform condition check on: ~A\n" x)
 	(cond
-		((equal? x (Concept "good")) (SimpleTruthValue 1 1))
-		((equal? x (Concept "bad")) (SimpleTruthValue 0 1))
+		((equal? x (Concept "good")) #t)
+		((equal? x (Concept "bad")) #f)
 		(else (throw 'whats-up-jack "you done it wrong"))
 	)
 )
@@ -82,6 +82,6 @@
 	)
 )
 
-;; Performing the below should cause only the (ConceptNode "acceptance")
-;; to be printed.
+;; Performing the below will print the two condition checks, and then
+;; print the action taken on the (ConceptNode "acceptance").
 ; (TriggerLink do-things)

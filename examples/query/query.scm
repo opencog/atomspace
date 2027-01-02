@@ -138,7 +138,7 @@
 (define (prti N)
 	(format #t "Thread ~A. -- ~A\n" (cog-name N)
 		(strftime "%c" (localtime (current-time))))
-	(SimpleTruthValue 1 1))
+	#t)
 
 ; Atom to print the current time
 (define (prtime STR)
