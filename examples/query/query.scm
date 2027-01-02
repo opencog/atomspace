@@ -20,17 +20,13 @@
 ;
 ; Taken as a whole, it demos a toy parallel processing pipeline.
 ;
-
 (use-modules (opencog))
 
 ; -------------
 ; Create three bits of "knowledge".
-(Edge
-	(Predicate "foobar") (List (Concept "funny") (Concept "thing")))
-(Edge
-	(Predicate "foobar") (List (Concept "funny") (Concept "story")))
-(Edge
-	(Predicate "foobar") (List (Concept "funny") (Concept "joke")))
+(Edge (Predicate "foobar") (List (Concept "funny") (Concept "thing")))
+(Edge (Predicate "foobar") (List (Concept "funny") (Concept "story")))
+(Edge (Predicate "foobar") (List (Concept "funny") (Concept "joke")))
 
 ; -------------
 ; Define a simple query. It looks for the funny stuff, and attaches
@@ -41,7 +37,7 @@
 		(Edge
 			(Predicate "foobar")
 			(List (Concept "funny") (Variable "$x")))
-		(ListLink
+		(List
 			(Anchor "*-query results-*")
 			(Implication (Variable "$x") (Concept "laughable")))
 	))
