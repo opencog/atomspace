@@ -36,6 +36,7 @@
 #include <opencog/eval/EvaluatorPool.h>
 #include "PythonEval.h"
 #include "PyGILGuard.h"
+#include <signal.h>  // for SIG_DFL
 
 #include <algorithm> // for std::count
 #include <chrono>    // for std::chrono_literals
@@ -350,6 +351,14 @@ std::string PythonEval::exec_wrap_stdout(const std::string& expr)
     _py_thread_id.store(PyThread_get_thread_ident());
     PyThreadState_SetAsyncExc(_py_thread_id.load(), nullptr);
     scope_exit clear_py_thread([&](void) { _py_thread_id.store(0); });
+
+    // python's signal module (imported by subprocess, multiprocessing,
+    // asyncio, or user code) installs a handler that swallows SIGINT, so in
+    // any binary linked to the libPythonEval.so library a Ctrl-C at the shell
+    // stops killing the process, and the flag the handler trips fires as a
+    // spurious KeyboardInterrupt on the next py-eval. Restore the default
+    // disposition when the evaluation ends.
+    scope_exit restore_sigint([](void) { PyOS_setsig(SIGINT, SIG_DFL); });
 
     std::string res;
     try {
