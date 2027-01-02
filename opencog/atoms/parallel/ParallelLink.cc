@@ -21,7 +21,10 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+#include <cstdlib>
+#include <mutex>
 #include <thread>
+#include <vector>
 
 #include <opencog/util/platform.h>
 #include <opencog/atoms/parallel/ParallelLink.h>
@@ -56,14 +59,57 @@ static void thread_eval(AtomSpace* as,
 	}
 }
 
+// --------------------------------------------------------------------
+// The workers are fire-and-forget: execute() returns immediately.
+// However, they must not still be running when the process is exiting:
+// teardown finalizes guile and destroys static state while the workers
+// are still using it, which crashes them or silently kills them before
+// they do any work.  examples/query/query.scm hit this when run as a
+// batch script: the exit raced with the workers.
+//
+// So the workers are kept in a registry, and an atexit handler
+// registered at first use joins them all at process exit.  atexit runs
+// in reverse registration order, so the join happens before the
+// finalizers that were registered earlier (guile, libsmob, ...).
+// Finished workers are not reaped during execution; a long-running
+// process triggering ParallelLink repeatedly retains their resources
+// until exit.
+//
+// A worker that never finishes will block process exit forever.
+// That is deliberate: the process is waiting for its own threads.
+
+namespace {
+	std::mutex _workers_mtx;
+	std::vector<std::thread> _workers;
+
+	void join_all_workers()
+	{
+		std::vector<std::thread> workers;
+		{
+			std::lock_guard<std::mutex> lock(_workers_mtx);
+			workers.swap(_workers);
+		}
+		for (auto& worker : workers)
+			if (worker.joinable()) worker.join();
+	}
+
+	void register_exit_join()
+	{
+		static std::once_flag flag;
+		std::call_once(flag, []() { std::atexit(join_all_workers); });
+	}
+}
+
 ValuePtr ParallelLink::execute(AtomSpace* as,
                                bool silent)
 {
-	// Create and detach threads; return immediately.
+	// Create the worker threads; return immediately.
+	register_exit_join();
+
 	for (const Handle& h : _outgoing)
 	{
-		std::thread thr(&thread_eval, as, h, silent);
-		thr.detach();
+		std::lock_guard<std::mutex> lock(_workers_mtx);
+		_workers.emplace_back(thread_eval, as, h, silent);
 	}
 
 	return createVoidValue();
