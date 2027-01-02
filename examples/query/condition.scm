@@ -22,7 +22,7 @@
 )
 
 ; Define the action to be taken, if the (pre-)condition holds. The
-; action defined here is more or less trivial, printing it's argument
+; action defined here is more or less trivial, printing its argument
 ; and then returning it wrapped up in an ImplicationLink.
 (define (konsekwens x)
 	(format #t "Take action on the atom: ~A\n" x)

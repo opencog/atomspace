@@ -42,8 +42,8 @@
 			(Implication (Variable "$x") (Concept "laughable")))
 	))
 
-; Actually run it - this should return all of the results, wrapped
-; in a LinkValue.
+; Actually run it - this should return all of the results, wrapped in a
+; LinkValue (technically, a UnisetValue, which is a type of LinkValue.)
 (Trigger query)
 
 ; Take a look at the incoming set of the anchor point, and verify
