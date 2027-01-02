@@ -237,8 +237,6 @@ important subdirectories:
 
 <dt>guile, scm <dd>Scheme language bindings.
 <dt>cython     <dd>Python language bindings.
-<dt>haskell    <dd>Haskell language bindings.
-<dt>ocaml      <dd>OCaML language bindings.
 
 </dl>
 
