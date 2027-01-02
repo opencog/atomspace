@@ -21,7 +21,9 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+#include <chrono>
 #include <cstdlib>
+#include <future>
 #include <mutex>
 #include <thread>
 #include <vector>
@@ -71,32 +73,62 @@ static void thread_eval(AtomSpace* as,
 // registered at first use joins them all at process exit.  atexit runs
 // in reverse registration order, so the join happens before the
 // finalizers that were registered earlier (guile, libsmob, ...).
-// Finished workers are not reaped during execution; a long-running
-// process triggering ParallelLink repeatedly retains their resources
-// until exit.
+// Finished workers are reaped on each execute(), so the registry
+// does not grow without bound in long-running processes.
 //
 // A worker that never finishes will block process exit forever.
 // That is deliberate: the process is waiting for its own threads.
 
 namespace {
-	std::mutex _workers_mtx;
-	std::vector<std::thread> _workers;
+	std::mutex _reg_mtx;
+	std::vector<std::future<void>> _reg;
 
 	void join_all_workers()
 	{
-		std::vector<std::thread> workers;
+		std::vector<std::future<void>> workers;
 		{
-			std::lock_guard<std::mutex> lock(_workers_mtx);
-			workers.swap(_workers);
+			std::lock_guard<std::mutex> lock(_reg_mtx);
+			workers.swap(_reg);
 		}
 		for (auto& worker : workers)
-			if (worker.joinable()) worker.join();
+		{
+			// thread_eval catches exceptions internally, but a future
+			// rethrows whatever escaped, and throwing from an atexit
+			// handler would terminate the process.
+			try
+			{
+				worker.wait();
+			}
+			catch (const std::exception& ex)
+			{
+				logger().warn("Caught exception in parallel worker:\n%s",
+					ex.what());
+			}
+			catch (...)
+			{
+				logger().warn("Caught unknown exception in parallel worker");
+			}
+		}
 	}
 
 	void register_exit_join()
 	{
 		static std::once_flag flag;
 		std::call_once(flag, []() { std::atexit(join_all_workers); });
+	}
+
+	void reap_finished()
+	{
+		std::lock_guard<std::mutex> lock(_reg_mtx);
+		std::vector<std::future<void>> unfinished;
+		unfinished.reserve(_reg.size());
+		for (auto& worker : _reg)
+		{
+			if (worker.wait_for(std::chrono::seconds(0))
+				!= std::future_status::ready)
+				unfinished.push_back(std::move(worker));
+		}
+		_reg.swap(unfinished);
 	}
 }
 
@@ -105,11 +137,14 @@ ValuePtr ParallelLink::execute(AtomSpace* as,
 {
 	// Create the worker threads; return immediately.
 	register_exit_join();
+	reap_finished();
 
 	for (const Handle& h : _outgoing)
 	{
-		std::lock_guard<std::mutex> lock(_workers_mtx);
-		_workers.emplace_back(thread_eval, as, h, silent);
+		std::future<void> worker =
+			std::async(std::launch::async, thread_eval, as, h, silent);
+		std::lock_guard<std::mutex> lock(_reg_mtx);
+		_reg.push_back(std::move(worker));
 	}
 
 	return createVoidValue();
