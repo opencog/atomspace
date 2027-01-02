@@ -184,7 +184,6 @@ INCLUDE("${CMAKE_SOURCE_DIR}/cmake/OpenCogAtomTypes.cmake")
 # Macros for building language-specific objects.
 INCLUDE("${CMAKE_SOURCE_DIR}/cmake/OpenCogCython.cmake")
 INCLUDE("${CMAKE_SOURCE_DIR}/cmake/OpenCogGuile.cmake")
-INCLUDE("${CMAKE_SOURCE_DIR}/cmake/OpenCogOCaml.cmake")
 
 # ==========================================================
 # Decide what to build, based on the packages found.
