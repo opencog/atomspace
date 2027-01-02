@@ -54,14 +54,6 @@ ADD_CUSTOM_TARGET(chem_demo_atom_types
 	DEPENDS chem_types.h chem_types.scm ${CHEM_TYPES_PYX}
 )
 
-# Building the OCaml bindings is more complex. Note that, in
-# general, OCaml and AtomSpace clash in the notion of a type:
-# OCaml wants all types to be compile-time types, whereas the
-# the AtomSapce defines them at runtime (and does a lot of
-# run-time type-casting). This is at odds to OCaml, and an
-# elegant solution to allowing these two systems to co-exist
-# has not yet been invented.
-
 # --------------------------------------------------------------
 # Part Two: Build the C++ library
 #
